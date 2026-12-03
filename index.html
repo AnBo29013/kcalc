@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KCalc</title>
+<meta name="description" content="Composizione delle giornate alimentari dalla propria dispensa, con totali nutrizionali.">
+<meta name="theme-color" content="#2E6A4E">
+<!-- installazione sulla schermata Home (iPhone e Android) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KCalc">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,650&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#F3F5F1; --surface:#FFFFFF; --surface-2:#E9EEE7; --ink:#1D2A23; --ink-2:#56655C; --line:#D3DBD2;
+  --accent:#2E6A4E; --accent-ink:#FFFFFF;
+  --prot:#3A6EA5; --carb:#D99A1E; --fat:#B84A36; --empty:#DCE3DA;
+  --danger:#A63A2B; --warn:#9A6A08; --warn-bg:#FBF1D9; --danger-bg:#F8E3DF;
+  --sem-red:#D32F2F; --sem-green:#2E9D44;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A16; --surface:#1A241F; --surface-2:#22302A; --ink:#E6EEE8; --ink-2:#9DB0A4; --line:#2F3F37;
+    --accent:#6FBF94; --accent-ink:#0E1A14;
+    --prot:#7FA8D8; --carb:#E8B54D; --fat:#E07B66; --empty:#2C3A33;
+    --danger:#E5816F; --warn:#E8B54D; --warn-bg:#3A3018; --danger-bg:#3D2420;
+    --sem-red:#F0675C; --sem-green:#5CC777;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A16; --surface:#1A241F; --surface-2:#22302A; --ink:#E6EEE8; --ink-2:#9DB0A4; --line:#2F3F37;
+  --accent:#6FBF94; --accent-ink:#0E1A14;
+  --prot:#7FA8D8; --carb:#E8B54D; --fat:#E07B66; --empty:#2C3A33;
+  --danger:#E5816F; --warn:#E8B54D; --warn-bg:#3A3018; --danger-bg:#3D2420;
+  --sem-red:#F0675C; --sem-green:#5CC777;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
+.top p{margin:4px 0 0;color:var(--ink-2)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.small{padding:4px 10px;font-size:13px}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+.source{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px;color:var(--ink-2);font-size:14px}
+.source .line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.source strong{color:var(--ink)}
+.source .note{margin-top:6px}
+.msg-err{color:var(--danger)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.chip.exp{background:var(--danger-bg);color:var(--danger)}
+.chip.soon{background:var(--warn-bg);color:var(--warn)}
+.chip.ok{background:var(--surface-2);color:var(--ink-2)}
+
+.mapping{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
+.mapping h2{font-size:20px;margin-bottom:4px}
+.mapping > p{margin:0 0 14px;color:var(--ink-2);font-size:14px}
+.map-block{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.map-block h3{font-size:17px;margin-bottom:8px}
+.map-block .hint{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px}
+.map-grid label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink-2)}
+.map-grid select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.map-grid .req{color:var(--ink);font-weight:600}
+.mapping .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+
+.day{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:26px}
+.day h2{font-size:26px}
+.day-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:-8px}
+.day.collapsed .day-head{margin-bottom:0}
+.day.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.kline{margin:18px 0 0}
+.kline figcaption{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.kline-box{position:relative;height:200px}
+.kline-box svg{display:block;overflow:visible}
+.kline .ax{stroke:var(--line);stroke-width:1}
+.kline .tk{fill:var(--ink-2);font-size:11px}
+.kline .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.kline .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.kline .pk{fill:var(--ink);font-size:12px;font-weight:600}
+.kline .xh{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3}
+.kline .hit{fill:transparent}
+.ktip{position:absolute;z-index:5;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.4;
+  box-shadow:0 6px 16px rgba(0,0,0,.14);white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.ktip b{display:block;font-size:13px}
+.ktip span{color:var(--ink-2)}
+.day .sub{color:var(--ink-2);margin:2px 0 14px;font-size:14px}
+.pie-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pie{width:100%;max-width:240px;aspect-ratio:1}
+.meal .pie{max-width:140px}
+.pie text{font-family:Fraunces,Georgia,serif;fill:var(--ink)}
+.legend{display:grid;gap:4px;font-size:14px;width:100%}
+.legend div{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:block}
+.legend .ref{color:var(--ink-2);font-size:12px;min-width:64px;text-align:right}
+.legend .off{color:var(--danger)}
+.totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;align-content:start}
+.tot{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.tot span{display:block;font-size:12px;color:var(--ink-2)}
+.tot b{font-size:20px;font-weight:700}
+.tot small{font-size:12px;color:var(--ink-2);font-weight:500;margin-left:2px}
+.breakdown{margin-top:16px;overflow-x:auto}
+.breakdown table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+.breakdown th,.breakdown td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.breakdown th:first-child,.breakdown td:first-child{text-align:left}
+.breakdown th{color:var(--ink-2);font-weight:600}
+.breakdown tfoot td{font-weight:700;border-bottom:0}
+
+.meals{display:grid;gap:18px}
+.meal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.meal-head h3{font-size:21px}
+.meal-head .kcal{font-weight:700;font-size:15px}
+.meal-head .kcal span{color:var(--ink-2);font-weight:500}
+.meal-body{display:grid;grid-template-columns:1fr 200px;gap:20px}
+.adder{display:grid;grid-template-columns:minmax(0,1fr) 84px 170px 200px auto;gap:8px;margin-bottom:6px}
+.filters .adder{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.filters .add-info{margin-bottom:0}
+.filters h2#addTitle{font-size:20px;margin-bottom:12px}
+.adder input,.adder select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);min-width:0}
+.add-info{font-size:13px;color:var(--ink-2);min-height:20px;margin-bottom:8px}
+.items{overflow-x:auto}
+.items table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+.items th,.items td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.items th{color:var(--ink-2);font-weight:600;font-size:12.5px}
+.items td.desc,.items th.desc{text-align:left;white-space:normal;min-width:170px}
+.items td.desc small{display:block;color:var(--ink-2);font-size:12px}
+.items input.qty{width:68px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right}
+.items select{padding:4px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);max-width:140px}
+.items tfoot td{font-weight:700;border-bottom:0}
+.del{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:17px;line-height:1;width:28px;height:28px;border-radius:6px}
+.items td.rm,.items th.rm{width:36px;text-align:center;padding-left:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.head-r{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toggle{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;border-radius:6px}
+.toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chev{width:9px;height:9px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg);transition:transform .15s;margin:0 3px 4px;flex:none}
+.meal.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.meal.collapsed .meal-head{margin-bottom:0}
+.meal-body[hidden]{display:none}
+.day>div,.meal-body>div{min-width:0}
+.tab .t-kcal span{display:block}
+@media (min-width:821px){.tab .t-kcal span{display:inline;margin-left:4px}}
+.meal-sum{font-size:13px;color:var(--ink-2)}
+.meals-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.meals-bar h2{font-size:24px}
+.meals-bar div{display:flex;gap:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.tab .t-warn{color:var(--danger);font-weight:600}
+/* vista dispensa */
+.pantry{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:26px}
+body.view-dis .pantry{display:block}
+body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis #meals{display:none}
+.pantry h2{font-size:26px;margin-bottom:6px}
+.p-sum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--ink-2);font-size:14px;margin:0 0 16px}
+.p-ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin-bottom:14px}
+.pantry fieldset{border:0;margin:0;padding:0;min-width:0}
+.pantry legend,.p-ctrl .fld>span{font-size:13px;color:var(--ink-2);margin-bottom:6px;padding:0;display:block}
+.pantry .opts input{position:absolute;opacity:0;width:1px;height:1px}
+.pantry .opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.p-ctrl .fld{display:flex;flex-direction:column}
+.p-ctrl input[type=search],.p-ctrl select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+.p-ctrl input[type=search]{width:260px;max-width:100%}
+.p-count{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.p-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.p-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.p-card.expired{border-color:var(--danger)}
+.p-name{font-weight:650;font-size:15px;line-height:1.3}
+.p-name .sem{margin-right:7px}
+.p-sub{font-size:13px;color:var(--ink-2)}
+.p-chips{display:flex;flex-wrap:wrap;gap:6px}
+.p-nut{font-size:13px}
+.p-nut span{color:var(--ink-2)}
+.p-card .btn{align-self:flex-start}
+.p-grid{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:70vh;overscroll-behavior:contain}
+.p-grid table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+.p-grid th,.p-grid td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left;background:var(--surface);vertical-align:middle}
+.p-grid tbody tr:last-child>*{border-bottom:0}
+.p-grid thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:12.5px}
+.p-grid th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:4px}
+.p-grid th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.p-grid th[aria-sort] button{color:var(--ink)}
+.p-grid .arr{font-size:10px}
+.p-grid .num{text-align:right}
+.p-grid th.num button{justify-content:flex-end}
+.p-grid .nm{position:sticky;left:0;z-index:1;font-weight:600;white-space:normal;min-width:190px;max-width:260px;box-shadow:1px 0 0 var(--line)}
+.p-grid thead th.nm{z-index:3}
+.p-grid .nm .sem{margin-right:7px}
+.p-grid tbody tr.expired>*{background:var(--danger-bg)}
+.p-grid tbody tr:hover>*{background:var(--surface-2)}
+.p-grid tbody tr.expired:hover>*{background:var(--danger-bg)}
+.p-grid .muted{color:var(--ink-2)}
+.p-grid .sub-u{display:block;font-size:12px;color:var(--ink-2)}
+.p-grid td .btn{padding:3px 10px;min-height:0;font-size:12.5px}
+.p-grid .ctr{text-align:center}
+.p-grid th.ctr button{justify-content:center}
+.p-grid .pv-uso{width:18px;height:18px;margin:0;accent-color:var(--sem-red);cursor:pointer;vertical-align:middle}
+.p-grid .g-edit{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
+.p-grid .pv-g{width:62px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;font:inherit}
+.p-grid .pv-g.mod{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.p-grid .g-reset{border:0;background:transparent;color:var(--ink-2);font-size:15px;line-height:1;padding:2px 4px;border-radius:5px;cursor:pointer}
+.p-grid .g-reset:hover{color:var(--ink);background:var(--surface-2)}
+@media (max-width:640px){
+  .p-grid{max-height:none}
+  .p-grid .nm{min-width:150px;max-width:170px}
+  .pantry{padding:16px}
+  .p-ctrl .fld,.p-ctrl input[type=search],.p-ctrl select{width:100%}
+  .tabs{gap:6px}
+  .tab{padding:8px 10px}
+  .tab .t-name{font-size:15px}
+}
+@media print{body.view-dis .pantry{border:0}.p-ctrl,.p-card .btn{display:none!important}}
+.tab{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-width:0}
+.tab:hover{border-color:var(--ink-2)}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-2)}
+.tab .t-name{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:17px}
+.tab .t-date{font-size:13px;color:var(--ink-2)}
+.tab .t-kcal{font-size:13.5px;font-weight:600}
+.tab .t-kcal span{color:var(--ink-2);font-weight:500}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+@media print{.tabs,.meals-bar div{display:none!important}.meal-body[hidden]{display:grid!important}}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.12);font-size:14.5px}
+.bar[hidden]{display:none}
+.del:hover{color:var(--danger);background:var(--surface-2)}
+.empty{color:var(--ink-2);font-size:14px;padding:10px 0}
+.meal .legend{font-size:13px}
+
+.chip.use{background:var(--surface-2);color:var(--ink)}
+.sem{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0;flex:none}
+.sem.red{background:var(--sem-red)}
+.sem.green{background:var(--sem-green)}
+.seg .sem{margin-right:6px}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.filters h2{font-size:18px;margin-bottom:10px}
+.f-row{display:flex;flex-wrap:wrap;gap:14px 32px}
+.filters fieldset{border:0;margin:0;padding:0;min-width:0}
+.filters legend{font-size:13px;color:var(--ink-2);margin-bottom:6px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.seg .opts{gap:0}
+.opts label{position:relative}
+.filters .opts input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label>span{display:inline-block;padding:6px 12px;border:1px solid var(--line);margin-left:-1px;background:var(--bg);font-size:14px;cursor:pointer}
+.seg label:first-child>span{border-radius:8px 0 0 8px;margin-left:0}
+.seg label:last-child>span{border-radius:0 8px 8px 0}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chips span{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;cursor:pointer}
+.chips small{color:var(--ink-2);margin-left:4px}
+.chips input:checked+span{background:var(--surface-2);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.filters .opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.filters .sel{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.filters .sel select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;color:var(--ink);min-width:220px;max-width:100%}
+.day-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.day-tools .lbl{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+.day-tools input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.notice{font-size:13.5px;margin:0 0 12px;padding:8px 12px;border-radius:8px;background:var(--surface-2)}
+.notice.err{background:var(--danger-bg);color:var(--danger)}
+.map-saved{font-size:13px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.f-count{margin:12px 0 0;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* pannello database */
+.dbbar{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.dbbar .db-info{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--ink-2);min-width:0}
+.dbbar .db-info strong{color:var(--ink)}
+.dbbar .db-title{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dbbar .db-title b{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:17px;color:var(--ink)}
+.dbbar .db-act{display:flex;flex-wrap:wrap;gap:8px}
+.dbbar .db-msg{flex-basis:100%;margin:0}
+.chip.dirty{background:var(--warn-bg);color:var(--warn)}
+.chip.clean{background:var(--surface-2);color:var(--ink-2)}
+.day-tools select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);max-width:100%}
+@media (max-width:820px){.dbbar .db-act{width:100%}.dbbar .db-act>*{flex:1 1 auto;text-align:center}}
+@media print{.dbbar{display:none!important}}
+.dbbar .db-info .err{color:var(--danger)}
+body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
+.bar .saveas{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2);flex:1 1 220px;max-width:360px}
+.bar .saveas input{padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:16px}
+.day-tools .lbl select{min-width:0;flex:1 1 auto}
+
+/* ricerca con elenco di suggerimenti */
+.combo{position:relative;min-width:0}
+.combo input{width:100%}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:15;margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 28px rgba(0,0,0,.18);max-height:min(360px,55vh);overflow-y:auto;overscroll-behavior:contain}
+.sugg[hidden]{display:none}
+.sugg li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:7px;cursor:pointer;line-height:1.3}
+.sugg li[aria-selected="true"],.sugg li:hover{background:var(--surface-2)}
+.sugg li .sem{margin-top:5px}
+.sugg li .s-no{width:9px;flex:none}
+.sugg .s-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sugg .s-name{font-weight:600;font-size:14.5px}
+.sugg .s-meta{font-size:12.5px;color:var(--ink-2)}
+.sugg .s-meta .exp{color:var(--danger);font-weight:600}
+.sugg .s-meta .soon{color:var(--warn);font-weight:600}
+.sugg .s-empty{cursor:default;color:var(--ink-2);font-size:13.5px}
+.sugg .s-empty:hover{background:none}
+.sugg .s-more{cursor:default;color:var(--ink-2);font-size:12.5px;justify-content:center}
+.sugg .s-more:hover{background:none}
+
+@media (max-width:820px){
+  .day{grid-template-columns:1fr}
+  .meal-body{grid-template-columns:1fr}
+  .meal .pie-wrap{flex-direction:row;align-items:center}
+  .meal .pie{max-width:110px}
+  .adder{grid-template-columns:84px minmax(0,1fr) auto}
+  .adder .combo{grid-column:1/-1}
+  .adder .add-mode{grid-column:2/-1}
+  .adder .add-meal{grid-column:1/3}
+  /* 16px evita lo zoom automatico di iOS sui campi */
+  input,select{font-size:16px!important}
+  .btn.small{padding:8px 12px;min-height:40px}
+  .del{width:40px;height:40px;font-size:20px}
+  .adder input,.adder select{padding:9px 10px}
+  .top h1{font-size:30px}
+  .actions{width:100%}
+  .actions>*{flex:1 1 auto;text-align:center}
+}
+@media (max-width:640px){
+  .wrap{padding:16px 16px 90px}
+  .day{padding:16px;gap:16px}
+  .meal{padding:14px}
+  .meal-head h3{font-size:19px}
+  .breakdown table{min-width:0}
+  .breakdown th,.breakdown td{padding:5px 4px}
+  .breakdown td:first-child{white-space:normal}
+  .day-tools>*{flex:1 1 auto;justify-content:center;text-align:center}
+  .day-tools>.lbl{flex:0 0 100%;flex-direction:column;align-items:stretch;text-align:left}
+  .breakdown th:nth-child(6),.breakdown td:nth-child(6){display:none}
+  .totals{grid-template-columns:repeat(2,1fr)}
+  /* righe del pasto come schede */
+  .items{overflow:visible}
+  .items table{min-width:0;display:block}
+  .items thead{display:none}
+  .items tbody,.items tfoot{display:block}
+  .items tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;padding:10px 0;border-bottom:1px solid var(--line)}
+  .items td{border:0;padding:0;white-space:normal}
+  .items td.desc{order:1;flex:1 1 calc(100% - 48px);min-width:0;text-align:left;padding-right:8px}
+  .items td.rm{order:2;width:40px;flex:none;text-align:right}
+  .items td.q{order:3;flex:0 0 96px;padding-right:8px}
+  .items td.u{order:4;flex:0 0 calc(100% - 96px);min-width:0;text-align:left}
+  .items input.qty{width:100%;padding:8px 10px}
+  .items select{max-width:100%;width:100%;padding:8px 6px}
+  .items td.nv{order:5;flex:0 0 25%;text-align:left;font-size:13.5px;padding-top:2px}
+  .items td.nv::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--ink-2)}
+  .items td.blank,.items tfoot td.rm{display:none}
+  .items tfoot tr{border-bottom:0}
+  .items tfoot td.desc{flex-basis:100%}
+}
+@media print{
+  .actions,.adder,.add-info,.del,.mapping,.source,.filters,.day-tools,.notice,.bar,.clear-meal,.items .rm{display:none!important}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>KCalc</h1>
+      <p>Componi i sei pasti con gli alimenti della tua dispensa e controlla i totali.</p>
+    </div>
+    <div class="actions">
+      <label class="btn primary file-btn">Carica file Excel
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel">
+      </label>
+      <button class="btn" id="demoBtn" type="button">Prova con dati di esempio</button>
+      <button class="btn ghost" id="clearDay" type="button">Svuota giornata</button>
+    </div>
+  </header>
+
+  <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
+  <div class="source" id="source"></div>
+  <section class="mapping" id="mapping" hidden></section>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Giornate e dispensa"></div>
+  <section class="pantry" id="pantry" role="tabpanel" aria-labelledby="tab-dis"></section>
+  <section class="day" id="day" role="tabpanel"></section>
+  <section class="filters" id="filters" aria-labelledby="addTitle">
+    <h2 id="addTitle">Aggiungi alimenti ai pasti</h2>
+    <div id="filtersBody"></div>
+    <div class="adder" id="adder">
+      <div class="combo">
+        <input class="add-in" id="addIn" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" autocomplete="off" enterkeyhint="search" placeholder="Cerca in dispensa" aria-label="Alimento da aggiungere">
+        <ul class="sugg" id="sugg" role="listbox" aria-label="Suggerimenti" hidden></ul>
+      </div>
+      <input class="add-qty" id="addQty" type="text" inputmode="decimal" autocomplete="off" value="1" aria-label="Quantità, anche decimale" title="Quantità, anche decimale (es. 0,5)">
+      <select class="add-mode" id="addMode" aria-label="Unità"><option value="g">grammi</option></select>
+      <select class="add-meal" id="addMeal" aria-label="Pasto a cui aggiungere" title="Pasto a cui aggiungere"></select>
+      <button class="btn small primary add-btn" id="addBtn" type="button">Aggiungi</button>
+    </div>
+    <div class="add-info" id="addInfo" aria-live="polite"></div>
+  </section>
+  <div class="meals-bar"><h2 id="mealsTitle">Pasti</h2><div><button class="btn small" id="expandAll" type="button">Espandi tutti</button><button class="btn small" id="collapseAll" type="button">Comprimi tutti</button></div></div>
+  <div class="meals" id="meals"></div>
+  <div class="bar" id="bar" hidden></div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- definizioni ---------- */
+const MEALS=[
+  {id:"colazione",name:"Colazione"},
+  {id:"spuntino_mattina",name:"Spuntino di metà mattina"},
+  {id:"pranzo",name:"Pranzo"},
+  {id:"spuntino_pomeriggio",name:"Spuntino pomeridiano"},
+  {id:"cena",name:"Cena"},
+  {id:"spuntino_sera",name:"Spuntino serale"}
+];
+const BC_PAT=[/barcode/,/bar code/,/codice a barre/,/\bean\b/,/ean13/,/gtin/,/^codice$/];
+const UCONS_PAT=[/unit.*consum/,/consum/,/porzion/];
+const GCONS_PAT=[/gramm.*unit/,/peso.*unit/,/peso.*porz/,/gramm.*porz/,/g.*consum/,/peso/,/gramm/];
+
+// foglio anagrafica: valori nutrizionali riferiti a 100 g / 100 ml
+const ANA_FIELDS=[
+  {key:"bc",label:"Barcode",req:true,pat:BC_PAT},
+  {key:"desc",label:"Descrizione",req:true,pat:[/descr/,/aliment/,/prodott/,/^nome/,/articol/]},
+  {key:"marca",label:"Marca",pat:[/marca/,/marchio/,/brand/,/produttore/]},
+  {key:"tipo",label:"Tipo",pat:[/^tipo/,/tipolog/,/categor/,/famiglia/,/gruppo/,/classe/]},
+  {key:"kcal",label:"Energia (kcal / 100 g)",pat:[/kcal/,/energ/,/calori/]},
+  {key:"prot",label:"Proteine (g / 100 g)",pat:[/protein/,/protid/]},
+  {key:"carb",label:"Carboidrati (g / 100 g)",pat:[/carboid/,/glucid/,/carb/]},
+  {key:"zucc",label:"di cui zuccheri (g)",pat:[/zuccher/,/sugar/]},
+  {key:"fat",label:"Grassi (g / 100 g)",pat:[/grass/,/lipid/,/^fat/]},
+  {key:"satur",label:"di cui saturi (g)",pat:[/satur/]},
+  {key:"fibre",label:"Fibre (g / 100 g)",pat:[/fibr/]},
+  {key:"sale",label:"Sale (g / 100 g)",pat:[/^sale/,/salt/,/sodio/]},
+  {key:"uVend",label:"Unità di vendita",pat:[/vendit/,/confez/]},
+  {key:"uCons",label:"Unità di consumo",pat:UCONS_PAT},
+  {key:"gCons",label:"Grammi per unità di consumo",pat:GCONS_PAT}
+];
+// foglio dispensa: barcode, scadenza e unità di consumo sostitutiva
+const DIS_FIELDS=[
+  {key:"bc",label:"Barcode",req:true,pat:BC_PAT},
+  {key:"scad",label:"Data di scadenza",pat:[/scad/,/expir/,/\btmc\b/,/consumarsi/]},
+  {key:"uCons",label:"Unità di consumo sostitutiva",pat:UCONS_PAT},
+  {key:"gCons",label:"Grammi per unità sostitutiva",pat:GCONS_PAT},
+  {key:"inUso",label:"In corso d’uso",pat:[/in uso/,/in corso/,/aperto/,/^uso$/,/utilizzo/]},
+  {key:"loc",label:"Dispensa di appartenenza",pat:[/apparten/,/dispensa di/,/ubicaz/,/collocaz/,/posizion/,/luogo/,/^dispensa$/,/^zona/,/tipo dispensa/]}
+];
+const NUTR=[
+  {k:"kcal",l:"Energia",u:"kcal",d:0},
+  {k:"prot",l:"Proteine",u:"g",d:1},
+  {k:"carb",l:"Carboidrati",u:"g",d:1},
+  {k:"zucc",l:"di cui zuccheri",u:"g",d:1},
+  {k:"fat",l:"Grassi",u:"g",d:1},
+  {k:"satur",l:"di cui saturi",u:"g",d:1},
+  {k:"fibre",l:"Fibre",u:"g",d:1},
+  {k:"sale",l:"Sale",u:"g",d:2}
+];
+const MACRO=[
+  {k:"prot",l:"Proteine",f:4,c:"var(--prot)",ref:[12,18]},
+  {k:"carb",l:"Carboidrati",f:4,c:"var(--carb)",ref:[45,60]},
+  {k:"fat",l:"Grassi",f:9,c:"var(--fat)",ref:[20,35]}
+];
+const SOON_DAYS=3;
+
+/* ---------- dati di esempio ---------- */
+function demoWorkbook(){
+  const today=new Date(); const d=n=>{const x=new Date(today);x.setDate(x.getDate()+n);return `${String(x.getDate()).padStart(2,"0")}/${String(x.getMonth()+1).padStart(2,"0")}/${x.getFullYear()}`;};
+  const ana=[
+    ["Barcode","Descrizione","Energia kcal","Proteine g","Carboidrati g","di cui zuccheri g","Grassi g","di cui saturi g","Fibre g","Sale g","Unità di vendita","Unità di consumo","Grammi per unità di consumo"],
+    ["8001234000011","Latte parzialmente scremato",46,3.3,5,5,1.6,1,0,0.1,"Bottiglia 1 l","Tazza",200],
+    ["8001234000028","Fette biscottate integrali",387,12,67,5.5,6.5,0.9,10,1.1,"Confezione 320 g","Fetta",9],
+    ["8001234000035","Marmellata di albicocche",222,0.5,55,50,0,0,1,0,"Vasetto 340 g","Cucchiaino",10],
+    ["8001234000042","Yogurt greco 0%",57,10,4,4,0.2,0.1,0,0.1,"Vasetto 170 g","Vasetto",170],
+    ["2000000000053","Mela",53,0.3,14,10,0.2,0,2.4,0,"Kg","Frutto medio",180],
+    ["8001234000066","Mandorle",603,22,4.6,3.9,55,4.3,12.7,0,"Busta 200 g","Manciata",30],
+    ["8001234000073","Pasta di semola",353,12,71,3.5,1.5,0.3,3,0,"Confezione 500 g","Porzione",80],
+    ["8001234000080","Passata di pomodoro",36,1.6,6,4.6,0.2,0,1.2,0.4,"Bottiglia 700 g","Porzione",100],
+    ["8001234000097","Olio extravergine di oliva",899,0,0,0,99.9,15,0,0,"Bottiglia 1 l","Cucchiaio",10],
+    ["8001234000103","Parmigiano Reggiano",392,33,0,0,28,18,0,1.6,"Pezzo 300 g","Cucchiaio grattugiato",10],
+    ["8001234000110","Petto di pollo",100,23.3,0,0,0.8,0.2,0,0.2,"Vaschetta 450 g","Porzione",150],
+    ["2000000000121","Zucchine",11,1.3,1.4,1.4,0.1,0,1.2,0,"Kg","Porzione",200],
+    ["8001234000134","Pane di grano duro",265,8,53,2,1,0.2,3,1.2,"Pagnotta 500 g","Fetta",50],
+    ["8001234000141","Merluzzo",71,17,0,0,0.3,0.1,0,0.2,"Kg","Filetto",150],
+    ["8001234000158","Insalata mista",17,1.5,2,1,0.2,0,1.5,0,"Busta 125 g","Porzione",80],
+    ["8001234000165","Tisana",1,0,0.2,0,0,0,0,0,"Scatola 20 filtri","Tazza",250]
+  ];
+  const mt=[["Marca","Tipo"],["Latteria Alpina","Latte e derivati"],["Forno Rossi","Prodotti da forno"],["Frutteti del Sole","Confetture"],["Latteria Alpina","Latte e derivati"],["","Frutta"],["Bontà Secche","Frutta secca"],["Molino Verdi","Pasta e cereali"],["Orto Italia","Conserve"],["Frantoio Colli","Condimenti"],["Caseificio Emiliano","Latte e derivati"],["Avicola Valle","Carne"],["","Verdura"],["Forno Rossi","Prodotti da forno"],["Pescheria Adriatica","Pesce"],["Orto Italia","Verdura"],["Erbe Buone","Bevande"]];
+  ana.forEach((r,i)=>r.splice(2,0,...mt[i]));
+  const dis=[
+    ["Barcode","Scadenza","Unità di consumo","Grammi per unità","In uso","Dispensa"],
+    ["8001234000011",d(2),"","","Sì","Frigorifero"],
+    ["8001234000028",d(60),"","","Sì","Credenza"],
+    ["8001234000035",d(120),"","","No","Credenza"],
+    ["8001234000042",d(-1),"","","Sì","Frigorifero"],
+    ["8001234000042",d(5),"","","No","Frigorifero"],
+    ["2000000000053",d(7),"Frutto piccolo",130,"No","Fruttiera"],
+    ["8001234000066",d(90),"Manciata piccola",20,"Sì","Credenza"],
+    ["8001234000073",d(300),"","","Sì","Credenza"],
+    ["8001234000080",d(200),"","","No","Credenza"],
+    ["8001234000097",d(400),"","","Sì","Credenza"],
+    ["8001234000110",d(1),"Porzione",120,"No","Frigorifero"],
+    ["2000000000121",d(4),"","","No","Frigorifero"],
+    ["8001234000134",d(3),"","","Sì","Credenza"],
+    ["8001234000158",d(2),"","","Sì","Frigorifero"],
+    ["8001234999999",d(30),"","","No","Congelatore"]
+  ];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ana),"Anagrafica");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(dis),"Dispensa");
+  return wb;
+}
+
+/* ---------- stato ---------- */
+// chiavi del vecchio salvataggio nel browser: lette una sola volta per spostare i dati nel database SQLite
+const LS_OLD="giornata-alimentare-v2", MAP_OLD="giornata-alimentare-mappatura", DBST_OLD="giornata-alimentare-db";
+let foods=[];     // articoli di dispensa uniti all’anagrafica
+let catalog=[];   // anagrafica completa, selezionabile in alternativa alla dispensa
+let info={file:"",anaSheet:"",disSheet:"",anaCount:0,disCount:0,unmatched:[]};
+let days=[], cur=0, day={};   // due giornate; day punta ai pasti della giornata attiva
+let pending=null;
+let filt={src:"dis",uso:"all",locs:[],tipi:[],marca:"__tutte"};   // origine e filtri degli articoli selezionabili
+let snaps=[];      // voci caricate da file e assenti nei dati attuali: valori presi dal file
+let collapsed={};   // pasti compressi, uguali per entrambe le giornate
+let archive=[];     // giornate salvate con nome
+let mapping=null;   // abbinamento delle colonne Excel, salvato nel database
+let addMeal="colazione";   // pasto a cui aggiungere, ricordato nella sessione
+let view="day";            // "day" = giornate, "dis" = consultazione della dispensa
+let pv={q:"",scad:"all",uso:"all",loc:"",sort:"scad",dir:"asc"};   // ricerca e filtri della vista dispensa
+let adderPick=null;        // preimposta il riquadro di aggiunta con un articolo
+const allDayObjs=()=>days.concat(archive);
+function newDayObj(name){const o={name:name||"",meals:{}};MEALS.forEach(m=>o.meals[m.id]=[]);return o;}
+days=[newDayObj(""),newDayObj("")]; day=days[0].meals;
+let dayMsg=null;
+let dl=null;       // capability downloads
+
+/* ---------- utilità ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+function num(v){
+  if(v===null||v===undefined||v==="")return NaN;
+  if(typeof v==="number")return v;
+  let s=String(v).trim().replace(/\s/g,"");
+  if(/^<|^tr/i.test(s))return 0;
+  if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");
+  else s=s.replace(",",".");
+  const n=parseFloat(s.replace(/[^0-9.\-]/g,""));
+  return isNaN(n)?NaN:n;
+}
+const fmt=(v,d)=>(isFinite(v)?v:0).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d});
+// quantità con virgola decimale, fino a 3 decimali, senza separatore delle migliaia
+const qtyStr=v=>(isFinite(+v)?+v:0).toLocaleString("it-IT",{maximumFractionDigits:3,useGrouping:false});
+
+// barcode: gestisce celle numeriche, notazione scientifica e zeri iniziali persi da Excel
+function bcDisplay(v){
+  if(v===null||v===undefined)return "";
+  if(typeof v==="number")return isFinite(v)?Math.round(v).toLocaleString("fullwide",{useGrouping:false}):"";
+  let s=String(v).trim();
+  if(/^\d+(\.\d+)?e\+\d+$/i.test(s))s=Number(s).toLocaleString("fullwide",{useGrouping:false});
+  return s.replace(/\s/g,"");
+}
+const bcKey=v=>bcDisplay(v).toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/^0+(?=.)/,"");
+
+// date: seriale Excel, gg/mm/aaaa, aaaa-mm-gg -> "aaaa-mm-gg"
+function parseDate(v){
+  const iso=(y,m,d)=>{const dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1?`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`:"";};
+  if(v===null||v===undefined||v==="")return "";
+  if(typeof v==="number"&&v>20000&&v<80000){
+    const dt=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+    return iso(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate());
+  }
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/); if(m)return iso(+m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+  if(m){let y=+m[3];if(y<100)y+=2000;return iso(y,+m[2],+m[1]);}
+  return "";
+}
+const showDate=iso=>iso?iso.split("-").reverse().join("/"):"";
+// stato d’uso: sì, s, x, 1, vero, yes, true, aperto valgono come “in uso”
+function yes(v){
+  if(v===true)return true;
+  if(typeof v==="number")return v!==0;
+  return /^(si|s|x|y|yes|true|vero|1|ok|in uso|in corso|aperto|aperta)$/.test(norm(v));
+}
+function chips(f){if(f.src==="snap")return `<span class="chip soon">${f.orig==="dis"?"non più in dispensa":"non più in anagrafica"}</span>`;return f.src==="ana"?`<span class="chip ok">da anagrafica</span>`:`${expChip(f.scad)} ${tagChips(f)}`;}
+function tagChips(f){
+  const uso=info.hasUso?(f.inUso?`<span class="chip use"><span class="sem red" aria-hidden="true"></span>in uso</span> `:`<span class="chip use"><span class="sem green" aria-hidden="true"></span>non in uso</span> `):"";
+  return uso+(f.loc?`<span class="chip ok">${esc(f.loc)}</span>`:"");
+}
+// voce di ricerca: semaforo rosso = in uso, verde = non in uso (solo articoli di dispensa)
+const SEM_RE=/^\s*(?:\u{1F534}|\u{1F7E2})\s*/u;
+const stripSem=v=>String(v??"").replace(SEM_RE,"");
+function optValue(f){return (f.src==="dis"&&info.hasUso?(f.inUso?"\u{1F534} ":"\u{1F7E2} "):"")+f.label;}
+function daysLeft(iso){
+  if(!iso)return Infinity;
+  const [y,m,d]=iso.split("-").map(Number);
+  const t=new Date(); const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());
+  return Math.round((Date.UTC(y,m-1,d)-today)/86400000);
+}
+function expChip(iso){
+  if(!iso)return `<span class="chip ok">senza scadenza</span>`;
+  const n=daysLeft(iso);
+  if(n<0)return `<span class="chip exp">scaduto il ${showDate(iso)}</span>`;
+  if(n===0)return `<span class="chip soon">scade oggi</span>`;
+  if(n<=SOON_DAYS)return `<span class="chip soon">scade il ${showDate(iso)}</span>`;
+  return `<span class="chip ok">scad. ${showDate(iso)}</span>`;
+}
+
+// ogni modifica viene salvata in automatico nel database SQLite della sessione
+function save(){
+  const used=new Set(); allDayObjs().forEach(D=>MEALS.forEach(m=>D.meals[m.id].forEach(it=>used.add(it.fid))));
+  snaps=snaps.filter(s=>used.has(s.id));
+  if(typeof scheduleAutosave==="function")scheduleAutosave();
+  if(typeof renderDbBar==="function")renderDbBar();
+}
+function applyFilt(o){
+  if(!o)return;
+  filt.src=o.src==="ana"?"ana":"dis";filt.tipi=Array.isArray(o.tipi)?o.tipi:[];filt.marca=typeof o.marca==="string"?o.marca:"__tutte";
+  filt.uso=["all","yes","no"].includes(o.uso)?o.uso:"all";filt.locs=Array.isArray(o.locs)?o.locs:[];
+}
+function checkFilt(){
+  const L=new Set(foods.map(f=>f.loc||""));
+  filt.locs=info.hasLoc?filt.locs.filter(l=>L.has(l)):[];
+  if(!info.hasUso)filt.uso="all";
+  const T=new Set(catalog.map(f=>f.tipo||"")),M=new Set(catalog.map(f=>f.marca||""));
+  filt.tipi=info.hasTipo?filt.tipi.filter(t=>T.has(t)):[];
+  if(!info.hasMarca||!M.has(filt.marca))filt.marca="__tutte";
+}
+
+/* ---------- lettura Excel ---------- */
+function findHeaderRow(rows){
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const cells=(rows[i]||[]).map(norm);
+    if(cells.some(c=>BC_PAT.some(p=>p.test(c))))return i;
+  }
+  return 0;
+}
+function guessMapping(headers,fields){
+  const h=headers.map(norm), used=new Set(), map={};
+  fields.forEach(f=>{
+    map[f.key]=-1;
+    for(const p of f.pat){
+      const idx=h.findIndex((c,i)=>c&&!used.has(i)&&p.test(c));
+      if(idx>=0){map[f.key]=idx;used.add(idx);break;}
+    }
+  });
+  return map;
+}
+function sheetInfo(wb,name,fields){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:"",raw:true});
+  const hi=findHeaderRow(rows);
+  const headers=(rows[hi]||[]).map(String);
+  return {name,rows,hi,headers,map:guessMapping(headers,fields)};
+}
+/* ---------- mappatura salvata ---------- */
+function validMapping(o){return !!(o&&o.format==="mappatura-giornata-alimentare"&&o.ana&&o.dis&&o.ana.fields&&o.dis.fields);}
+function loadMapping(){return validMapping(mapping)?mapping:null;}
+function storeMapping(o){mapping=validMapping(o)?o:null;save();return true;}
+// abbina per nome d’intestazione: regge allo spostamento delle colonne
+function applySaved(si,sv,fields){
+  if(!sv||!sv.fields)return;
+  const h=si.headers.map(norm), used=new Set(), out={};
+  fields.forEach(f=>{const nm=sv.fields[f.key];const idx=typeof nm==="string"?h.indexOf(norm(nm)):-1;out[f.key]=idx;if(idx>=0)used.add(idx);});
+  // campi salvati come “non presente” restano tali; quelli non ritrovati tornano alla proposta automatica
+  fields.forEach(f=>{if(out[f.key]<0&&sv.fields[f.key]!==null){const g=si.map[f.key];if(g>=0&&!used.has(g)){out[f.key]=g;used.add(g);}}});
+  si.map=out;
+}
+function currentMapping(){
+  const one=(s,fields)=>({sheet:s.name,fields:Object.fromEntries(fields.map(f=>[f.key,s.map[f.key]>=0?String(s.headers[s.map[f.key]]):null]))});
+  return {format:"mappatura-giornata-alimentare",version:1,ana:one(pending.ana,ANA_FIELDS),dis:one(pending.dis,DIS_FIELDS)};
+}
+function pickSheet(names,re,fallback){return names.find(n=>re.test(norm(n)))||fallback;}
+function openWorkbook(wb,fileName){
+  const names=wb.SheetNames;
+  const sv=loadMapping();
+  const a=sv&&names.includes(sv.ana.sheet)?sv.ana.sheet:pickSheet(names,/anagraf|alimenti|prodott/,names[0]);
+  const d=sv&&names.includes(sv.dis.sheet)?sv.dis.sheet:pickSheet(names,/dispens|magazz|scort/,names.find(n=>n!==a)||names[0]);
+  pending={file:fileName,wb,names,ana:sheetInfo(wb,a,ANA_FIELDS),dis:sheetInfo(wb,d,DIS_FIELDS),saved:!!sv};
+  if(sv){applySaved(pending.ana,sv.ana,ANA_FIELDS);applySaved(pending.dis,sv.dis,DIS_FIELDS);}
+  renderMapping();
+  $("#mapping").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function readFile(file){
+  const r=new FileReader();
+  r.onload=e=>{
+    try{openWorkbook(XLSX.read(new Uint8Array(e.target.result),{type:"array"}),file.name);}
+    catch(err){setSource(`<span class="msg-err">Il file ${esc(file.name)} non è leggibile come cartella Excel. Controlla che sia .xlsx o .xls e non sia protetto da password.</span>`);}
+  };
+  r.readAsArrayBuffer(file);
+}
+
+// unisce dispensa e anagrafica sul barcode
+function buildPantry(ana,dis){
+  const A=ana.map, D=dis.map, cat=new Map();
+  let noBc=0;
+  for(let i=ana.hi+1;i<ana.rows.length;i++){
+    const r=ana.rows[i], desc=String(r[A.desc]??"").trim();
+    if(!desc)continue;
+    const bk=A.bc>=0?bcKey(r[A.bc]):"";
+    // senza barcode: chiave ricavata da descrizione e marca, non collegabile alla dispensa
+    let key=bk;
+    if(!bk){
+      noBc++;
+      key="#"+norm(desc)+"|"+(A.marca>=0?norm(r[A.marca]):"");
+      if(cat.has(key))key+="|"+i;
+    }
+    const n={};
+    NUTR.forEach(x=>{const v=A[x.k]>=0?num(r[A[x.k]]):NaN;n[x.k]=isNaN(v)?0:v;});
+    if(A.kcal<0||!n.kcal)n.kcal=n.prot*4+n.carb*4+n.fat*9;
+    const g=A.gCons>=0?num(r[A.gCons]):NaN;
+    cat.set(key,{bc:bcDisplay(r[A.bc]),desc,n,
+      marca:A.marca>=0?String(r[A.marca]??"").trim():"",tipo:A.tipo>=0?String(r[A.tipo]??"").trim():"",
+      uVend:A.uVend>=0?String(r[A.uVend]??"").trim():"",
+      uCons:A.uCons>=0?String(r[A.uCons]??"").trim():"",
+      gCons:isNaN(g)?0:g});
+  }
+  const out=[], unmatched=[];
+  let disRows=0;
+  for(let i=dis.hi+1;i<dis.rows.length;i++){
+    const r=dis.rows[i], key=bcKey(r[D.bc]);
+    if(!key)continue;
+    disRows++;
+    const a=cat.get(key);
+    if(!a){unmatched.push(bcDisplay(r[D.bc]));continue;}
+    const scad=D.scad>=0?parseDate(r[D.scad]):"";
+    const ou=D.uCons>=0?String(r[D.uCons]??"").trim():"";
+    const og=D.gCons>=0?num(r[D.gCons]):NaN;
+    // unità sostitutiva: il nome e/o i grammi della dispensa prevalgono su quelli nativi
+    const override=!!(ou||og>0);
+    out.push({
+      id:"p"+i+"_"+key,src:"dis",
+      key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad,marca:a.marca,tipo:a.tipo,
+      uCons:ou||a.uCons,
+      gCons:og>0?og:a.gCons,
+      override,
+      nativeU:a.uCons,nativeG:a.gCons,
+      inUso:D.inUso>=0?yes(r[D.inUso]):false,
+      loc:D.loc>=0?String(r[D.loc]??"").trim():""
+    });
+  }
+  labelPantry(out);
+  // anagrafica completa: unità nativa, nessuna scadenza
+  const catItems=[...cat.entries()].map(([key,a])=>({id:"a_"+key,src:"ana",key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad:"",marca:a.marca,tipo:a.tipo,
+    uCons:a.uCons,gCons:a.gCons,override:false,nativeU:a.uCons,nativeG:a.gCons,inUso:false,loc:""}))
+  ;
+  labelCatalog(catItems);
+  return {items:out,catalog:catItems,unmatched,anaCount:cat.size,noBc,disRows,hasUso:D.inUso>=0,hasLoc:D.loc>=0,hasTipo:A.tipo>=0,hasMarca:A.marca>=0};
+}
+
+// ordina la dispensa per scadenza e crea etichette univoche per la ricerca
+function labelPantry(out){
+  out.sort((x,y)=>(x.scad||"9999").localeCompare(y.scad||"9999")||x.desc.localeCompare(y.desc,"it"));
+  const seen=new Map();
+  out.forEach(f=>{
+    let lab=f.desc+(f.scad?` (scad. ${showDate(f.scad)})`:"");
+    const c=(seen.get(lab)||0)+1; seen.set(lab,c);
+    if(c>1)lab+=` [${c}]`;
+    f.label=lab;
+  });
+}
+function labelCatalog(catItems){
+  catItems.sort((x,y)=>x.desc.localeCompare(y.desc,"it"));
+  catItems.forEach(f=>{f.base=f.marca?`${f.desc} (${f.marca})`:f.desc;});
+  const dc=new Map(); catItems.forEach(f=>dc.set(norm(f.base),(dc.get(norm(f.base))||0)+1));
+  const nb=new Map();
+  catItems.forEach(f=>{
+    const b=norm(f.base);
+    if(dc.get(b)>1){
+      let tag=f.bc;
+      if(!tag){const c=(nb.get(b)||0)+1;nb.set(b,c);tag=`senza barcode ${c}`;}
+      f.label=`${f.base} [${tag}]`;
+    }else f.label=f.base;
+    delete f.base;
+  });
+}
+
+/* ---------- calcoli ---------- */
+const foodById=id=>foods.find(f=>f.id===id)||catalog.find(f=>f.id===id)||snaps.find(f=>f.id===id);
+function grams(it,f){return it.mode==="g"?it.qty:it.qty*(f.gCons||0);}
+function itemNutr(it){
+  const f=foodById(it.fid), o={g:0}; NUTR.forEach(x=>o[x.k]=0);
+  if(!f)return o;
+  const g=grams(it,f); o.g=g;
+  NUTR.forEach(x=>o[x.k]=(f.n[x.k]||0)*g/100);
+  return o;
+}
+function sum(list){const t={g:0};NUTR.forEach(x=>t[x.k]=0);list.forEach(o=>{t.g+=o.g;NUTR.forEach(x=>t[x.k]+=o[x.k]);});return t;}
+const mealTot=id=>sum(day[id].map(itemNutr));
+const dayTot=()=>sum(MEALS.map(m=>mealTot(m.id)));
+
+/* ---------- grafico a torta ---------- */
+function pie(t,size){
+  const kc=MACRO.map(m=>t[m.k]*m.f), tot=kc.reduce((a,b)=>a+b,0), R=15.9155, sw=size==="big"?7:8;
+  let off=25, segs="";
+  if(tot>0)kc.forEach((v,i)=>{const p=v/tot*100;if(p<=0)return;
+    segs+=`<circle r="${R}" cx="21" cy="21" fill="none" stroke="${MACRO[i].c}" stroke-width="${sw}" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"></circle>`;off-=p;});
+  return `<svg class="pie" viewBox="0 0 42 42" role="img" aria-label="Ripartizione energetica: ${MACRO.map((m,i)=>m.l+" "+(tot?fmt(kc[i]/tot*100,0):0)+"%").join(", ")}">
+    <circle r="${R}" cx="21" cy="21" fill="none" stroke="var(--empty)" stroke-width="${sw}"></circle>${segs}
+    <text x="21" y="21" text-anchor="middle" font-size="${size==="big"?6:6.5}" font-weight="650">${tot>0?fmt(t.kcal,0):"–"}</text>
+    <text x="21" y="26.5" text-anchor="middle" font-size="3" style="fill:var(--ink-2)">kcal</text></svg>`;
+}
+function legend(t,showRef){
+  const kc=MACRO.map(m=>t[m.k]*m.f), tot=kc.reduce((a,b)=>a+b,0);
+  return `<div class="legend">${MACRO.map((m,i)=>{
+    const p=tot?kc[i]/tot*100:0, off=showRef&&tot&&(p<m.ref[0]||p>m.ref[1]);
+    return `<div><i style="background:${m.c}"></i><span>${m.l} <span style="color:var(--ink-2)">${fmt(t[m.k],1)} g</span></span>
+      <b class="${off?"off":""}">${fmt(p,0)}%</b>${showRef?`<span class="ref">rif. ${m.ref[0]}–${m.ref[1]}%</span>`:"<span></span>"}</div>`;
+  }).join("")}</div>`;
+}
+
+/* ---------- rendering ---------- */
+function setSource(html){$("#source").innerHTML=html;}
+function renderSource(){
+  if(!foods.length&&!info.file){
+    setSource(`Nessun file caricato. La cartella Excel deve contenere il foglio con l’anagrafica completa degli alimenti e il foglio della dispensa, collegati dal barcode. Nei pasti puoi usare gli articoli della dispensa oppure, scegliendolo nei filtri, qualsiasi alimento dell’anagrafica.`);
+  }else{
+    const exp=foods.filter(f=>daysLeft(f.scad)<0).length;
+    const soon=foods.filter(f=>{const n=daysLeft(f.scad);return n>=0&&n<=SOON_DAYS;}).length;
+    const um=info.unmatched||[];
+    setSource(`<div class="line"><span>File <strong>${esc(info.file)}</strong></span>
+      <span>Anagrafica: ${info.anaCount} alimenti nel foglio ${esc(info.anaSheet)}${info.noBc?`, di cui ${info.noBc} senza barcode`:""}</span>
+      <span>Dispensa: <strong>${foods.length} articoli utilizzabili</strong> nel foglio ${esc(info.disSheet)}</span>
+      ${exp?`<span class="chip exp">${exp} scadut${exp===1?"o":"i"}</span>`:""}
+      ${soon?`<span class="chip soon">${soon} in scadenza entro ${SOON_DAYS} giorni</span>`:""}</div>
+      ${um.length?`<div class="note msg-err">${um.length} barcode della dispensa non trovat${um.length===1?"o":"i"} in anagrafica e quindi esclus${um.length===1?"o":"i"}: ${um.slice(0,8).map(esc).join(", ")}${um.length>8?" e altri":""}.</div>`:""}`);
+  }
+  renderFilters();
+}
+
+/* ---------- filtri dispensa ---------- */
+function passes(f){
+  if(filt.uso==="yes"&&!f.inUso)return false;
+  if(filt.uso==="no"&&f.inUso)return false;
+  if(filt.locs.length&&!filt.locs.includes(f.loc||""))return false;
+  return true;
+}
+// filtri dell’anagrafica; skip esclude un criterio per i conteggi incrociati
+function passAna(f,skip){
+  if(skip!=="tipo"&&filt.tipi.length&&!filt.tipi.includes(f.tipo||""))return false;
+  if(skip!=="marca"&&filt.marca!=="__tutte"&&(f.marca||"")!==filt.marca)return false;
+  return true;
+}
+const available=()=>filt.src==="ana"?catalog.filter(f=>passAna(f)):foods.filter(passes);
+function renderFilters(){
+  const el=$("#filtersBody"), list=available();
+  document.querySelectorAll(".sugg").forEach(u=>{u.hidden=true;});
+  document.querySelectorAll(".add-in").forEach(i=>i.placeholder=filt.src==="ana"?"Cerca in anagrafica":"Cerca in dispensa");
+  const none=!foods.length&&!catalog.length;
+  ["#addIn","#addQty","#addMode","#addMeal","#addBtn"].forEach(x=>{$(x).disabled=none;});
+  $("#addMeal").value=addMeal;
+  if(none){el.innerHTML=`<p class="f-count">Carica il file Excel o apri un database per aggiungere alimenti.</p>`;return;}
+  const cnt=new Map(); foods.forEach(f=>cnt.set(f.loc||"",(cnt.get(f.loc||"")||0)+1));
+  const locs=[...cnt.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  const nUso=foods.filter(f=>f.inUso).length;
+  const tCnt=new Map(), mCnt=new Map();
+  catalog.forEach(f=>{
+    if(passAna(f,"tipo"))tCnt.set(f.tipo||"",(tCnt.get(f.tipo||"")||0)+1);
+    if(passAna(f,"marca"))mCnt.set(f.marca||"",(mCnt.get(f.marca||"")||0)+1);
+  });
+  filt.tipi.forEach(t=>{if(!tCnt.has(t))tCnt.set(t,0);});
+  if(filt.marca!=="__tutte"&&!mCnt.has(filt.marca))mCnt.set(filt.marca,0);
+  const srt=m=>[...m.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  const anaF=filt.src!=="ana"?"":
+    (info.hasTipo?`<fieldset class="chips"><legend>Tipo</legend><div class="opts">${srt(tCnt).map(t=>`<label><input type="checkbox" data-f="tipo" value="${esc(t)}"${filt.tipi.includes(t)?" checked":""}><span>${esc(t||"non indicato")}<small>${tCnt.get(t)}</small></span></label>`).join("")}</div></fieldset>`:"")+
+    (info.hasMarca?`<label class="sel"><span>Marca</span><select id="marcaSel"><option value="__tutte"${filt.marca==="__tutte"?" selected":""}>Tutte le marche (${[...mCnt.values()].reduce((a,b)=>a+b,0)})</option>${srt(mCnt).map(m=>`<option value="${esc(m)}"${filt.marca===m?" selected":""}>${esc(m||"non indicata")} (${mCnt.get(m)})</option>`).join("")}</select></label>`:"");
+  const active=filt.src==="dis"?(filt.uso!=="all"||filt.locs.length>0):(filt.tipi.length>0||filt.marca!=="__tutte");
+  el.innerHTML=`<div class="f-row">
+      <fieldset class="seg"><legend>Scegli da</legend><div class="opts">${[["dis",`Dispensa (${foods.length})`],["ana",`Anagrafica (${catalog.length})`]].map(([v,l])=>`<label><input type="radio" name="src" value="${v}"${filt.src===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>
+      ${filt.src==="dis"&&info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend><div class="opts">${[["all",`Tutti`],["yes",`<span class="sem red" aria-hidden="true"></span>In uso (${nUso})`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso (${foods.length-nUso})`]].map(([v,l])=>`<label><input type="radio" name="uso" value="${v}"${filt.uso===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>`:""}
+      ${filt.src==="dis"&&info.hasLoc?`<fieldset class="chips"><legend>Dispensa di appartenenza</legend><div class="opts">${locs.map(l=>`<label><input type="checkbox" value="${esc(l)}"${filt.locs.includes(l)?" checked":""}><span>${esc(l||"non indicata")}<small>${cnt.get(l)}</small></span></label>`).join("")}</div></fieldset>`:""}
+      ${anaF}
+    </div>
+    <p class="f-count">${filt.src==="ana"
+      ?(!catalog.length?`Reimporta il file Excel per poter scegliere dall’anagrafica.`
+        :active?`${list.length} di ${catalog.length} alimenti dell’anagrafica selezionabili con i filtri attivi.`
+        :`Tutti i ${catalog.length} alimenti dell’anagrafica sono selezionabili, con l’unità di consumo nativa e senza scadenza.${info.hasTipo?" Nessun tipo selezionato equivale a tutti.":""}`)
+      :active?`${list.length} di ${foods.length} articoli della dispensa selezionabili con i filtri attivi.`
+      :`Tutti i ${foods.length} articoli della dispensa sono selezionabili.${info.hasLoc?" Nessuna dispensa selezionata equivale a tutte.":""}`}${active?` <button class="btn small ghost" id="resetF" type="button">Togli i filtri</button>`:""}</p>`;
+  el.querySelectorAll('input[name="src"]').forEach(r=>r.onchange=()=>{filt.src=r.value;applyF("src",r.value);});
+  el.querySelectorAll('input[name="uso"]').forEach(r=>r.onchange=()=>{filt.uso=r.value;applyF("uso",r.value);});
+  el.querySelectorAll(".chips input:not([data-f])").forEach(c=>c.onchange=()=>{filt.locs=[...el.querySelectorAll(".chips input:not([data-f]):checked")].map(x=>x.value);applyF("loc",c.value);});
+  el.querySelectorAll('input[data-f="tipo"]').forEach(c=>c.onchange=()=>{filt.tipi=[...el.querySelectorAll('input[data-f="tipo"]:checked')].map(x=>x.value);applyF("tipo",c.value);});
+  const ms=el.querySelector("#marcaSel"); if(ms)ms.onchange=()=>{filt.marca=ms.value;applyF("marca",ms.value);};
+  const rb=el.querySelector("#resetF"); if(rb)rb.onclick=()=>{filt={src:filt.src,uso:"all",locs:[],tipi:[],marca:"__tutte"};applyF(null);};
+}
+function applyF(kind,val){
+  save(); renderFilters();
+  const inp=$("#addIn");
+  if(inp.value&&!available().some(f=>norm(f.label)===norm(stripSem(inp.value))))$("#addInfo").textContent="L’articolo scritto è escluso dai filtri attivi.";
+  if(!kind)return;
+  const sel=kind==="loc"?".chips input:not([data-f])":kind==="tipo"?'input[data-f="tipo"]':kind==="marca"?"#marcaSel":`input[name="${kind}"]`;
+  const t=[...$("#filters").querySelectorAll(sel)].find(x=>x.value===val); if(t)t.focus();
+}
+function mapBlock(kind,title,hint,fields){
+  const s=pending[kind];
+  const opts=sel=>`<option value="-1"${sel<0?" selected":""}>— non presente —</option>`+
+    s.headers.map((h,i)=>`<option value="${i}"${i===sel?" selected":""}>${esc(h||("Colonna "+(i+1)))}</option>`).join("");
+  return `<div class="map-block"><h3>${title}</h3><p class="hint">${hint} Intestazioni alla riga ${s.hi+1}, circa ${Math.max(0,s.rows.length-s.hi-1)} righe dati.</p>
+    <div class="map-grid">
+      <label><span class="req">Foglio</span><select data-sheet="${kind}">${pending.names.map(n=>`<option${n===s.name?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+      ${fields.map(f=>`<label><span class="${f.req?"req":""}">${f.label}${f.req?" *":""}</span><select data-kind="${kind}" data-k="${f.key}">${opts(s.map[f.key])}</select></label>`).join("")}
+    </div></div>`;
+}
+function renderMapping(){
+  const el=$("#mapping");
+  if(!pending){el.hidden=true;el.innerHTML="";return;}
+  el.hidden=false;
+  el.innerHTML=`<h2>Abbina fogli e colonne</h2>
+    <p>File ${esc(pending.file)}. Controlla gli abbinamenti proposti, poi importa: gli articoli della dispensa vengono collegati all’anagrafica tramite il barcode.</p>
+    <div class="map-saved">${pending.saved?"Applicata la mappatura salvata nel database; le colonne non ritrovate sono proposte in automatico.":"Nessuna mappatura nel database: abbinamenti proposti in automatico."} La mappatura viene salvata nel database a ogni importazione.
+      ${loadMapping()?`<button class="btn small ghost" type="button" id="mapForget">Dimentica la mappatura salvata</button>`:""}
+    </div>
+    ${mapBlock("ana","Anagrafica alimenti","Valori nutrizionali per 100 g. Le righe senza barcode vengono caricate e sono selezionabili scegliendo dall’anagrafica.",ANA_FIELDS)}
+    ${mapBlock("dis","Dispensa","Se l’unità sostitutiva è compilata, sostituisce quella dell’anagrafica per quell’articolo. Per lo stato d’uso valgono come “in uso” sì, x, 1, vero o aperto.",DIS_FIELDS)}
+    <div class="row"><button class="btn primary" id="doImport" type="button">Importa dispensa</button><button class="btn ghost" id="cancelImport" type="button">Annulla</button><span id="mapMsg" class="msg-err"></span><span id="mapInfo" style="color:var(--ink-2);font-size:13px"></span></div>`;
+  el.querySelectorAll("select[data-sheet]").forEach(s=>s.onchange=()=>{
+    const k=s.dataset.sheet; pending[k]=sheetInfo(pending.wb,s.value,k==="ana"?ANA_FIELDS:DIS_FIELDS); renderMapping();
+  });
+  el.querySelectorAll("select[data-k]").forEach(s=>s.onchange=()=>{pending[s.dataset.kind].map[s.dataset.k]=+s.value;});
+  $("#cancelImport").onclick=()=>{pending=null;renderMapping();};
+  $("#doImport").onclick=doImport;
+  const mapReport=(t,err)=>{$("#mapMsg").textContent=err?t:"";$("#mapInfo").textContent=err?"":t;};
+  const fg=$("#mapForget"); if(fg)fg.onclick=()=>{mapping=null; save(); pending.saved=false; renderMapping(); mapReport("Mappatura eliminata dal database.",false);};
+}
+// ritrova un alimento nei dati attuali: dispensa per barcode e scadenza, anagrafica per chiave
+function matchFood(o,items,cat){
+  const inDis=()=>items.find(f=>f.key===o.key&&f.scad===o.scad)||items.find(f=>f.key===o.key);
+  if(o.src==="ana")return cat.find(f=>f.key===o.key)||null;
+  if(o.src==="dis")return inDis()||null;
+  if(o.orig==="dis")return inDis()||cat.find(f=>f.key===o.key)||null;
+  return cat.find(f=>f.key===o.key)||null;
+}
+function doImport(){
+  const msg=$("#mapMsg"), A=pending.ana.map, D=pending.dis.map;
+  if(A.bc<0||A.desc<0){msg.textContent="Nell’anagrafica indica le colonne Barcode e Descrizione.";return;}
+  if(D.bc<0){msg.textContent="Nella dispensa indica la colonna Barcode.";return;}
+  if(pending.ana.name===pending.dis.name){msg.textContent="Anagrafica e dispensa devono essere due fogli diversi.";return;}
+  const res=buildPantry(pending.ana,pending.dis);
+  if(!res.catalog.length){msg.textContent="L’anagrafica non contiene righe con la descrizione compilata. Controlla le colonne abbinate.";return;}
+  storeMapping(currentMapping());
+  // ricollega le voci già inserite: stesso barcode e scadenza, altrimenti stesso barcode
+  allDayObjs().forEach(D=>MEALS.forEach(m=>{
+    D.meals[m.id]=D.meals[m.id].map(it=>{
+      const old=foodById(it.fid); if(!old)return null;
+      const nf=matchFood(old,res.items,res.catalog);
+      if(!nf)return old.src==="snap"?it:null;
+      return it.mode==="u"&&!(nf.gCons>0)?{fid:nf.id,qty:grams(it,old),mode:"g"}:{...it,fid:nf.id};
+    }).filter(Boolean);
+  }));
+  foods=res.items; catalog=res.catalog;
+  info={file:pending.file,anaSheet:pending.ana.name,disSheet:pending.dis.name,anaCount:res.anaCount,disCount:res.disRows,unmatched:res.unmatched,noBc:res.noBc,hasUso:res.hasUso,hasLoc:res.hasLoc,hasTipo:res.hasTipo,hasMarca:res.hasMarca};
+  checkFilt();
+  pending=null; save(); renderMapping(); renderAll();
+}
+function renderTabs(){
+  const nExp=foods.filter(f=>daysLeft(f.scad)<0).length, nSoon=foods.filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
+  $("#tabs").innerHTML=days.map((d,i)=>{
+    const t=sum(MEALS.map(m=>sum(d.meals[m.id].map(itemNutr))));
+    const n=MEALS.reduce((a,m)=>a+d.meals[m.id].length,0);
+    const sel=view==="day"&&i===cur;
+    return `<button class="tab" role="tab" type="button" id="tab-${i}" data-tab="${i}" aria-selected="${sel}" aria-controls="day" tabindex="${sel?0:-1}">
+      <span class="t-name">Giornata ${i+1}</span><span class="t-date">${d.name?`da “${esc(d.name)}”`:"senza nome"}</span>
+      <span class="t-kcal">${n?`${fmt(t.kcal,0)} kcal <span>P ${fmt(t.prot,0)} g, C ${fmt(t.carb,0)} g, G ${fmt(t.fat,0)} g</span>`:`<span>nessun alimento</span>`}</span></button>`;
+  }).join("")+`<button class="tab" role="tab" type="button" id="tab-dis" data-tab="dis" aria-selected="${view==="dis"}" aria-controls="pantry" tabindex="${view==="dis"?0:-1}">
+      <span class="t-name">Dispensa</span><span class="t-date">${foods.length===1?"1 articolo":`${foods.length} articoli`}</span>
+      <span class="t-kcal">${nExp?`<span class="t-warn">${nExp} scadut${nExp===1?"o":"i"}</span>`:nSoon?`<span class="t-warn">${nSoon} in scadenza</span>`:`<span>${foods.length?"nessuna scadenza vicina":"vuota"}</span>`}</span></button>`;
+  $("#day").setAttribute("aria-labelledby","tab-"+cur);
+  $("#mealsTitle").textContent=`Pasti della giornata ${cur+1}`;
+}
+function setView(v){
+  view=v==="dis"?"dis":"day";
+  document.body.classList.toggle("view-dis",view==="dis");
+  if(view==="dis")renderPantry();
+}
+function switchDay(n){
+  if(n==="dis"){if(view!=="dis"){hideBar();setView("dis");save();renderTabs();}return;}
+  const wasDis=view==="dis";
+  if(n===cur&&!wasDis)return;
+  setView("day");
+  cur=n; day=days[cur].meals; if(!wasDis)dayMsg=null;
+  hideBar();
+  save(); MEALS.forEach(renderMeal); renderDay();
+}
+let archSelIdx=-1;
+function renderDay(){
+  renderTabs();
+  const t=dayTot();
+  const rows=MEALS.map(m=>{const x=mealTot(m.id);return `<tr><td>${m.name}</td><td>${fmt(x.kcal,0)}</td><td>${fmt(x.prot,1)}</td><td>${fmt(x.carb,1)}</td><td>${fmt(x.fat,1)}</td><td>${fmt(x.fibre,1)}</td><td>${t.kcal?fmt(x.kcal/t.kcal*100,0):0}%</td></tr>`;}).join("");
+  const order=archive.map((a,i)=>({a,i})).sort((x,y)=>x.a.name.localeCompare(y.a.name,"it"));
+  if(!archive[archSelIdx])archSelIdx=order.length?order[0].i:-1;
+  const dc=!!collapsed.__day;
+  $("#day").classList.toggle("collapsed",dc);
+  $("#day").innerHTML=`
+    <div class="day-head">
+      <h2><button class="toggle" type="button" id="dayToggle" aria-expanded="${!dc}" aria-controls="day"><span class="chev" aria-hidden="true"></span>Totale della giornata ${cur+1}</button></h2>
+      <span class="meal-sum">${fmt(t.kcal,0)} kcal${dc?`: P ${fmt(t.prot,1)} g, C ${fmt(t.carb,1)} g, G ${fmt(t.fat,1)} g`:""}</span>
+    </div>
+    ${dc?"":`<div class="pie-wrap">${pie(t,"big")}${legend(t,true)}</div>
+    <div>
+      <div class="day-tools">
+        <button class="btn small" type="button" data-act="saveAs">Salva con nome…</button>
+        <button class="btn small" type="button" data-act="copyDay">Copia nella giornata ${2-cur}</button>
+        <button class="btn small" type="button" data-act="markUso" title="Segna come in uso in dispensa gli articoli usati in questa giornata">Aggiorna “in uso” in dispensa</button>
+        ${order.length?`<label class="lbl">Giornate salvate <select id="archSel">${order.map(({a,i})=>{
+          const k=sum(MEALS.map(m=>sum(a.meals[m.id].map(itemNutr))));
+          return `<option value="${i}"${i===archSelIdx?" selected":""}>${esc(a.name)} (${fmt(k.kcal,0)} kcal)</option>`;}).join("")}</select></label>
+        <button class="btn small" type="button" data-act="openSaved">Apri</button>
+        <button class="btn small ghost" type="button" data-act="delSaved">Elimina</button>`:""}
+      </div>
+      ${dayMsg?`<p class="notice${dayMsg.err?" err":""}" role="status">${esc(dayMsg.text)}</p>`:""}
+      <p class="sub">${fmt(t.g,0)} g di alimenti in ${(n=>n===1?"1 voce":n+" voci")(MEALS.reduce((a,m)=>a+day[m.id].length,0))}. In rosso le quote fuori dagli intervalli LARN per l’adulto.</p>
+      <div class="totals">${NUTR.map(x=>`<div class="tot"><span>${x.l}</span><b>${fmt(t[x.k],x.d)}<small>${x.u}</small></b></div>`).join("")}</div>
+      <figure class="kline"><figcaption>Calorie per pasto nell’arco della giornata</figcaption><div class="kline-box" id="kcalLine"></div></figure>
+      <div class="breakdown"><table>
+        <thead><tr><th>Pasto</th><th>kcal</th><th>Prot. g</th><th>Carb. g</th><th>Grassi g</th><th>Fibre g</th><th>Quota</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td>Totale</td><td>${fmt(t.kcal,0)}</td><td>${fmt(t.prot,1)}</td><td>${fmt(t.carb,1)}</td><td>${fmt(t.fat,1)}</td><td>${fmt(t.fibre,1)}</td><td>100%</td></tr></tfoot>
+      </table></div>
+    </div>`}`;
+  if(!dc)drawKcalLine();
+}
+// grafico a linea: calorie di ciascun pasto, in ordine nella giornata
+function niceMax(v){if(!(v>0))return 100;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+function drawKcalLine(){
+  const box=$("#kcalLine"); if(!box)return;
+  const vals=MEALS.map(m=>mealTot(m.id).kcal);
+  let acc=0; const cums=vals.map(v=>acc+=v);
+  if(!(acc>0)){box.style.height="auto";box.innerHTML=`<p class="f-count" style="margin:0">Il grafico compare quando la giornata contiene alimenti.</p>`;return;}
+  box.style.height="";
+  const W=Math.max(260,box.clientWidth||600), H=box.clientHeight||200, narrow=W<520;
+  const L=40,R=14,T=24,B=30, n=MEALS.length;
+  const mx=Math.max(...vals), top=niceMax(mx), pk=vals.indexOf(mx);
+  const x=i=>L+(W-L-R)*(i/(n-1)), y=v=>T+(H-T-B)*(1-v/top);
+  const labs=narrow?["Col.","Sp. m.","Pranzo","Sp. p.","Cena","Sp. s."]:["Colazione","Sp. mattina","Pranzo","Sp. pomeriggio","Cena","Sp. sera"];
+  const anc=i=>i===0?"start":i===n-1?"end":"middle";
+  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calorie per pasto: ${MEALS.map((m,i)=>`${m.name} ${fmt(vals[i],0)} kcal`).join(", ")}">`;
+  [0,top/2,top].forEach(v=>{g+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`;});
+  MEALS.forEach((m,i)=>{g+=`<text class="tk" x="${x(i)}" y="${H-8}" text-anchor="${anc(i)}">${labs[i]}</text>`;});
+  g+=`<line class="xh" x1="0" x2="0" y1="${T-6}" y2="${H-B}" visibility="hidden"/>`;
+  g+=`<path class="ln" d="${vals.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")}"/>`;
+  vals.forEach((v,i)=>{g+=`<circle class="pt" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="4.5"/>`;});
+  g+=`<text class="pk" x="${x(pk)}" y="${y(mx)-11}" text-anchor="${anc(pk)}">${fmt(mx,0)} kcal</text>`;
+  const cw=(W-L-R)/(n-1);
+  vals.forEach((v,i)=>{g+=`<rect class="hit" data-i="${i}" x="${Math.max(0,x(i)-cw/2)}" y="0" width="${cw}" height="${H-B}"/>`;});
+  g+=`</svg><div class="ktip" hidden></div>`;
+  box.innerHTML=g;
+  const tip=box.querySelector(".ktip"), xh=box.querySelector(".xh"), pts=box.querySelectorAll(".pt");
+  const show=i=>{
+    pts.forEach(c=>c.setAttribute("r",+c.dataset.i===i?6.5:4.5));
+    xh.setAttribute("x1",x(i)); xh.setAttribute("x2",x(i)); xh.setAttribute("visibility","visible");
+    tip.innerHTML=`<b>${esc(MEALS[i].name)}</b>${fmt(vals[i],0)} kcal <span>(${fmt(vals[i]/acc*100,0)}% della giornata)</span><br><span>Progressivo ${fmt(cums[i],0)} kcal</span>`;
+    tip.hidden=false;
+    const half=tip.offsetWidth/2+4;
+    tip.style.left=Math.min(Math.max(x(i),half),W-half)+"px"; tip.style.top=y(vals[i])+"px";
+  };
+  const hide=()=>{tip.hidden=true;xh.setAttribute("visibility","hidden");pts.forEach(c=>c.setAttribute("r",4.5));};
+  box.querySelectorAll(".hit").forEach(h=>{const i=+h.dataset.i;h.addEventListener("pointerenter",()=>show(i));h.addEventListener("pointerdown",()=>show(i));});
+  // col mouse il dettaglio segue il puntatore; al tocco resta finché non si tocca altrove
+  box.querySelector("svg").addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")hide();});
+  box._hide=hide;
+}
+document.addEventListener("pointerdown",e=>{const box=$("#kcalLine");if(box&&box._hide&&!box.contains(e.target))box._hide();});
+let rzT=null;
+window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!collapsed.__day)drawKcalLine();},150);});
+function unitOptions(f,mode){
+  let o="";
+  if(f.gCons>0)o+=`<option value="u"${mode==="u"?" selected":""}>${esc(f.uCons||"unità")} (${fmt(f.gCons,0)} g)</option>`;
+  return o+`<option value="g"${mode==="g"?" selected":""}>grammi</option>`;
+}
+function unitNote(f){
+  if(!f.override)return "";
+  const nat=f.nativeU||f.nativeG?`${esc(f.nativeU||"unità")}${f.nativeG?` da ${fmt(f.nativeG,0)} g`:""}`:"nessuna";
+  return `Unità di dispensa al posto di quella nativa (${nat}).`;
+}
+function nutrCells(n,dec){
+  const c=[["g",dec?qtyStr(n.g):fmt(n.g,0)],["kcal",fmt(n.kcal,0)],["Prot. g",fmt(n.prot,1)],["Carb. g",fmt(n.carb,1)],["Grassi g",fmt(n.fat,1)],["Fibre g",fmt(n.fibre,1)],["Sale g",fmt(n.sale,2)]];
+  return c.map(([l,v])=>`<td class="nv" data-l="${l}">${v}</td>`).join("");
+}
+function renderMeal(m){
+  const el=document.getElementById("meal-"+m.id), items=day[m.id], t=mealTot(m.id);
+  const body=items.length?`<div class="items"><table>
+      <thead><tr><th class="rm"><span class="sr">Rimuovi</span></th><th class="desc">Alimento</th><th>Quantità</th><th>Unità</th><th>g</th><th>kcal</th><th>Prot.</th><th>Carb.</th><th>Grassi</th><th>Fibre</th><th>Sale</th></tr></thead>
+      <tbody>${items.map((it,i)=>{
+        const f=foodById(it.fid), n=itemNutr(it);
+        if(!f)return `<tr><td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi voce" title="Rimuovi dal pasto">×</button></td><td class="desc" colspan="10">Articolo non più presente in dispensa</td></tr>`;
+        return `<tr>
+          <td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi ${esc(f.desc)} dal pasto" title="Rimuovi dal pasto">×</button></td>
+          <td class="desc">${esc(f.desc)} ${chips(f)}<small>${f.marca?`${esc(f.marca)}, `:""}${f.tipo?`${esc(f.tipo)}, `:""}${f.bc?`barcode ${esc(f.bc)}`:"senza barcode"}${f.uVend?`, vendita: ${esc(f.uVend)}`:""}</small>${f.override?`<small>${unitNote(f)}</small>`:""}</td>
+          <td class="q"><input class="qty" type="text" inputmode="decimal" autocomplete="off" value="${qtyStr(it.qty)}" data-qty="${i}" aria-label="Quantità ${esc(f.desc)}"></td>
+          <td class="u"><select data-mode="${i}" aria-label="Unità">${unitOptions(f,it.mode)}</select></td>
+          ${nutrCells({...n,g:Math.round(n.g*10)/10},true)}</tr>`;
+      }).join("")}</tbody>
+      <tfoot><tr><td class="rm"></td><td class="desc">Totale pasto</td><td class="blank"></td><td class="blank"></td>${nutrCells(t,false)}</tr></tfoot>
+    </table></div>`
+    :`<div class="empty">${foods.length||catalog.length?"Nessun alimento: aggiungilo dal riquadro “Aggiungi alimenti ai pasti” oppure con “Aggiungi qui”.":"Carica il file Excel con anagrafica e dispensa per aggiungere alimenti."}</div>`;
+  el.querySelector(".meal-kcal").innerHTML=`${fmt(t.kcal,0)} <span>kcal</span>`;
+  el.querySelector(".meal-list").innerHTML=body;
+  el.querySelector(".meal-chart").innerHTML=pie(t)+legend(t,false);
+  el.querySelector(".clear-meal").hidden=!items.length;
+  const c=!!collapsed[m.id];
+  el.classList.toggle("collapsed",c);
+  el.querySelector(".meal-body").hidden=c;
+  el.querySelector(".toggle").setAttribute("aria-expanded",String(!c));
+  el.querySelector(".meal-sum").textContent=items.length
+    ?`${items.length} ${items.length===1?"voce":"voci"}${c?`: P ${fmt(t.prot,1)} g, C ${fmt(t.carb,1)} g, G ${fmt(t.fat,1)} g`:""}`
+    :"vuoto";
+}
+function buildMeals(){
+  $("#meals").innerHTML=MEALS.map(m=>`
+    <section class="meal" id="meal-${m.id}" aria-labelledby="h-${m.id}">
+      <div class="meal-head"><h3 id="h-${m.id}"><button class="toggle" type="button" aria-expanded="true" aria-controls="body-${m.id}"><span class="chev" aria-hidden="true"></span>${m.name}</button></h3><div class="head-r"><span class="meal-sum"></span><div class="kcal meal-kcal"></div><button class="btn small add-here" type="button">Aggiungi qui</button><button class="btn small ghost clear-meal" type="button" hidden>Svuota pasto</button></div></div>
+      <div class="meal-body" id="body-${m.id}">
+        <div>
+          <div class="meal-list"></div>
+        </div>
+        <div class="pie-wrap meal-chart"></div>
+      </div>
+    </section>`).join("");
+  MEALS.forEach(m=>{
+    const el=document.getElementById("meal-"+m.id);
+    el.querySelector(".add-here").onclick=()=>{
+      addMeal=m.id; $("#addMeal").value=m.id; save();
+      $("#adder").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+      $("#addIn").focus({preventScroll:true});
+    };
+    el.querySelector(".toggle").onclick=()=>{collapsed[m.id]=!collapsed[m.id];save();renderMeal(m);};
+    el.querySelector(".clear-meal").onclick=()=>{
+      const n=day[m.id].length; if(!n)return;
+      askConfirm(`Togliere ${n===1?"l’unica voce":`tutte le ${n} voci`} da ${m.name}?`,"Svuota pasto",()=>{
+        const prev=day[m.id], keep=snaps.slice(); day[m.id]=[]; save(); renderMeal(m); renderDay();
+        showUndo(`${m.name}: pasto svuotato.`,()=>{day[m.id]=prev;restoreSnaps(keep);save();renderMeal(m);renderDay();});
+      });
+    };
+    el.querySelector(".meal-list").addEventListener("change",e=>{
+      const t=e.target;
+      if(t.dataset.qty!==undefined){const v=num(t.value);if(v>=0)day[m.id][+t.dataset.qty].qty=v;}
+      else if(t.dataset.mode!==undefined){
+        const it=day[m.id][+t.dataset.mode], f=foodById(it.fid), g=grams(it,f);
+        it.mode=t.value; it.qty=it.mode==="g"?Math.round(g*10)/10:Math.round(g/(f.gCons||1)*1000)/1000;
+      } else return;
+      save(); renderMeal(m); renderDay();
+    });
+    el.querySelector(".meal-list").addEventListener("click",e=>{
+      const b=e.target.closest("[data-del]"); if(!b)return;
+      const idx=+b.dataset.del, rem=day[m.id][idx], f=foodById(rem.fid), keep=snaps.slice();
+      day[m.id].splice(idx,1); save(); renderMeal(m); renderDay();
+      showUndo(`${f?f.desc:"Voce"} rimosso da ${m.name}.`,()=>{
+        day[m.id].splice(Math.min(idx,day[m.id].length),0,rem); restoreSnaps(keep); save(); renderMeal(m); renderDay();
+      });
+    });
+  });
+}
+function setupAdder(){
+  const inp=$("#addIn"), q=$("#addQty"), md=$("#addMode"), ms=$("#addMeal"), ai=$("#addInfo"), ul=$("#sugg");
+  ms.innerHTML=MEALS.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+  ms.value=addMeal;
+  ms.addEventListener("change",()=>{addMeal=ms.value;save();});
+  let shown=[], act=-1;
+  const findFood=()=>{
+    const L=available(),v=stripSem(inp.value).trim();
+    if(inp.dataset.fid){const f=L.find(x=>x.id===inp.dataset.fid);if(f&&f.label===v)return f;}
+    return L.find(f=>f.label===v)||L.find(f=>norm(f.label)===norm(v));
+  };
+  const reset=()=>{inp.value="";delete inp.dataset.fid;md.innerHTML=`<option value="g">grammi</option>`;q.value=1;closeSugg();};
+  const sync=()=>{
+    const f=findFood();
+    if(f){
+      md.innerHTML=unitOptions(f,f.gCons>0?"u":"g"); q.value=md.value==="u"?1:100;
+      ai.innerHTML=`${chips(f)} ${unitNote(f)}`;
+    }else ai.innerHTML="";
+  };
+  function closeSugg(){ul.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant");act=-1;}
+  function setAct(i){
+    act=i;
+    ul.querySelectorAll("li[data-i]").forEach(li=>li.setAttribute("aria-selected",String(+li.dataset.i===i)));
+    const li=ul.querySelector(`li[data-i="${i}"]`);
+    if(li){inp.setAttribute("aria-activedescendant",li.id);li.scrollIntoView({block:"nearest"});}
+  }
+  function openSugg(){
+    const words=norm(stripSem(inp.value)).split(" ").filter(Boolean), MAX=60;
+    const all=available().filter(f=>{
+      const hay=norm([f.label,f.marca,f.tipo,f.bc,f.loc].join(" "));
+      return words.every(w=>hay.includes(w));
+    });
+    shown=all.slice(0,MAX);
+    const dis=filt.src==="dis"&&info.hasUso;
+    ul.innerHTML=shown.length?shown.map((f,i)=>{
+      const dl=daysLeft(f.scad);
+      const scad=f.src!=="dis"?"":!f.scad?"senza scadenza":dl<0?`<span class="exp">scaduto il ${showDate(f.scad)}</span>`:dl<=SOON_DAYS?`<span class="soon">scade il ${showDate(f.scad)}</span>`:`scad. ${showDate(f.scad)}`;
+      const meta=[f.src==="dis"&&dis?(f.inUso?"in uso":"non in uso"):"",scad,f.src==="dis"?f.loc:"",f.src!=="dis"?f.tipo:""].filter(Boolean);
+      return `<li role="option" id="opt-${i}" data-i="${i}" aria-selected="false">
+        ${dis?`<span class="sem ${f.inUso?"red":"green"}" aria-hidden="true"></span>`:""}
+        <span class="s-txt"><span class="s-name">${esc(f.desc)}${f.src!=="dis"&&f.marca?` <span class="s-meta">${esc(f.marca)}</span>`:""}</span>${meta.length?`<span class="s-meta">${meta.map(x=>x.startsWith("<span")?x:esc(x)).join(", ")}</span>`:""}</span></li>`;
+    }).join("")+(all.length>MAX?`<li class="s-more" aria-hidden="true">Altri ${all.length-MAX} risultati: scrivi per restringere</li>`:"")
+    :`<li class="s-empty" aria-hidden="true">${available().length?"Nessun articolo corrisponde alla ricerca.":foods.length||catalog.length?"Nessun articolo con i filtri attivi.":"Carica prima il file Excel."}</li>`;
+    ul.hidden=false; inp.setAttribute("aria-expanded","true"); act=-1;
+  }
+  function choose(i){
+    const f=shown[i]; if(!f)return;
+    inp.value=f.label; inp.dataset.fid=f.id; inp.setCustomValidity("");
+    closeSugg(); sync();
+    if(!matchMedia("(pointer:coarse)").matches)q.select();
+  }
+  inp.addEventListener("input",()=>{inp.setCustomValidity("");delete inp.dataset.fid;sync();openSugg();});
+  inp.addEventListener("focus",()=>{if(!findFood())openSugg();});
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==inp)closeSugg();},150));
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="ArrowDown"){e.preventDefault();if(ul.hidden)openSugg();setAct(Math.min(act+1,shown.length-1));}
+    else if(e.key==="ArrowUp"){e.preventDefault();if(!ul.hidden)setAct(Math.max(act-1,0));}
+    else if(e.key==="Escape"&&!ul.hidden){e.preventDefault();e.stopPropagation();closeSugg();}
+    else if(e.key==="Enter"&&!ul.hidden&&act>=0){e.preventDefault();e.stopImmediatePropagation();choose(act);}
+    else if(e.key==="Enter"&&!ul.hidden&&!findFood()&&shown.length===1){e.preventDefault();e.stopImmediatePropagation();choose(0);}
+  });
+  // pointerdown evita che il campo perda il fuoco prima della scelta
+  ul.addEventListener("pointerdown",e=>{if(e.target.closest("li[data-i]"))e.preventDefault();});
+  ul.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)choose(+li.dataset.i);});
+  md.addEventListener("change",()=>{q.value=md.value==="u"?1:100;q.setCustomValidity("");});
+  q.addEventListener("input",()=>q.setCustomValidity(""));
+  const add=()=>{
+    const f=findFood();
+    if(!f){
+      const hidden=foods.concat(catalog).some(x=>norm(x.label)===norm(stripSem(inp.value)));
+      inp.setCustomValidity(hidden?"Questo articolo è escluso dai filtri attivi.":"Scegli un alimento dall’elenco.");
+      inp.reportValidity();return;
+    }
+    inp.setCustomValidity("");
+    const qty=num(q.value);
+    if(!(qty>0)){q.setCustomValidity("Inserisci una quantità maggiore di zero, anche decimale (es. 0,5).");q.reportValidity();return;}
+    const m=MEALS.find(x=>x.id===ms.value)||MEALS[0];
+    day[m.id].push({fid:f.id,qty,mode:md.value});
+    reset(); save(); renderMeal(m); renderDay();
+    if(!matchMedia("(pointer:coarse)").matches){inp.focus();closeSugg();}
+    const where=`${m.name} della giornata ${cur+1}${collapsed[m.id]?" (pasto compresso)":""}`;
+    ai.innerHTML=daysLeft(f.scad)<0?`<span class="chip exp">${esc(f.desc)} aggiunto a ${esc(where)}, ma è scaduto il ${showDate(f.scad)}</span>`
+      :`${esc(f.desc)} aggiunto a ${esc(where)}.`;
+  };
+  $("#addBtn").onclick=add;
+  adderPick=f=>{
+    // l'articolo deve essere selezionabile: si passa alla dispensa e, se serve, si tolgono i filtri che lo escludono
+    filt.src="dis"; if(!passes(f)){filt.uso="all";filt.locs=[];}
+    switchDay(cur); renderFilters();
+    inp.value=f.label; inp.dataset.fid=f.id; inp.setCustomValidity(""); closeSugg(); sync();
+    $("#adder").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+    q.focus({preventScroll:true}); q.select();
+  };
+  [inp,q].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add();}}));
+}
+function renderAll(){renderSource();MEALS.forEach(renderMeal);renderDay();setView(view);}
+
+/* ---------- consultazione della dispensa ---------- */
+function pantryMatch(f){
+  const dl=daysLeft(f.scad);
+  if(pv.scad==="exp"&&!(dl<0))return false;
+  if(pv.scad==="soon"&&!(dl>=0&&dl<=SOON_DAYS))return false;
+  if(pv.scad==="ok"&&!(dl>SOON_DAYS))return false;
+  if(pv.uso==="yes"&&!f.inUso)return false;
+  if(pv.uso==="no"&&f.inUso)return false;
+  if(pv.loc&&(f.loc||"")!==(pv.loc==="__none"?"":pv.loc))return false;
+  const words=norm(pv.q).split(" ").filter(Boolean);
+  if(words.length){const hay=norm([f.desc,f.marca,f.tipo,f.bc,f.loc].join(" "));if(!words.every(w=>hay.includes(w)))return false;}
+  return true;
+}
+function renderPantry(){
+  const el=$("#pantry");
+  if(!foods.length){el.innerHTML=`<h2>Dispensa</h2><p class="p-sum">La dispensa è vuota: carica il file Excel o apri un database.</p>`;return;}
+  const nExp=foods.filter(f=>daysLeft(f.scad)<0).length, nSoon=foods.filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
+  const nUso=foods.filter(f=>f.inUso).length;
+  const locs=[...new Set(foods.map(f=>f.loc||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  if(pv.loc&&!locs.includes(pv.loc==="__none"?"":pv.loc))pv.loc="";
+  const seg=(name,cur,opts)=>`<div class="opts">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${cur===v?" checked":""}><span>${l}</span></label>`).join("")}</div>`;
+  el.innerHTML=`<h2>Dispensa</h2>
+    <p class="p-sum">${foods.length===1?"1 articolo":`${foods.length} articoli`}${info.hasUso?`, ${nUso} in uso`:""}
+      ${nExp?`<span class="chip exp">${nExp} scadut${nExp===1?"o":"i"}</span>`:""}
+      ${nSoon?`<span class="chip soon">${nSoon} in scadenza entro ${SOON_DAYS} giorni</span>`:""}</p>
+    <div class="p-ctrl">
+      <label class="fld"><span>Cerca</span><input type="search" id="pvQ" value="${esc(pv.q)}" placeholder="Nome, marca, tipo o barcode" autocomplete="off" enterkeyhint="search"></label>
+      <fieldset class="seg"><legend>Scadenza</legend>${seg("pvScad",pv.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["ok","Più avanti"]])}</fieldset>
+      ${info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend>${seg("pvUso",pv.uso,[["all","Tutti"],["yes",`<span class="sem red" aria-hidden="true"></span>In uso`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso`]])}</fieldset>`:""}
+      ${info.hasLoc?`<label class="fld"><span>Dispensa di appartenenza</span><select id="pvLoc"><option value="">Tutte</option>${locs.map(l=>`<option value="${l?esc(l):"__none"}"${pv.loc===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
+    </div>
+    <p class="p-count" id="pvCount" aria-live="polite"></p>
+    <div id="pvList"></div>`;
+  const upd=()=>{save();renderPantryList();};
+  $("#pvQ").addEventListener("input",e=>{pv.q=e.target.value;upd();});
+  el.querySelectorAll('input[name="pvScad"]').forEach(r=>r.onchange=()=>{pv.scad=r.value;upd();});
+  el.querySelectorAll('input[name="pvUso"]').forEach(r=>r.onchange=()=>{pv.uso=r.value;upd();});
+  const ls=$("#pvLoc"); if(ls)ls.onchange=()=>{pv.loc=ls.value;upd();};
+  $("#pvList").addEventListener("click",e=>{
+    const h=e.target.closest("[data-sort]");
+    if(h){const k=h.dataset.sort;if(pv.sort===k)pv.dir=pv.dir==="desc"?"asc":"desc";else{pv.sort=k;pv.dir=PCOLS.find(c=>c.k===k).num?"desc":"asc";}upd();const nb=$(`#pvList [data-sort="${k}"]`);if(nb)nb.focus();return;}
+    const r=e.target.closest("[data-greset]");
+    if(r){const f=foods.find(x=>x.id===r.dataset.greset);if(f){setUdcGrams(f,f.nativeG);afterPantryEdit(`[data-g="${f.id}"]`);}return;}
+    const d=e.target.closest("[data-delp]");
+    if(d){const f=foods.find(x=>x.id===d.dataset.delp);if(f)deletePantryItem(f);return;}
+    const b=e.target.closest("[data-pick]"); if(!b)return;
+    const f=foods.find(x=>x.id===b.dataset.pick); if(f&&adderPick)adderPick(f);
+  });
+  $("#pvList").addEventListener("change",e=>{
+    const t=e.target;
+    if(t.dataset.uso){
+      const f=foods.find(x=>x.id===t.dataset.uso); if(!f)return;
+      f.inUso=t.checked; info.hasUso=true;
+      afterPantryEdit(`[data-uso="${f.id}"]`);
+    }else if(t.dataset.g){
+      const f=foods.find(x=>x.id===t.dataset.g); if(!f)return;
+      const raw=t.value.trim(), v=num(raw);
+      if(raw==="")setUdcGrams(f,f.nativeG);          // campo vuoto: torna al valore dell'anagrafica
+      else if(v>0)setUdcGrams(f,Math.round(v*1000)/1000);
+      else{t.value=f.gCons>0?qtyStr(f.gCons):"";return;}
+      afterPantryEdit(null);
+    }
+  });
+  $("#pvList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.g){e.preventDefault();e.target.blur();}});
+  renderPantryList();
+}
+const PCOLS=[
+  {k:"name",l:"Alimento",cls:"nm",v:f=>f.desc},
+  {k:"uso",l:"In uso",cls:"ctr",v:f=>f.inUso?1:0,num:true},
+  {k:"marca",l:"Marca",v:f=>f.marca},
+  {k:"tipo",l:"Tipo",v:f=>f.tipo},
+  {k:"loc",l:"Dispensa",v:f=>f.loc},
+  {k:"scad",l:"Scadenza",v:f=>f.scad||"9999"},
+  {k:"uvend",l:"UdV",t:"Unità di vendita",v:f=>f.uVend},
+  {k:"unit",l:"UdC",t:"Unità di consumo",v:f=>f.gCons||0,num:true},
+  {k:"kcal",l:"kcal/UdC",t:"Calorie per unità di consumo",v:f=>perUdc(f,"kcal"),num:true},
+  {k:"prot",l:"Prot. g",t:"Proteine per unità di consumo",v:f=>perUdc(f,"prot"),num:true},
+  {k:"carb",l:"Carb. g",t:"Carboidrati per unità di consumo",v:f=>perUdc(f,"carb"),num:true},
+  {k:"fat",l:"Grassi g",t:"Grassi per unità di consumo",v:f=>perUdc(f,"fat"),num:true}
+];
+// valori nutrizionali riferiti all'unità di consumo; senza UdC restano per 100 g
+const perUdc=(f,k)=>(f.n[k]||0)*(f.gCons>0?f.gCons:100)/100;
+// QdC: grammi dell'unità di consumo dell'articolo di dispensa; diversa dall'anagrafica = sostitutiva
+function setUdcGrams(f,g){
+  const old=f.gCons;
+  if(!(g>0)){
+    // senza grammatura le voci espresse in unità passano in grammi, così i totali non cambiano
+    allDayObjs().forEach(D=>MEALS.forEach(m=>D.meals[m.id].forEach(it=>{if(it.fid===f.id&&it.mode==="u"){it.qty=Math.round(it.qty*(old||0)*10)/10;it.mode="g";}})));
+    g=0;
+  }
+  f.gCons=g;
+  f.override=f.gCons!==f.nativeG||f.uCons!==f.nativeU;
+}
+// elimina un articolo dalla dispensa; le voci dei pasti che lo usano restano, con i valori conservati
+function deletePantryItem(f){
+  const refs=[]; allDayObjs().forEach(D=>MEALS.forEach(m=>D.meals[m.id].forEach(it=>{if(it.fid===f.id)refs.push(it);})));
+  const what=`“${f.desc}”${f.scad?` (scad. ${showDate(f.scad)})`:""}`;
+  askConfirm(`Eliminare ${what} dalla dispensa?${refs.length?` È usato in ${refs.length===1?"1 voce":refs.length+" voci"} dei pasti, che restano con i valori attuali.`:""}`,"Elimina",()=>{
+    const idx=foods.indexOf(f); if(idx<0)return;
+    let snap=null;
+    if(refs.length){
+      snap={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",label:f.desc};
+      snaps.push(snap); refs.forEach(it=>it.fid=snap.id);
+    }
+    foods.splice(idx,1);
+    afterPantryEdit(null); renderDay();
+    showUndo(`${what} eliminato dalla dispensa.`,()=>{
+      foods.splice(Math.min(idx,foods.length),0,f);
+      refs.forEach(it=>it.fid=f.id);
+      if(snap)snaps=snaps.filter(x=>x!==snap);
+      afterPantryEdit(null); renderDay();
+    });
+  });
+}
+function afterPantryEdit(focusSel){
+  save(); renderPantry(); renderFilters(); renderTabs(); MEALS.forEach(renderMeal);
+  if(focusSel){const el=$("#pvList "+focusSel);if(el)el.focus();}
+}
+function renderPantryList(){
+  const list=foods.filter(pantryMatch);
+  const col=PCOLS.find(c=>c.k===pv.sort)||PCOLS.find(c=>c.k==="scad");
+  const dir=pv.dir==="desc"?-1:1;
+  list.sort((a,b)=>{
+    const x=col.v(a),y=col.v(b);
+    const r=col.num?(x-y):String(x||"￿").localeCompare(String(y||"￿"),"it");
+    return r*dir||a.desc.localeCompare(b.desc,"it")||(a.scad||"9999").localeCompare(b.scad||"9999");
+  });
+  const noUdc=list.some(f=>!(f.gCons>0));
+  $("#pvCount").textContent=(list.length===foods.length?`Tutti i ${foods.length} articoli. Tocca un’intestazione per ordinare.`:`${list.length} di ${foods.length} articoli con i filtri attivi.`)
+    +` Valori nutrizionali per unità di consumo (UdC)${noUdc?"; con * quelli per 100 g degli articoli senza UdC":""}.`;
+  if(!list.length){$("#pvList").innerHTML=`<p class="p-count">Nessun articolo corrisponde alla ricerca o ai filtri.</p>`;return;}
+  const head=PCOLS.map(c=>{
+    const on=c.k===col.k;
+    return `<th scope="col" class="${[c.cls,c.num&&c.cls!=="ctr"?"num":""].filter(Boolean).join(" ")}"${on?` aria-sort="${dir<0?"descending":"ascending"}"`:""}><button type="button" data-sort="${c.k}"${c.t?` title="${c.t}" aria-label="${c.t}"`:""}>${c.l}${on?`<span class="arr" aria-hidden="true">${dir<0?"▼":"▲"}</span>`:""}</button></th>`;
+  }).join("")+`<th scope="col"><span class="sr">Azioni</span></th>`;
+  const rows=list.map(f=>{
+    const exp=daysLeft(f.scad)<0;
+    return `<tr class="${exp?"expired":""}">
+      <th scope="row" class="nm">${info.hasUso?`<span class="sem ${f.inUso?"red":"green"}" role="img" aria-label="${f.inUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
+      <td class="ctr"><input type="checkbox" class="pv-uso" data-uso="${esc(f.id)}"${f.inUso?" checked":""} aria-label="${esc(f.desc)} in uso"></td>
+      <td>${esc(f.marca)||`<span class="muted">–</span>`}</td>
+      <td>${esc(f.tipo)||`<span class="muted">–</span>`}</td>
+      <td>${esc(f.loc)||`<span class="muted">–</span>`}</td>
+      <td>${expChip(f.scad)}</td>
+      <td>${esc(f.uVend)||`<span class="muted">–</span>`}</td>
+      <td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g${f.gCons!==f.nativeG?" mod":""}" data-g="${esc(f.id)}" value="${f.gCons>0?qtyStr(f.gCons):""}" placeholder="–"
+        title="${esc(f.uCons||"unità")}${f.gCons!==f.nativeG?`: modificata (anagrafica ${f.nativeG>0?fmt(f.nativeG,0)+" g":"nessuna"})`:""}" aria-label="Grammi per unità di consumo di ${esc(f.desc)}"> g${f.gCons!==f.nativeG?`<button type="button" class="g-reset" data-greset="${esc(f.id)}" title="Ripristina il valore dell’anagrafica" aria-label="Ripristina la grammatura dell’anagrafica per ${esc(f.desc)}">↺</button>`:""}</span></td>
+      ${[["kcal",0],["prot",1],["carb",1],["fat",1]].map(([k,d])=>f.gCons>0
+        ?`<td class="num">${fmt(perUdc(f,k),d)}</td>`
+        :`<td class="num muted" title="Nessuna unità di consumo: valore per 100 g">${fmt(perUdc(f,k),d)}*</td>`).join("")}
+      <td><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
+        <button class="btn small ghost" type="button" data-delp="${esc(f.id)}" aria-label="Elimina ${esc(f.desc)} dalla dispensa">Elimina</button></td>
+    </tr>`;
+  }).join("");
+  $("#pvList").innerHTML=`<div class="p-grid" role="region" aria-label="Articoli della dispensa" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---------- file: salvataggio e caricamento ---------- */
+async function saveFile(filename,text,report){
+  try{if(!dl&&window.claude&&typeof window.claude.use==="function")dl=await window.claude.use("downloads");}catch(e){}
+  if(!dl)return saveLocal(filename,text,report);   // pagina aperta fuori da claude.ai
+  try{await dl.save({filename,data:text});report(`File ${filename} salvato.`,false);return filename;}
+  catch(e){
+    const c=e&&e.code;
+    if(c==="declined")report("Salvataggio annullato.",false);
+    else if(c==="rate_limited")report("C’è già una richiesta di salvataggio aperta: completala e riprova.",true);
+    else if(c==="host_unavailable")report("Questa app non può salvare file: apri la pagina da browser o dal computer.",true);
+    else report("Il salvataggio su file non è disponibile in questa vista.",true);
+    return false;
+  }
+}
+/* salvataggio fuori da claude.ai: scelta della cartella sul computer, menu Condividi su iPhone, altrimenti download */
+const mimeOf=n=>/\.zip$/i.test(n)?"application/zip":/\.(sqlite3?|db)$/i.test(n)?"application/vnd.sqlite3":"application/octet-stream";
+async function saveLocal(filename,data,report){
+  const type=mimeOf(filename), blob=new Blob([data],{type});
+  const ext=filename.slice(filename.lastIndexOf("."));
+  const touch=matchMedia("(pointer:coarse)").matches;
+  // Edge e Chrome sul computer: si sceglie dove salvare, anche la cartella OneDrive, sovrascrivendo il file
+  if(!touch&&typeof window.showSaveFilePicker==="function"&&window.self===window.top){
+    try{
+      const h=await window.showSaveFilePicker({suggestedName:filename,types:[{description:ext===".zip"?"Database SQLite compresso":"Database SQLite",accept:{[type]:[ext]}}]});
+      const w=await h.createWritable(); await w.write(blob); await w.close();
+      report(`File ${h.name} salvato.`,false); return h.name;
+    }catch(e){
+      if(e&&e.name==="AbortError"){report("Salvataggio annullato.",false);return false;}
+      // altrimenti si prova con i metodi successivi
+    }
+  }
+  // iPhone e iPad: menu Condividi, poi “Salva in File” e la cartella OneDrive
+  const file=new File([blob],filename,{type});
+  if(touch&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+    const share=async()=>{
+      try{await navigator.share({files:[file]});report(`File ${filename} salvato.`,false);return filename;}
+      catch(e){
+        if(e&&e.name==="AbortError"){report("Salvataggio annullato.",false);return false;}
+        throw e;
+      }
+    };
+    try{return await share();}
+    catch(e){
+      // Safari vuole un tocco recente: se è passato troppo tempo, si chiede un secondo tocco
+      if(!(e&&e.name==="NotAllowedError")){report("Impossibile aprire il menu Condividi per salvare il file.",true);return false;}
+      return await new Promise(res=>{
+        showBar(`<span>${esc(filename)} è pronto.</span><button class="btn small primary" type="button" data-c="s">Salva il file</button><button class="btn small" type="button" data-c="n">Annulla</button>`,"alertdialog",el=>{
+          el.querySelector('[data-c="s"]').onclick=async()=>{hideBar();try{res(await share());}catch(err){report("Impossibile aprire il menu Condividi per salvare il file.",true);res(false);}};
+          el.querySelector('[data-c="n"]').onclick=()=>{hideBar();report("Salvataggio annullato.",false);res(false);};
+          el.querySelector('[data-c="s"]').focus();
+        });
+      });
+    }
+  }
+  // tutti gli altri casi: download nella cartella del browser
+  try{
+    const url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=filename; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    report(`File ${filename} scaricato nella cartella Download del browser.`,false); return filename;
+  }catch(e){report("Questo browser non consente di salvare file da questa pagina.",true);return false;}
+}
+function setDayMsg(text,err){dayMsg={text,err:!!err};renderDay();}
+
+/* ---------- database SQLite (sql.js) ---------- */
+const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
+const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=2;
+let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
+let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
+
+function loadScript(src){
+  return new Promise((ok,ko)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=()=>ko(new Error("Impossibile caricare "+src));document.head.appendChild(t);});
+}
+let sqlP=null, zipP=null, libsReady=false;
+// prima WebAssembly; se il browser o la pagina non lo consentono, la versione JavaScript pura
+function getSQL(){
+  if(!sqlP)sqlP=(async()=>{
+    try{await loadScript(SQLJS_BASE+"sql-wasm.js");return await window.initSqlJs({locateFile:f=>SQLJS_BASE+f});}
+    catch(e){await loadScript(SQLJS_BASE+"sql-asm.js");return await window.initSqlJs();}
+  })().catch(e=>{sqlP=null;throw e;});
+  return sqlP;
+}
+function getZip(){
+  if(!zipP)zipP=(window.JSZip?Promise.resolve():loadScript(JSZIP_URL)).then(()=>window.JSZip).catch(e=>{zipP=null;throw e;});
+  return zipP;
+}
+
+// impronta dei dati: serve a capire se il file su OneDrive è indietro rispetto alla sessione
+function dataSig(){
+  const str=JSON.stringify([catalog,foods,info,days.map(d=>[d.name,d.meals]),archive.map(d=>[d.name,d.meals]),snaps,mapping]);
+  let h=0x811c9dc5;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}
+  return (h>>>0).toString(36)+"_"+str.length;
+}
+const dbDirty=()=>!!dbState.name&&dataSig()!==dbState.sig;
+const hasData=()=>catalog.length>0||allDayObjs().some(D=>MEALS.some(m=>D.meals[m.id].length));
+
+const SCHEMA=`
+PRAGMA foreign_keys=ON;
+CREATE TABLE meta(chiave TEXT PRIMARY KEY, valore TEXT);
+CREATE TABLE pasto(id TEXT PRIMARY KEY, nome TEXT NOT NULL, ordine INTEGER NOT NULL UNIQUE);
+CREATE TABLE alimento(
+  id INTEGER PRIMARY KEY,
+  chiave TEXT NOT NULL UNIQUE,            -- barcode normalizzato, oppure #descrizione|marca se senza barcode
+  barcode TEXT, descrizione TEXT NOT NULL, marca TEXT, tipo TEXT,
+  unita_vendita TEXT, unita_consumo TEXT, grammi_unita REAL,
+  kcal_100g REAL, proteine_100g REAL, carboidrati_100g REAL, zuccheri_100g REAL,
+  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL);
+CREATE TABLE dispensa(
+  id INTEGER PRIMARY KEY,
+  alimento_id INTEGER NOT NULL REFERENCES alimento(id) ON DELETE CASCADE,
+  scadenza TEXT,                          -- aaaa-mm-gg
+  unita_consumo TEXT, grammi_unita REAL,  -- unità sostitutiva; NULL = quella dell'anagrafica
+  sostitutiva INTEGER NOT NULL DEFAULT 0 CHECK(sostitutiva IN (0,1)),
+  in_uso INTEGER NOT NULL DEFAULT 0 CHECK(in_uso IN (0,1)),
+  collocazione TEXT);
+CREATE INDEX ix_dispensa_alimento ON dispensa(alimento_id);
+CREATE INDEX ix_dispensa_scadenza ON dispensa(scadenza);
+CREATE TABLE giornata(
+  id INTEGER PRIMARY KEY,
+  nome TEXT,                                        -- obbligatorio per le giornate salvate
+  scheda INTEGER UNIQUE CHECK(scheda IN (1,2)),     -- 1 o 2 = sessione corrente; NULL = giornata salvata con nome
+  CHECK(scheda IS NOT NULL OR nome IS NOT NULL));
+CREATE UNIQUE INDEX ux_giornata_salvata_nome ON giornata(nome) WHERE scheda IS NULL;
+CREATE TABLE voce(
+  id INTEGER PRIMARY KEY,
+  giornata_id INTEGER NOT NULL REFERENCES giornata(id) ON DELETE CASCADE,
+  pasto_id TEXT NOT NULL REFERENCES pasto(id),
+  ordine INTEGER NOT NULL,
+  origine TEXT NOT NULL CHECK(origine IN ('dispensa','anagrafica')),
+  alimento_id INTEGER REFERENCES alimento(id) ON DELETE SET NULL,
+  dispensa_id INTEGER REFERENCES dispensa(id) ON DELETE SET NULL,
+  quantita REAL NOT NULL CHECK(quantita>=0),
+  modo TEXT NOT NULL CHECK(modo IN ('g','u')),   -- g = grammi, u = unità di consumo
+  -- copia dei dati dell'alimento al momento dell'inserimento: lo storico resta valido
+  chiave TEXT, barcode TEXT, descrizione TEXT NOT NULL, marca TEXT, tipo TEXT, scadenza TEXT,
+  unita_vendita TEXT, unita_consumo TEXT, grammi_unita REAL,
+  kcal_100g REAL, proteine_100g REAL, carboidrati_100g REAL, zuccheri_100g REAL,
+  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL);
+CREATE INDEX ix_voce_giornata ON voce(giornata_id, pasto_id, ordine);
+CREATE VIEW v_dispensa AS
+SELECT d.id, a.barcode, a.descrizione, a.marca, a.tipo, d.collocazione, d.in_uso, d.scadenza,
+  CAST(julianday(d.scadenza)-julianday('now','localtime','start of day') AS INTEGER) AS giorni_alla_scadenza,
+  COALESCE(d.unita_consumo,a.unita_consumo) AS unita_consumo,
+  COALESCE(d.grammi_unita,a.grammi_unita) AS grammi_unita
+FROM dispensa d JOIN alimento a ON a.id=d.alimento_id;
+CREATE VIEW v_voce AS
+SELECT x.*,
+  ROUND(x.grammi*x.kcal_100g/100,1) AS kcal, ROUND(x.grammi*x.proteine_100g/100,2) AS proteine,
+  ROUND(x.grammi*x.carboidrati_100g/100,2) AS carboidrati, ROUND(x.grammi*x.zuccheri_100g/100,2) AS zuccheri,
+  ROUND(x.grammi*x.grassi_100g/100,2) AS grassi, ROUND(x.grammi*x.saturi_100g/100,2) AS saturi,
+  ROUND(x.grammi*x.fibre_100g/100,2) AS fibre, ROUND(x.grammi*x.sale_100g/100,3) AS sale
+FROM (
+  SELECT v.id, v.giornata_id, COALESCE(g.nome,'Giornata '||g.scheda) AS giornata, g.scheda,
+    p.ordine AS ordine_pasto, p.nome AS pasto, v.ordine, v.origine,
+    v.descrizione, v.marca, v.scadenza, v.quantita, v.modo, v.unita_consumo,
+    CASE v.modo WHEN 'g' THEN v.quantita ELSE v.quantita*IFNULL(v.grammi_unita,0) END AS grammi,
+    IFNULL(v.kcal_100g,0) AS kcal_100g, IFNULL(v.proteine_100g,0) AS proteine_100g,
+    IFNULL(v.carboidrati_100g,0) AS carboidrati_100g, IFNULL(v.zuccheri_100g,0) AS zuccheri_100g,
+    IFNULL(v.grassi_100g,0) AS grassi_100g, IFNULL(v.saturi_100g,0) AS saturi_100g,
+    IFNULL(v.fibre_100g,0) AS fibre_100g, IFNULL(v.sale_100g,0) AS sale_100g
+  FROM voce v JOIN giornata g ON g.id=v.giornata_id JOIN pasto p ON p.id=v.pasto_id) x;
+CREATE VIEW v_totale_pasto AS
+SELECT giornata_id, giornata, scheda, ordine_pasto, pasto, COUNT(*) AS voci, ROUND(SUM(grammi),1) AS grammi,
+  ROUND(SUM(kcal),1) AS kcal, ROUND(SUM(proteine),1) AS proteine, ROUND(SUM(carboidrati),1) AS carboidrati,
+  ROUND(SUM(grassi),1) AS grassi, ROUND(SUM(fibre),1) AS fibre, ROUND(SUM(sale),2) AS sale
+FROM v_voce GROUP BY giornata_id, giornata, scheda, ordine_pasto, pasto;
+CREATE VIEW v_totale_giornata AS
+SELECT t.*,
+  ROUND(100.0*proteine*4/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_proteine,
+  ROUND(100.0*carboidrati*4/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_carboidrati,
+  ROUND(100.0*grassi*9/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_grassi
+FROM (
+  SELECT giornata_id, giornata, scheda, COUNT(*) AS voci, ROUND(SUM(grammi),1) AS grammi, ROUND(SUM(kcal),1) AS kcal,
+    ROUND(SUM(proteine),1) AS proteine, ROUND(SUM(carboidrati),1) AS carboidrati, ROUND(SUM(zuccheri),1) AS zuccheri,
+    ROUND(SUM(grassi),1) AS grassi, ROUND(SUM(saturi),1) AS saturi, ROUND(SUM(fibre),1) AS fibre, ROUND(SUM(sale),2) AS sale
+  FROM v_voce GROUP BY giornata_id, giornata, scheda) t;
+`;
+const NCOLS=["kcal_100g","proteine_100g","carboidrati_100g","zuccheri_100g","grassi_100g","saturi_100g","fibre_100g","sale_100g"];
+const NKEYS=["kcal","prot","carb","zucc","fat","satur","fibre","sale"];
+const nz=v=>v===""||v===undefined?null:v;
+
+function buildDatabase(SQL){
+  const db=new SQL.Database();
+  db.exec(SCHEMA);
+  // scrittura in blocco su database in memoria: i riferimenti sono coerenti per costruzione
+  db.exec("PRAGMA foreign_keys=OFF; PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;");
+  db.exec("BEGIN");
+  try{
+    const meta=db.prepare("INSERT INTO meta VALUES (?,?)");
+    [["formato",DB_FORMAT],["versione_schema",String(DB_SCHEMA)],["salvato",new Date().toISOString()],
+     ["info",JSON.stringify(info)],["mappatura",JSON.stringify(loadMapping())],
+     ["sessione",JSON.stringify({cur,filt,collapsed,addMeal,view,pv})],["file",JSON.stringify(dbState)]].forEach(r=>meta.run(r));
+    meta.free();
+    const pst=db.prepare("INSERT INTO pasto VALUES (?,?,?)"); MEALS.forEach((m,i)=>pst.run([m.id,m.name,i+1])); pst.free();
+    const aId=new Map();
+    const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(17).fill("?").join(",")})`);
+    catalog.forEach(f=>{
+      if(aId.has(f.key))return;
+      const id=aId.size+1; aId.set(f.key,id);
+      ast.run([id,f.key,nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,...NKEYS.map(k=>+f.n[k]||0)]);
+    });
+    ast.free();
+    const dId=new Map();
+    const dst=db.prepare("INSERT INTO dispensa (id,alimento_id,scadenza,unita_consumo,grammi_unita,sostitutiva,in_uso,collocazione) VALUES (?,?,?,?,?,?,?,?)");
+    foods.forEach(f=>{
+      const a=aId.get(f.key); if(!a)return;
+      const id=dId.size+1; dId.set(f.id,id);
+      dst.run([id,a,nz(f.scad),f.override&&f.uCons!==f.nativeU?nz(f.uCons):null,f.override&&f.gCons!==f.nativeG&&f.gCons>0?f.gCons:null,f.override?1:0,f.inUso?1:0,nz(f.loc)]);
+    });
+    dst.free();
+    const vst=db.prepare(`INSERT INTO voce (giornata_id,pasto_id,ordine,origine,alimento_id,dispensa_id,quantita,modo,chiave,barcode,descrizione,marca,tipo,scadenza,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(25).fill("?").join(",")})`);
+    let nDays=0,nVoci=0;
+    const gst=db.prepare("INSERT INTO giornata (id,nome,scheda) VALUES (?,?,?)");
+    const writeDay=(D,scheda,nome)=>{
+      const gid=++nDays; gst.run([gid,nome,scheda]);
+      MEALS.forEach(m=>D.meals[m.id].forEach((it,i)=>{
+        const f=foodById(it.fid); if(!f)return;
+        const orig=f.src==="snap"?(f.orig||"ana"):f.src;
+        vst.run([gid,m.id,i+1,orig==="dis"?"dispensa":"anagrafica",aId.get(f.key)??null,f.src==="dis"?(dId.get(f.id)??null):null,
+          +it.qty||0,it.mode==="u"?"u":"g",nz(f.key),nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.scad),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,
+          ...NKEYS.map(k=>+f.n[k]||0)]);
+        nVoci++;
+      }));
+    };
+    days.forEach((D,i)=>writeDay(D,i+1,nz(D.name)));   // sessione corrente: le due schede, anche vuote
+    const usedNames=new Set();
+    archive.forEach(D=>{            // giornate salvate con nome: nomi univoci
+      let n=(D.name||"").trim()||"Giornata salvata", k=1, cand=n;
+      while(usedNames.has(norm(cand)))cand=`${n} (${++k})`;
+      usedNames.add(norm(cand)); writeDay(D,null,cand);
+    });
+    vst.free(); gst.free();
+    db.exec("COMMIT");
+    const bytes=db.export(); db.close();
+    return {bytes,nDays,nVoci};
+  }catch(err){try{db.exec("ROLLBACK");}catch(e){} db.close(); throw err;}
+}
+
+function readDatabase(SQL,bytes){
+  const db=new SQL.Database(bytes);
+  try{
+    const q=(sql,p)=>{const st=db.prepare(sql);if(p)st.bind(p);const rows=[];while(st.step())rows.push(st.getAsObject());st.free();return rows;};
+    let meta={};
+    try{q("SELECT chiave,valore FROM meta").forEach(r=>meta[r.chiave]=r.valore);}catch(e){throw new Error("formato");}
+    if(meta.formato!==DB_FORMAT)throw new Error("formato");
+    if(+meta.versione_schema>DB_SCHEMA)throw new Error("versione");
+    const nOf=r=>{const n={};NKEYS.forEach((k,i)=>n[k]=+r[NCOLS[i]]||0);return n;};
+    const aRows=q("SELECT * FROM alimento"), aById=new Map();
+    const cat=aRows.map(r=>{
+      const f={id:"a_"+r.chiave,src:"ana",key:r.chiave,bc:r.barcode||"",desc:r.descrizione,uVend:r.unita_vendita||"",n:nOf(r),scad:"",
+        marca:r.marca||"",tipo:r.tipo||"",uCons:r.unita_consumo||"",gCons:+r.grammi_unita||0,override:false,nativeU:r.unita_consumo||"",nativeG:+r.grammi_unita||0,inUso:false,loc:""};
+      aById.set(r.id,f); return f;
+    });
+    labelCatalog(cat);
+    const pan=q("SELECT * FROM dispensa").map(r=>{
+      const a=aById.get(r.alimento_id); if(!a)return null;
+      return {id:"d"+r.id,src:"dis",key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad:r.scadenza||"",marca:a.marca,tipo:a.tipo,
+        uCons:r.unita_consumo||a.uCons,gCons:+r.grammi_unita>0?+r.grammi_unita:a.gCons,override:r.sostitutiva===1,
+        nativeU:a.uCons,nativeG:a.gCons,inUso:r.in_uso===1,loc:r.collocazione||""};
+    }).filter(Boolean);
+    labelPantry(pan);
+    const panById=new Map(pan.map(f=>[f.id,f]));
+    const newSnaps=[], slots=[null,null], arch=[];
+    const gRows=q("SELECT * FROM giornata ORDER BY id");
+    const known=new Set(MEALS.map(m=>m.id));
+    let unnamed=0;
+    gRows.forEach(g=>{
+      // versione 1 del database: le giornate avevano una data al posto del nome
+      const isSlot=(g.scheda===1||g.scheda===2)&&!slots[g.scheda-1];
+      let name=g.nome!=null?String(g.nome):(!isSlot&&g.data?`Giornata del ${showDate(g.data)}`:"");
+      if(!isSlot&&!name)name=`Giornata salvata ${++unnamed}`;
+      const D=newDayObj(name);
+      q("SELECT * FROM voce WHERE giornata_id=? ORDER BY pasto_id, ordine",[g.id]).forEach(v=>{
+        if(!known.has(v.pasto_id))return;
+        let f=null;
+        if(v.origine==="dispensa"&&v.dispensa_id!=null)f=panById.get("d"+v.dispensa_id)||null;
+        if(!f&&v.origine==="anagrafica"&&v.alimento_id!=null)f=aById.get(v.alimento_id)||null;
+        if(!f){
+          f={id:"s_db_"+v.id,src:"snap",orig:v.origine==="dispensa"?"dis":"ana",key:v.chiave||"",bc:v.barcode||"",desc:v.descrizione,
+            marca:v.marca||"",tipo:v.tipo||"",scad:v.scadenza||"",uCons:v.unita_consumo||"",gCons:+v.grammi_unita||0,uVend:v.unita_vendita||"",
+            n:nOf(v),override:false,inUso:false,loc:"",label:v.descrizione};
+          newSnaps.push(f);
+        }
+        const mode=v.modo==="u"&&f.gCons>0?"u":"g";
+        const qty=v.modo==="u"&&mode==="g"?(+v.quantita||0)*(+v.grammi_unita||0):(+v.quantita||0);
+        D.meals[v.pasto_id].push({fid:f.id,qty,mode});
+      });
+      if(isSlot)slots[g.scheda-1]=D; else arch.push(D);
+    });
+    const js=k=>{try{return JSON.parse(meta[k]||"null");}catch(e){return null;}};
+    return {cat,pan,newSnaps,slots,arch,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
+      nAli:cat.length,nDis:pan.length,nSaved:arch.length};
+  }finally{db.close();}
+}
+// porta nella sessione il contenuto di un database letto
+function applyDb(r){
+  catalog=r.cat; foods=r.pan; snaps=r.newSnaps;
+  info=Object.assign({file:"",anaSheet:"",disSheet:"",anaCount:r.nAli,disCount:r.nDis,unmatched:[]},r.info||{});
+  mapping=validMapping(r.map)?r.map:null;
+  days=[r.slots[0]||newDayObj(""),r.slots[1]||newDayObj("")]; archive=r.arch;
+  const ss=r.sess||{};
+  cur=ss.cur===1?1:0; day=days[cur].meals; dayMsg=null; archSelIdx=-1;
+  if(ss.collapsed&&typeof ss.collapsed==="object")collapsed=ss.collapsed;
+  if(MEALS.some(m=>m.id===ss.addMeal))addMeal=ss.addMeal;
+  view=ss.view==="dis"?"dis":"day";
+  if(ss.pv&&typeof ss.pv==="object")pv=Object.assign({q:"",scad:"all",uso:"all",loc:"",sort:"scad",dir:"asc"},ss.pv);
+  applyFilt(ss.filt); checkFilt();
+  dbState=r.file&&typeof r.file.name==="string"?{name:r.file.name,sig:r.file.sig||"",at:r.file.at||""}:{name:"",sig:"",at:""};
+}
+
+/* sessione corrente: database SQLite salvato in automatico nel browser (IndexedDB) */
+const IDB_NAME="giornata-alimentare", IDB_STORE="sqlite", IDB_ITEM="sessione", LS_SQL="giornata-alimentare-sqlite";
+function idb(){
+  return new Promise((ok,ko)=>{
+    if(!window.indexedDB)return ko(new Error("idb"));
+    const t=setTimeout(()=>ko(new Error("idb")),4000);
+    let r; try{r=indexedDB.open(IDB_NAME,1);}catch(e){clearTimeout(t);return ko(e);}
+    r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE);
+    r.onsuccess=()=>{clearTimeout(t);ok(r.result);};
+    r.onerror=()=>{clearTimeout(t);ko(r.error);};
+  });
+}
+async function idbGet(){const d=await idb();return new Promise((ok,ko)=>{const g=d.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get(IDB_ITEM);g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ko(g.error);});}
+async function idbPut(bytes){const d=await idb();return new Promise((ok,ko)=>{const tx=d.transaction(IDB_STORE,"readwrite");tx.objectStore(IDB_STORE).put(bytes,IDB_ITEM);tx.oncomplete=()=>ok();tx.onerror=()=>ko(tx.error);tx.onabort=()=>ko(tx.error);});}
+async function storeWork(bytes){
+  try{await idbPut(bytes);try{localStorage.removeItem(LS_SQL);}catch(e){}return;}catch(e){}
+  // ripiego se IndexedDB non è disponibile: lo stesso file SQLite, codificato in base64
+  let bin="";for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  try{localStorage.setItem(LS_SQL,btoa(bin));}catch(e){throw new Error("quota");}
+}
+async function loadWork(){
+  try{const b=await idbGet();if(b)return b instanceof Uint8Array?b:new Uint8Array(b);}catch(e){}
+  try{const t=localStorage.getItem(LS_SQL);if(t){const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}}catch(e){}
+  return null;
+}
+function scheduleAutosave(){if(!ready)return;clearTimeout(autoT);autoT=setTimeout(autosave,600);}
+async function autosave(){
+  clearTimeout(autoT); autoT=null;
+  if(!ready)return;
+  try{const SQL=await getSQL();const {bytes}=buildDatabase(SQL);await storeWork(bytes);autoErr="";autoAt=new Date().toISOString();}
+  catch(e){autoErr=e&&e.message==="quota"?"spazio del browser esaurito":"errore di scrittura";}
+  renderDbBar();
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&autoT)autosave();});
+window.addEventListener("pagehide",()=>{if(autoT)autosave();});
+
+/* dati salvati dalle versioni precedenti nel browser: spostati una volta nel database */
+function loadLegacy(){
+  let found=false;
+  try{
+    const raw=localStorage.getItem(LS_OLD);
+    if(raw){
+      const o=JSON.parse(raw); found=true;
+      if(Array.isArray(o.foods))foods=o.foods;
+      if(Array.isArray(o.catalog))catalog=o.catalog;
+      if(Array.isArray(o.snaps))snaps=o.snaps;
+      if(o.info)info=Object.assign(info,o.info);
+      const fill=(src,dst)=>MEALS.forEach(m=>{dst[m.id]=src&&Array.isArray(src[m.id])?src[m.id]:[];});
+      if(Array.isArray(o.days))o.days.slice(0,2).forEach((d,i)=>fill(d&&d.meals,days[i].meals));
+      if(Array.isArray(o.archive))archive=o.archive.filter(d=>d&&d.meals).map((d,i)=>{const x=newDayObj(d.date?`Giornata del ${showDate(d.date)}`:`Giornata salvata ${i+1}`);fill(d.meals,x.meals);return x;});
+      cur=o.cur===1?1:0;
+      if(o.collapsed&&typeof o.collapsed==="object")collapsed=o.collapsed;
+      applyFilt(o.filt);
+    }
+    const mp=JSON.parse(localStorage.getItem(MAP_OLD)||"null"); if(validMapping(mp)){mapping=mp;found=true;}
+    const ds=JSON.parse(localStorage.getItem(DBST_OLD)||"null"); if(ds&&typeof ds.name==="string"&&ds.name)dbState={name:ds.name,sig:"",at:ds.at||""};
+  }catch(e){}
+  day=days[cur].meals;
+  return found;
+}
+function clearLegacy(){[LS_OLD,"giornata-alimentare-v1",MAP_OLD,DBST_OLD].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
+
+function setDbMsg(text,err){dbMsg={text,err:!!err};renderDbBar();}
+function renderDbBar(){
+  const el=$("#dbbar"); if(!el)return;
+  const dirty=dbDirty();
+  const when=dbState.at?new Date(dbState.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  const sess=dbBusy&&!ready?"":!ready?`<span class="err">Salvataggio automatico non attivo.</span>`
+    :autoErr?`<span class="err">Salvataggio automatico non riuscito: ${esc(autoErr)}.</span>`
+    :`Sessione salvata in automatico nel database di questo dispositivo${autoAt?`, l’ultima volta alle ${new Date(autoAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}`:""}.`;
+  el.innerHTML=`<div class="db-info">
+      <div class="db-title"><b>Database SQLite</b>${dbState.name?(dirty?`<span class="chip dirty">file da aggiornare</span>`:`<span class="chip clean">file aggiornato</span>`):""}</div>
+      ${sess?`<span>${sess}</span>`:""}
+      <span>${dbState.name?`File <strong>${esc(dbState.name)}</strong>${when?`, salvato il ${esc(when)}`:""}. ${
+          fileHandle?"“Salva” lo aggiorna direttamente."
+          :canFS()?"Per aggiornarlo con “Salva”, aprilo con “Apri database”."
+          :"“Salva” ne crea una copia aggiornata da mettere al posto di questa."}`
+        :`Per avere i dati anche sugli altri dispositivi, usa “Salva come…” e scegli il tuo OneDrive.`}</span>
+    </div>
+    <div class="db-act">
+      <label class="btn small file-btn">Apri database<input type="file" id="dbFile" accept=".zip,.sqlite,.sqlite3,.db,application/zip,application/x-zip-compressed,application/vnd.sqlite3,application/x-sqlite3,application/octet-stream"></label>
+      <button class="btn small${dirty||!dbState.name?" primary":""}" type="button" id="dbSave"${dbBusy?" disabled":""} title="Salva i dati correnti nel database aperto">Salva</button>
+      <button class="btn small" type="button" id="dbSaveAs"${dbBusy?" disabled":""} title="Scegli dove salvare il database">Salva come…</button>
+    </div>
+    ${dbBusy?`<p class="notice db-msg" role="status">${esc(dbBusy)}</p>`:dbMsg?`<p class="notice db-msg${dbMsg.err?" err":""}" role="status">${esc(dbMsg.text)}</p>`:""}`;
+  const fi=el.querySelector("#dbFile");
+  fi.onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)openDbFile(f,null);};
+  // Edge e Chrome sul computer: apertura con accesso al file, così “Salva” può aggiornarlo
+  fi.addEventListener("click",async e=>{
+    if(!canFS())return;
+    e.preventDefault();
+    try{
+      const [h]=await window.showOpenFilePicker({multiple:false,types:[{description:"Database KCalc",accept:{"application/vnd.sqlite3":[".sqlite",".sqlite3",".db"],"application/zip":[".zip"]}}]});
+      openDbFile(await h.getFile(),h);
+    }catch(err){if(!(err&&err.name==="AbortError"))setDbMsg("Impossibile aprire il file scelto.",true);}
+  });
+  el.querySelector("#dbSave").onclick=saveDb;
+  el.querySelector("#dbSaveAs").onclick=()=>saveDbAs(false);
+}
+function dbFileNames(){
+  const base="KCalc";   // il database prende sempre il nome dell'applicazione
+  return {zip:base+".zip",sqlite:base+".sqlite"};
+}
+// file del database aperto con accesso in scrittura (Edge e Chrome sul computer): “Salva” lo sovrascrive
+let fileHandle=null;
+const canFS=()=>typeof window.showOpenFilePicker==="function"&&typeof window.showSaveFilePicker==="function"&&window.self===window.top;
+async function idbHandle(h){   // h: handle da ricordare, null per dimenticarlo, undefined per leggerlo
+  try{
+    const d=await idb();
+    if(h===undefined)return await new Promise(ok=>{const g=d.transaction(IDB_STORE,"readonly").objectStore(IDB_STORE).get("file");g.onsuccess=()=>ok(g.result||null);g.onerror=()=>ok(null);});
+    await new Promise((ok,ko)=>{const tx=d.transaction(IDB_STORE,"readwrite");const st=tx.objectStore(IDB_STORE);h?st.put(h,"file"):st.delete("file");tx.oncomplete=()=>ok();tx.onerror=()=>ko(tx.error);});
+  }catch(e){return null;}
+}
+async function canWrite(h){
+  try{
+    if(!h.queryPermission)return true;
+    if(await h.queryPermission({mode:"readwrite"})==="granted")return true;
+    return await h.requestPermission({mode:"readwrite"})==="granted";
+  }catch(e){return false;}
+}
+const tick=()=>new Promise(r=>setTimeout(r,30));
+// contenuto del file: .sqlite, oppure .zip che contiene KCalc.sqlite
+async function dbData(asZip){
+  const SQL=await getSQL(); libsReady=true;
+  const {bytes,nVoci}=buildDatabase(SQL);
+  if(!asZip)return {data:bytes,nVoci};
+  const JSZip=await getZip(), z=new JSZip(); z.file(dbFileNames().sqlite,bytes);
+  return {data:await z.generateAsync({type:"uint8array",compression:"DEFLATE",compressionOptions:{level:3}}),nVoci};
+}
+const savedText=(name,nVoci)=>`Salvato in ${name}: ${catalog.length} alimenti, ${foods.length} articoli di dispensa, la sessione corrente e ${archive.length===1?"1 giornata salvata":`${archive.length} giornate salvate`} (${nVoci} voci).`;
+async function writeTo(h){
+  const prev=dbState, sig=dataSig(), at=new Date().toISOString();
+  dbState={name:h.name,sig,at};
+  dbBusy="Scrittura del database…"; dbMsg=null; renderDbBar(); await tick();
+  try{
+    const {data,nVoci}=await dbData(/\.zip$/i.test(h.name));
+    const w=await h.createWritable(); await w.write(data); await w.close();
+    dbBusy=""; dbMsg={err:false,text:savedText(h.name,nVoci)};
+    fileHandle=h; idbHandle(h); save(); return true;
+  }catch(e){
+    dbState=prev; dbBusy="";
+    setDbMsg(`Impossibile scrivere in ${h.name}: il file potrebbe essere stato spostato o essere aperto in un altro programma. Usa “Salva come…”.`,true);
+    return false;
+  }
+}
+// Salva: aggiorna il database aperto
+async function saveDb(){
+  if(dbBusy)return;
+  if(!hasData()){setDbMsg("Non c’è nulla da salvare: carica l’Excel o componi una giornata.",true);return;}
+  if(fileHandle&&canFS()){
+    if(!(await canWrite(fileHandle))){setDbMsg(`Permesso di scrittura su ${fileHandle.name} non concesso: usa “Salva come…”.`,true);return;}
+    await writeTo(fileHandle); return;
+  }
+  return saveDbAs(true);
+}
+// Salva come: chiede dove salvare
+async function saveDbAs(fromSave){
+  if(dbBusy)return;
+  if(!hasData()){setDbMsg("Non c’è nulla da salvare: carica l’Excel o componi una giornata.",true);return;}
+  dbMsg=null;
+  if(canFS()){
+    let h;
+    try{
+      h=await window.showSaveFilePicker({suggestedName:/\.zip$/i.test(dbState.name)?dbFileNames().zip:dbFileNames().sqlite,
+        types:[{description:"Database SQLite",accept:{"application/vnd.sqlite3":[".sqlite"]}},{description:"Database SQLite compresso",accept:{"application/zip":[".zip"]}}]});
+    }catch(e){
+      if(e&&e.name==="AbortError")setDbMsg("Salvataggio annullato.",false);
+      else setDbMsg("Impossibile aprire la finestra di salvataggio.",true);
+      return;
+    }
+    await writeTo(h); return;
+  }
+  // senza accesso diretto ai file (iPhone, claude.ai): si salva una copia tramite il browser
+  const prev=dbState;
+  try{
+    try{if(!dl&&window.claude&&typeof window.claude.use==="function")dl=await window.claude.use("downloads");}catch(e){}
+    // dentro claude.ai un .sqlite non si può salvare direttamente: va nello .zip
+    const asZip=!!dl||/\.zip$/i.test(dbState.name);
+    const names=dbFileNames(), fileName=asZip?names.zip:names.sqlite;
+    const sig=dataSig(), at=new Date().toISOString();
+    dbState={name:fileName,sig,at};
+    dbBusy="Scrittura del database…"; renderDbBar(); await tick();
+    const {data,nVoci}=await dbData(asZip);
+    dbBusy=""; renderDbBar();
+    const pre=fromSave&&prev.name?"Questo browser non può aggiornare direttamente il file aperto, quindi ne salva una copia. ":"";
+    const savedAs=await saveFile(fileName,data,(t,err)=>setDbMsg(err||!t.startsWith("File ")?t:`${pre}${savedText(fileName,nVoci)} Tienilo nel tuo OneDrive al posto del precedente.`,err));
+    dbState=savedAs?{name:typeof savedAs==="string"?savedAs:fileName,sig,at}:prev;
+    if(savedAs){fileHandle=null;idbHandle(null);}
+    save();
+  }catch(err){
+    dbState=prev; dbBusy=""; setDbMsg("Il motore SQLite non si è caricato: controlla la connessione e riprova.",true);
+  }
+}
+async function openDbFile(file,handle){
+  const go=async()=>{
+    dbBusy=`Apertura di ${file.name}…`; dbMsg=null; renderDbBar();
+    try{
+      let bytes=new Uint8Array(await file.arrayBuffer());
+      const isZip=bytes[0]===0x50&&bytes[1]===0x4b;
+      if(isZip){
+        const JSZip=await getZip(), z=await JSZip.loadAsync(bytes);
+        const ent=Object.values(z.files).filter(x=>!x.dir);
+        const pick=ent.find(x=>/\.(sqlite3?|db)$/i.test(x.name))||ent[0];
+        if(!pick)throw new Error("zipvuoto");
+        bytes=await pick.async("uint8array");
+      }
+      const head=new TextDecoder().decode(bytes.slice(0,15));
+      if(head!=="SQLite format 3")throw new Error("nonsqlite");
+      const SQL=await getSQL(); libsReady=true;
+      const r=readDatabase(SQL,bytes);
+      applyDb(r);
+      dbBusy="";
+      dbState={name:file.name,sig:dataSig(),at:r.salvato||""};
+      fileHandle=handle||null; idbHandle(fileHandle);
+      dbMsg={err:false,text:`Aperto ${file.name}: ${r.nAli} alimenti, ${r.nDis} articoli di dispensa, ${r.nSaved===1?"1 giornata salvata":`${r.nSaved} giornate salvate`}.${mapping?" Applicata anche la mappatura salvata nel database.":""}`};
+      save(); renderAll();
+    }catch(err){
+      dbBusy="";
+      const m=err&&err.message;
+      setDbMsg(m==="formato"?`${file.name} è un database SQLite, ma non è stato creato da questa applicazione.`
+        :m==="versione"?`${file.name} è stato creato da una versione più recente dell’applicazione: ricarica la pagina.`
+        :m==="nonsqlite"||m==="zipvuoto"?`${file.name} non contiene un database SQLite.`
+        :`Impossibile aprire ${file.name}: il file potrebbe essere danneggiato, oppure il motore SQLite non si è caricato.`,true);
+    }
+  };
+  if(hasData())askConfirm(`Aprire ${file.name}? Sostituisce anagrafica, dispensa e giornate della sessione corrente${dbDirty()?", che hanno modifiche non salvate nel file":""}.`,"Apri database",go);
+  else go();
+}
+
+/* ---------- salva con nome, apri, elimina ---------- */
+function askName(def,onOk){
+  showBar(`<label class="saveas"><span>Nome della giornata</span><input type="text" id="saveName" maxlength="80" autocomplete="off" value="${esc(def)}"></label><button class="btn small primary" type="button" data-c="y">Salva</button><button class="btn small" type="button" data-c="n">Annulla</button>`,"dialog",el=>{
+    const inp=el.querySelector("#saveName");
+    const go=()=>{const v=inp.value.trim().replace(/\s+/g," ");if(!v){inp.focus();return;}hideBar();onOk(v);};
+    el.querySelector('[data-c="y"]').onclick=go;
+    el.querySelector('[data-c="n"]').onclick=hideBar;
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go();}});
+    inp.focus(); inp.select();
+  });
+}
+const copyMeals=src=>{const o={};MEALS.forEach(m=>o[m.id]=src[m.id].map(it=>({...it})));return o;};
+
+/* ---------- barra di conferma e annullamento (sostituisce confirm(), bloccato nella pagina pubblicata) ---------- */
+let barTimer=null;
+function hideBar(){clearTimeout(barTimer);const el=$("#bar");el.hidden=true;el.innerHTML="";}
+function showBar(html,role,bind,auto){
+  const el=$("#bar"); clearTimeout(barTimer);
+  el.setAttribute("role",role); el.innerHTML=html; el.hidden=false; bind(el);
+  if(auto)barTimer=setTimeout(hideBar,auto);
+}
+function askConfirm(text,yes,onYes){
+  showBar(`<span>${esc(text)}</span><button class="btn small primary" type="button" data-c="y">${esc(yes)}</button><button class="btn small" type="button" data-c="n">Annulla</button>`,"alertdialog",el=>{
+    el.querySelector('[data-c="y"]').onclick=()=>{hideBar();onYes();};
+    el.querySelector('[data-c="n"]').onclick=hideBar;
+    el.querySelector('[data-c="y"]').focus();
+  });
+}
+function showUndo(text,undo){
+  showBar(`<span>${esc(text)}</span><button class="btn small" type="button" data-c="u">Annulla</button>`,"status",el=>{
+    el.querySelector('[data-c="u"]').onclick=()=>{hideBar();undo();};
+  },10000);
+}
+function restoreSnaps(keep){keep.forEach(s=>{if(!snaps.some(x=>x.id===s.id))snaps.push(s);});}
+
+/* ---------- avvio ---------- */
+$("#fileInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value="";});
+$("#demoBtn").onclick=()=>openWorkbook(demoWorkbook(),"Dati di esempio");
+$("#clearDay").onclick=()=>{
+  if(!MEALS.some(m=>day[m.id].length))return;
+  askConfirm(`Svuotare tutti i pasti della giornata ${cur+1}? Anagrafica, dispensa e giornate salvate restano.`,"Svuota giornata",()=>{
+    const prev={}, keep=snaps.slice(), prevName=days[cur].name;
+    MEALS.forEach(m=>{prev[m.id]=day[m.id];day[m.id]=[];}); days[cur].name="";
+    dayMsg=null; save(); renderAll();
+    showUndo("Giornata svuotata.",()=>{MEALS.forEach(m=>day[m.id]=prev[m.id]);days[cur].name=prevName;restoreSnaps(keep);save();renderAll();});
+  });
+};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bar").hidden)hideBar();});
+$("#expandAll").onclick=()=>{MEALS.forEach(m=>collapsed[m.id]=false);save();MEALS.forEach(renderMeal);};
+$("#collapseAll").onclick=()=>{MEALS.forEach(m=>collapsed[m.id]=true);save();MEALS.forEach(renderMeal);};
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)switchDay(b.dataset.tab==="dis"?"dis":+b.dataset.tab);});
+$("#tabs").addEventListener("keydown",e=>{
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  e.preventDefault();
+  const order=[0,1,"dis"], at=view==="dis"?2:cur, nx=order[(at+(e.key==="ArrowRight"?1:2))%3];
+  switchDay(nx); $("#tab-"+(nx==="dis"?"dis":nx)).focus();
+});
+$("#day").addEventListener("change",e=>{if(e.target.id==="archSel")archSelIdx=+e.target.value;});
+$("#day").addEventListener("click",e=>{
+  if(e.target.closest("#dayToggle")){collapsed.__day=!collapsed.__day;save();renderDay();$("#dayToggle").focus();return;}
+  const act=e.target.closest("[data-act]"); if(!act)return;
+  const a=act.dataset.act;
+  if(a==="copyDay"){
+    if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: non c’è nulla da copiare.",true);return;}
+    const o=1-cur, target=days[o];
+    const doCopy=()=>{
+      const prev=target.meals, prevName=target.name, keep=snaps.slice();
+      target.meals=copyMeals(day); target.name="";
+      save(); renderTabs();
+      showUndo(`Giornata ${cur+1} copiata nella giornata ${o+1}.`,()=>{target.meals=prev;target.name=prevName;restoreSnaps(keep);save();renderTabs();});
+    };
+    if(MEALS.some(m=>target.meals[m.id].length))askConfirm(`La giornata ${o+1} contiene già alimenti: sostituirli con quelli della giornata ${cur+1}?`,"Sostituisci",doCopy);
+    else doCopy();
+  }
+  else if(a==="markUso"){
+    // articoli della dispensa usati nei pasti della giornata aperta: diventano “in uso”
+    const ids=new Set(); MEALS.forEach(m=>day[m.id].forEach(it=>ids.add(it.fid)));
+    const used=foods.filter(f=>ids.has(f.id));
+    if(!used.length){setDayMsg("Nella giornata non ci sono articoli presi dalla dispensa: niente da aggiornare.",false);return;}
+    const changed=used.filter(f=>!f.inUso);
+    if(!changed.length){setDayMsg(`Gli articoli della dispensa usati nella giornata (${used.length}) erano già tutti in uso.`,false);return;}
+    const prevHas=info.hasUso;
+    changed.forEach(f=>f.inUso=true); info.hasUso=true;
+    dayMsg={err:false,text:`${changed.length===1?"1 articolo della dispensa segnato":`${changed.length} articoli della dispensa segnati`} come in uso: ${changed.map(f=>f.desc).join(", ")}.${used.length-changed.length===1?" Un altro lo era già.":used.length>changed.length?` Altri ${used.length-changed.length} lo erano già.`:""}`};
+    save(); renderFilters(); MEALS.forEach(renderMeal); renderDay();
+    showUndo("Stato “in uso” aggiornato.",()=>{changed.forEach(f=>f.inUso=false);info.hasUso=prevHas;dayMsg=null;save();renderFilters();MEALS.forEach(renderMeal);renderDay();});
+  }
+  else if(a==="saveAs"){
+    if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: aggiungi almeno un alimento prima di salvarla con nome.",true);return;}
+    askName(days[cur].name||"",name=>{
+      const i=archive.findIndex(x=>norm(x.name)===norm(name));
+      const doSave=()=>{
+        const copy=newDayObj(name); copy.meals=copyMeals(day);
+        if(i>=0)archive[i]=copy; else archive.push(copy);
+        days[cur].name=name; archSelIdx=archive.indexOf(copy);
+        dayMsg={err:false,text:`Giornata ${cur+1} salvata come “${name}” nel database.`};
+        save(); renderDay();
+      };
+      if(i>=0)askConfirm(`Esiste già una giornata salvata “${archive[i].name}”: sostituirla con questa?`,"Sostituisci",doSave);
+      else doSave();
+    });
+  }
+  else if(a==="openSaved"){
+    const sv=archive[archSelIdx]; if(!sv)return;
+    const doOpen=()=>{
+      const prev=days[cur], keep=snaps.slice(), slot=cur;
+      const o=newDayObj(sv.name); o.meals=copyMeals(sv.meals);
+      days[slot]=o; day=o.meals;
+      dayMsg={err:false,text:`“${sv.name}” aperta nella giornata ${slot+1}. Le modifiche restano nella sessione; per aggiornare la giornata salvata usa “Salva con nome”.`};
+      save(); MEALS.forEach(renderMeal); renderDay();
+      showUndo(`Giornata ${slot+1} sostituita con “${sv.name}”.`,()=>{days[slot]=prev;if(cur===slot)day=prev.meals;restoreSnaps(keep);save();MEALS.forEach(renderMeal);renderDay();});
+    };
+    if(MEALS.some(m=>day[m.id].length))askConfirm(`Sostituire il contenuto della giornata ${cur+1} con “${sv.name}”?`,"Sostituisci",doOpen);
+    else doOpen();
+  }
+  else if(a==="delSaved"){
+    const i=archSelIdx, sv=archive[i]; if(!sv)return;
+    askConfirm(`Eliminare la giornata salvata “${sv.name}”?`,"Elimina",()=>{
+      const keep=snaps.slice(), names=days.map(d=>d.name);
+      archive.splice(i,1); archSelIdx=-1;
+      days.forEach(d=>{if(norm(d.name)===norm(sv.name))d.name="";});
+      dayMsg=null; save(); renderDay();
+      showUndo(`“${sv.name}” eliminata.`,()=>{archive.splice(Math.min(i,archive.length),0,sv);days.forEach((d,k)=>d.name=names[k]);archSelIdx=archive.indexOf(sv);restoreSnaps(keep);save();renderDay();});
+    });
+  }
+});
+try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(x=>{dl=x;}).catch(()=>{});}catch(e){}
+if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
+
+// apertura: la sessione corrente si legge dal database SQLite salvato nel browser
+buildMeals(); setupAdder();
+document.body.classList.add("booting");
+dbBusy="Apertura del database…"; renderAll(); renderDbBar();
+(async()=>{
+  let migrated=false;
+  try{
+    const SQL=await getSQL(); libsReady=true;
+    const bytes=await loadWork();
+    if(bytes){
+      try{applyDb(readDatabase(SQL,bytes));}
+      catch(e){dbMsg={err:true,text:"Il database salvato in questo browser non è leggibile ed è stato ignorato. Apri il file del database dal tuo OneDrive."};}
+    }else migrated=loadLegacy();
+    ready=true;
+    if(canFS()&&dbState.name){const h=await idbHandle(undefined);if(h&&h.name===dbState.name)fileHandle=h;}
+  }catch(e){
+    dbMsg={err:true,text:"Il motore SQLite non si è caricato: controlla la connessione e ricarica la pagina. Finché non si carica, le modifiche non vengono salvate."};
+  }
+  dbBusy=""; document.body.classList.remove("booting");
+  if(typeof XLSX!=="undefined")renderAll(); else MEALS.forEach(renderMeal),renderDay();
+  renderDbBar();
+  if(ready&&migrated){
+    await autosave();
+    if(!autoErr){clearLegacy();dbMsg={err:false,text:"I dati salvati in precedenza in questo browser sono stati spostati nel database SQLite."};renderDbBar();}
+  }
+  if(ready)getZip().catch(()=>{});   // pronto per gli .zip
+})();
+})();
+</script>
+</body>
+</html>
