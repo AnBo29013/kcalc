@@ -59,6 +59,8 @@ button{cursor:pointer}
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
 .top h1{font-size:clamp(28px,4vw,40px);line-height:1.1}
 .top p{margin:4px 0 0;color:var(--ink-2)}
+.top h1.brand{display:flex;align-items:center;gap:12px}
+.top .logo{width:1.25em;height:1.25em;flex:none;border-radius:22%;box-shadow:0 0 0 1px var(--line)}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600}
 .btn:hover{border-color:var(--ink-2)}
@@ -162,6 +164,10 @@ button{cursor:pointer}
 .toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .chev{width:9px;height:9px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg);transition:transform .15s;margin:0 3px 4px;flex:none}
 .meal.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.pantry.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.pantry.collapsed .p-sum{margin-bottom:0}
+.sec-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sec-head h2{margin:0}
 .meal.collapsed .meal-head{margin-bottom:0}
 .meal-body[hidden]{display:none}
 .day>div,.meal-body>div{min-width:0}
@@ -171,12 +177,27 @@ button{cursor:pointer}
 .meals-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .meals-bar h2{font-size:24px}
 .meals-bar div{display:flex;gap:8px}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .tab .t-warn{color:var(--danger);font-weight:600}
 /* vista dispensa */
-.pantry{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:26px}
-body.view-dis .pantry{display:block}
-body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis #meals{display:none}
+.pantry{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:26px}
+/* pagina Anagrafiche: database, file Excel, dispensa */
+.ana-page{display:none}
+body.view-ana .ana-page{display:block}
+body.view-ana #tabs,body.view-ana #day,body.view-ana #filters,body.view-ana .meals-bar,body.view-ana #meals{display:none}
+.only-ana{display:none!important}
+body.view-ana .only-ana{display:inline-flex!important}
+body.view-ana .only-day{display:none!important}
+.ana-title{font-size:30px;margin:0 0 4px}
+.ana-title:focus{outline:none}
+.ana-intro{color:var(--ink-2);margin:0 0 18px;font-size:14.5px}
+.ana-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.ana-box .source,.ana-box .mapping{margin-bottom:0;border:0;padding:0;background:none}
+.ana-box .mapping{margin-top:16px}
+.ana-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ana-head h2{font-size:20px}
+#daySave .badge{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);margin-left:6px}
+#daySave .badge[hidden]{display:none}
 .pantry h2{font-size:26px;margin-bottom:6px}
 .p-sum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--ink-2);font-size:14px;margin:0 0 16px}
 .p-ctrl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin-bottom:14px}
@@ -188,6 +209,13 @@ body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis
 .p-ctrl input[type=search],.p-ctrl select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
 .p-ctrl input[type=search]{width:260px;max-width:100%}
 .p-count{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.p-countbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}
+.p-countbar .p-count{margin:0;flex:1 1 280px}
+.p-grid td.cnt{font-weight:700}
+.p-grid td.acts{white-space:nowrap}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:var(--surface)}
+.btn.danger:hover{background:var(--danger-bg)}
+#trash h2{font-size:24px}
 .p-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .p-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
 .p-card.expired{border-color:var(--danger)}
@@ -223,6 +251,7 @@ body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis
 .p-grid .pv-uso{width:18px;height:18px;margin:0;accent-color:var(--sem-red);cursor:pointer;vertical-align:middle}
 .p-grid .g-edit{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end}
 .p-grid .pv-g{width:62px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;font:inherit}
+.p-grid .pv-rem{width:70px}
 .p-grid .pv-g.mod{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .p-grid .g-reset{border:0;background:transparent;color:var(--ink-2);font-size:15px;line-height:1;padding:2px 4px;border-radius:5px;cursor:pointer}
 .p-grid .g-reset:hover{color:var(--ink);background:var(--surface-2)}
@@ -235,7 +264,7 @@ body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis
   .tab{padding:8px 10px}
   .tab .t-name{font-size:15px}
 }
-@media print{body.view-dis .pantry{border:0}.p-ctrl,.p-card .btn{display:none!important}}
+@media print{body.view-ana .pantry{border:0}.p-ctrl,.p-card .btn{display:none!important}}
 .tab{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-width:0}
 .tab:hover{border-color:var(--ink-2)}
 .tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-2)}
@@ -297,6 +326,8 @@ body.view-dis #day,body.view-dis #filters,body.view-dis .meals-bar,body.view-dis
 .day-tools select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);max-width:100%}
 @media (max-width:820px){.dbbar .db-act{width:100%}.dbbar .db-act>*{flex:1 1 auto;text-align:center}}
 @media print{.dbbar{display:none!important}}
+.app-foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.app-foot strong{color:var(--ink);font-weight:600}
 .dbbar .db-info .err{color:var(--danger)}
 body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
 .bar .saveas{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink-2);flex:1 1 220px;max-width:360px}
@@ -382,23 +413,36 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>KCalc</h1>
+      <h1 class="brand"><svg class="logo" aria-hidden="true" focusable="false" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#EEF3F6"></rect><path d="M128 70 H384 Q458 70 456 142 L440 384 Q436 450 368 450 H144 Q76 450 72 384 L56 142 Q54 70 128 70 Z" fill="#000" opacity=".08" transform="translate(0 10)"></path><path d="M128 70 H384 Q458 70 456 142 L440 384 Q436 450 368 450 H144 Q76 450 72 384 L56 142 Q54 70 128 70 Z" fill="#A9D5F4"></path><path d="M136 88 H376 Q440 88 438 150 L424 378 Q420 432 362 432 H150 Q92 432 88 378 L74 150 Q72 88 136 88 Z" fill="#7DBBE9"></path><g><path d="M182 176 A74 60 0 0 1 330 176 Z" fill="#FFFFFF"></path><path d="M182 176 H330" stroke="#E3EDF4" stroke-width="4"></path><line x1="216.78202782523357" y1="162.7475161033516" x2="199.3518179697818" y2="156.85752326039673" stroke="#5B6B78" stroke-width="5" stroke-linecap="round"></line><line x1="215.82794547220738" y1="151.74194645626477" x2="206.2631705846377" y2="145.9662194220421" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="223.68941495939703" y1="144.32144200908363" x2="215.9964185211582" y2="136.77892820172258" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="233.3840750588166" y1="138.6982691498311" x2="227.9993310252015" y2="129.81690466169567" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="244.3618843564625" y1="135.1914672175837" x2="241.59090444133452" y2="125.47514988843696" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="256" y1="140" x2="256" y2="124" stroke="#5B6B78" stroke-width="5" stroke-linecap="round"></line><line x1="267.6381156435375" y1="135.1914672175837" x2="270.40909555866546" y2="125.47514988843696" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="278.61592494118344" y1="138.69826914983113" x2="284.00066897479854" y2="129.81690466169567" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="288.310585040603" y1="144.32144200908365" x2="296.0035814788418" y2="136.7789282017226" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="296.1720545277926" y1="151.74194645626477" x2="305.7368294153623" y2="145.9662194220421" stroke="#5B6B78" stroke-width="3.5" stroke-linecap="round"></line><line x1="295.21797217476643" y1="162.7475161033516" x2="312.6481820302182" y2="156.85752326039676" stroke="#5B6B78" stroke-width="5" stroke-linecap="round"></line><line x1="256" y1="172" x2="249.73333832178477" y2="126.39426493427611" stroke="#EE7A2F" stroke-width="6" stroke-linecap="round"></line><path d="M242 176 A14 14 0 0 1 270 176 Z" fill="#3E4C57"></path></g><g><rect x="142" y="208" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="142" y="204" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="223.33333333333331" y="208" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="223.33333333333331" y="204" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="304.66666666666663" y="208" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="304.66666666666663" y="204" width="65.33333333333333" height="56" rx="13" fill="#F2C35B"></rect><rect x="142" y="280" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="142" y="276" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="223.33333333333331" y="280" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="223.33333333333331" y="276" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="304.66666666666663" y="280" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="304.66666666666663" y="276" width="65.33333333333333" height="56" rx="13" fill="#EE8A73"></rect><rect x="142" y="352" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="142" y="348" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="223.33333333333331" y="352" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="223.33333333333331" y="348" width="65.33333333333333" height="56" rx="13" fill="#F7FBFE"></rect><rect x="304.66666666666663" y="352" width="65.33333333333333" height="56" rx="13" fill="#4F92C6" opacity=".55"></rect><rect x="304.66666666666663" y="348" width="65.33333333333333" height="56" rx="13" fill="#2E6A4E"></rect><rect x="321.3333333333333" y="227.5" width="32" height="9" rx="4.5" fill="#FFFFFF"></rect><rect x="332.8333333333333" y="216" width="9" height="32" rx="16" fill="#FFFFFF"></rect><rect x="321.3333333333333" y="299.5" width="32" height="9" rx="4.5" fill="#FFFFFF"></rect><rect x="321.3333333333333" y="364.5" width="32" height="9" rx="4.5" fill="#FFFFFF"></rect><rect x="321.3333333333333" y="378.5" width="32" height="9" rx="4.5" fill="#FFFFFF"></rect></g></svg>KCalc</h1>
       <p>Componi i sei pasti con gli alimenti della tua dispensa e controlla i totali.</p>
     </div>
     <div class="actions">
-      <label class="btn primary file-btn">Carica file Excel
-        <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel">
-      </label>
-      <button class="btn ghost" id="clearDay" type="button">Svuota giornata</button>
+      <button class="btn only-day" id="daySave" type="button" title="Salva i dati correnti nel database aperto">Salva<span class="badge" hidden>da salvare</span></button>
+      <button class="btn primary only-day" id="anaBtn" type="button">Anagrafiche</button>
+      <button class="btn primary only-ana" id="backBtn" type="button">Torna alle giornate</button>
     </div>
   </header>
 
-  <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
-  <div class="source" id="source"></div>
-  <section class="mapping" id="mapping" hidden></section>
+  <!-- pagina Anagrafiche -->
+  <div class="ana-page" id="anaPage">
+    <h2 class="ana-title" id="anaTitle" tabindex="-1">Anagrafiche</h2>
+    <p class="ana-intro">Database SQLite, file Excel di anagrafica e dispensa, consultazione e modifica della dispensa.</p>
+    <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
+    <section class="ana-box" aria-labelledby="xlsTitle">
+      <div class="ana-head">
+        <h2 id="xlsTitle">File Excel</h2>
+        <label class="btn small primary file-btn">Carica file Excel
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel">
+        </label>
+      </div>
+      <div class="source" id="source"></div>
+      <section class="mapping" id="mapping" hidden></section>
+    </section>
+    <section class="pantry" id="pantry" aria-label="Dispensa"></section>
+    <section class="pantry" id="trash" aria-label="Alimenti cancellati"></section>
+  </div>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Giornate e dispensa"></div>
-  <section class="pantry" id="pantry" role="tabpanel" aria-labelledby="tab-dis"></section>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Giornate"></div>
   <section class="day" id="day" role="tabpanel"></section>
   <section class="filters" id="filters" aria-labelledby="addTitle">
     <h2 id="addTitle">Aggiungi alimenti ai pasti</h2>
@@ -418,6 +462,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   <div class="meals-bar"><h2 id="mealsTitle">Pasti</h2><div><button class="btn small" id="expandAll" type="button">Espandi tutti</button><button class="btn small" id="collapseAll" type="button">Comprimi tutti</button></div></div>
   <div class="meals" id="meals"></div>
   <div class="bar" id="bar" hidden></div>
+  <footer class="app-foot" id="appFoot"></footer>
 
 </div>
 
@@ -533,7 +578,8 @@ function demoWorkbook(){
 /* ---------- stato ---------- */
 // chiavi del vecchio salvataggio nel browser: lette una sola volta per spostare i dati nel database SQLite
 const LS_OLD="giornata-alimentare-v2", MAP_OLD="giornata-alimentare-mappatura", DBST_OLD="giornata-alimentare-db";
-let foods=[];     // articoli di dispensa uniti all’anagrafica
+let foods=[];     // articoli di dispensa uniti all’anagrafica; deleted=true: nei Cancellati
+const live=()=>foods.filter(f=>!f.deleted);
 let catalog=[];   // anagrafica completa, selezionabile in alternativa alla dispensa
 let info={file:"",anaSheet:"",disSheet:"",anaCount:0,disCount:0,unmatched:[]};
 let days=[], cur=0, day={};   // due giornate; day punta ai pasti della giornata attiva
@@ -545,7 +591,7 @@ let archive=[];     // giornate salvate con nome
 let mapping=null;   // abbinamento delle colonne Excel, salvato nel database
 let addMeal="colazione";   // pasto a cui aggiungere, ricordato nella sessione
 let view="day";            // "day" = giornate, "dis" = consultazione della dispensa
-let pv={q:"",scad:"all",uso:"all",loc:"",sort:"scad",dir:"asc"};   // ricerca e filtri della vista dispensa
+let pv={q:"",scad:"all",uso:"all",loc:"",marca:"",sort:"scad",dir:"asc",count:false};   // ricerca e filtri della vista dispensa
 let adderPick=null;        // preimposta il riquadro di aggiunta con un articolo
 const allDayObjs=()=>days.concat(archive);
 function newDayObj(name){const o={name:name||"",meals:{}};MEALS.forEach(m=>o.meals[m.id]=[]);return o;}
@@ -602,7 +648,7 @@ function yes(v){
   if(typeof v==="number")return v!==0;
   return /^(si|s|x|y|yes|true|vero|1|ok|in uso|in corso|aperto|aperta)$/.test(norm(v));
 }
-function chips(f){if(f.src==="snap")return `<span class="chip soon">${f.orig==="dis"?"non più in dispensa":"non più in anagrafica"}</span>`;return f.src==="ana"?`<span class="chip ok">da anagrafica</span>`:`${expChip(f.scad)} ${tagChips(f)}`;}
+function chips(f){if(f.deleted)return `<span class="chip exp">eliminato dalla dispensa</span>`;if(f.src==="snap")return `<span class="chip soon">${f.orig==="dis"?"non più in dispensa":"non più in anagrafica"}</span>`;return f.src==="ana"?`<span class="chip ok">da anagrafica</span>`:`${expChip(f.scad)} ${tagChips(f)}`;}
 function tagChips(f){
   const uso=info.hasUso?(f.inUso?`<span class="chip use"><span class="sem red" aria-hidden="true"></span>in uso</span> `:`<span class="chip use"><span class="sem green" aria-hidden="true"></span>non in uso</span> `):"";
   return uso+(f.loc?`<span class="chip ok">${esc(f.loc)}</span>`:"");
@@ -831,15 +877,15 @@ function legend(t,showRef){
 /* ---------- rendering ---------- */
 function setSource(html){$("#source").innerHTML=html;}
 function renderSource(){
-  if(!foods.length&&!info.file){
+  if(!live().length&&!info.file){
     setSource(`Nessun file caricato. La cartella Excel deve contenere il foglio con l’anagrafica completa degli alimenti e il foglio della dispensa, collegati dal barcode. Nei pasti puoi usare gli articoli della dispensa oppure, scegliendolo nei filtri, qualsiasi alimento dell’anagrafica.`);
   }else{
-    const exp=foods.filter(f=>daysLeft(f.scad)<0).length;
-    const soon=foods.filter(f=>{const n=daysLeft(f.scad);return n>=0&&n<=SOON_DAYS;}).length;
+    const exp=live().filter(f=>daysLeft(f.scad)<0).length;
+    const soon=live().filter(f=>{const n=daysLeft(f.scad);return n>=0&&n<=SOON_DAYS;}).length;
     const um=info.unmatched||[];
     setSource(`<div class="line"><span>File <strong>${esc(info.file)}</strong></span>
       <span>Anagrafica: ${info.anaCount} alimenti nel foglio ${esc(info.anaSheet)}${info.noBc?`, di cui ${info.noBc} senza barcode`:""}</span>
-      <span>Dispensa: <strong>${foods.length} articoli utilizzabili</strong> nel foglio ${esc(info.disSheet)}</span>
+      <span>Dispensa: <strong>${live().length} articoli utilizzabili</strong> nel foglio ${esc(info.disSheet)}</span>
       ${exp?`<span class="chip exp">${exp} scadut${exp===1?"o":"i"}</span>`:""}
       ${soon?`<span class="chip soon">${soon} in scadenza entro ${SOON_DAYS} giorni</span>`:""}</div>
       ${um.length?`<div class="note msg-err">${um.length} barcode della dispensa non trovat${um.length===1?"o":"i"} in anagrafica e quindi esclus${um.length===1?"o":"i"}: ${um.slice(0,8).map(esc).join(", ")}${um.length>8?" e altri":""}.</div>`:""}`);
@@ -860,18 +906,19 @@ function passAna(f,skip){
   if(skip!=="marca"&&filt.marca!=="__tutte"&&(f.marca||"")!==filt.marca)return false;
   return true;
 }
-const available=()=>filt.src==="ana"?catalog.filter(f=>passAna(f)):foods.filter(passes);
+const available=()=>filt.src==="ana"?catalog.filter(f=>passAna(f)):live().filter(passes);
 function renderFilters(){
   const el=$("#filtersBody"), list=available();
   document.querySelectorAll(".sugg").forEach(u=>{u.hidden=true;});
   document.querySelectorAll(".add-in").forEach(i=>i.placeholder=filt.src==="ana"?"Cerca in anagrafica":"Cerca in dispensa");
-  const none=!foods.length&&!catalog.length;
+  const none=!live().length&&!catalog.length;
   ["#addIn","#addQty","#addMode","#addMeal","#addBtn"].forEach(x=>{$(x).disabled=none;});
   $("#addMeal").value=addMeal;
-  if(none){el.innerHTML=`<p class="f-count">Carica il file Excel o apri un database per aggiungere alimenti.</p>`;return;}
-  const cnt=new Map(); foods.forEach(f=>cnt.set(f.loc||"",(cnt.get(f.loc||"")||0)+1));
+  if(none){el.innerHTML=`<p class="f-count">Non ci sono ancora alimenti: carica il file Excel o apri il database da <button class="btn small" type="button" data-go="ana">Anagrafiche</button></p>`;
+    el.querySelector('[data-go="ana"]').onclick=openAna;return;}
+  const cnt=new Map(); live().forEach(f=>cnt.set(f.loc||"",(cnt.get(f.loc||"")||0)+1));
   const locs=[...cnt.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
-  const nUso=foods.filter(f=>f.inUso).length;
+  const nUso=live().filter(f=>f.inUso).length;
   const tCnt=new Map(), mCnt=new Map();
   catalog.forEach(f=>{
     if(passAna(f,"tipo"))tCnt.set(f.tipo||"",(tCnt.get(f.tipo||"")||0)+1);
@@ -885,8 +932,8 @@ function renderFilters(){
     (info.hasMarca?`<label class="sel"><span>Marca</span><select id="marcaSel"><option value="__tutte"${filt.marca==="__tutte"?" selected":""}>Tutte le marche (${[...mCnt.values()].reduce((a,b)=>a+b,0)})</option>${srt(mCnt).map(m=>`<option value="${esc(m)}"${filt.marca===m?" selected":""}>${esc(m||"non indicata")} (${mCnt.get(m)})</option>`).join("")}</select></label>`:"");
   const active=filt.src==="dis"?(filt.uso!=="all"||filt.locs.length>0):(filt.tipi.length>0||filt.marca!=="__tutte");
   el.innerHTML=`<div class="f-row">
-      <fieldset class="seg"><legend>Scegli da</legend><div class="opts">${[["dis",`Dispensa (${foods.length})`],["ana",`Anagrafica (${catalog.length})`]].map(([v,l])=>`<label><input type="radio" name="src" value="${v}"${filt.src===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>
-      ${filt.src==="dis"&&info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend><div class="opts">${[["all",`Tutti`],["yes",`<span class="sem red" aria-hidden="true"></span>In uso (${nUso})`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso (${foods.length-nUso})`]].map(([v,l])=>`<label><input type="radio" name="uso" value="${v}"${filt.uso===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>`:""}
+      <fieldset class="seg"><legend>Scegli da</legend><div class="opts">${[["dis",`Dispensa (${live().length})`],["ana",`Anagrafica (${catalog.length})`]].map(([v,l])=>`<label><input type="radio" name="src" value="${v}"${filt.src===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>
+      ${filt.src==="dis"&&info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend><div class="opts">${[["all",`Tutti`],["yes",`<span class="sem red" aria-hidden="true"></span>In uso (${nUso})`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso (${live().length-nUso})`]].map(([v,l])=>`<label><input type="radio" name="uso" value="${v}"${filt.uso===v?" checked":""}><span>${l}</span></label>`).join("")}</div></fieldset>`:""}
       ${filt.src==="dis"&&info.hasLoc?`<fieldset class="chips"><legend>Dispensa di appartenenza</legend><div class="opts">${locs.map(l=>`<label><input type="checkbox" value="${esc(l)}"${filt.locs.includes(l)?" checked":""}><span>${esc(l||"non indicata")}<small>${cnt.get(l)}</small></span></label>`).join("")}</div></fieldset>`:""}
       ${anaF}
     </div>
@@ -894,8 +941,8 @@ function renderFilters(){
       ?(!catalog.length?`Reimporta il file Excel per poter scegliere dall’anagrafica.`
         :active?`${list.length} di ${catalog.length} alimenti dell’anagrafica selezionabili con i filtri attivi.`
         :`Tutti i ${catalog.length} alimenti dell’anagrafica sono selezionabili, con l’unità di consumo nativa e senza scadenza.${info.hasTipo?" Nessun tipo selezionato equivale a tutti.":""}`)
-      :active?`${list.length} di ${foods.length} articoli della dispensa selezionabili con i filtri attivi.`
-      :`Tutti i ${foods.length} articoli della dispensa sono selezionabili.${info.hasLoc?" Nessuna dispensa selezionata equivale a tutte.":""}`}${active?` <button class="btn small ghost" id="resetF" type="button">Togli i filtri</button>`:""}</p>`;
+      :active?`${list.length} di ${live().length} articoli della dispensa selezionabili con i filtri attivi.`
+      :`Tutti i ${live().length} articoli della dispensa sono selezionabili.${info.hasLoc?" Nessuna dispensa selezionata equivale a tutte.":""}`}${active?` <button class="btn small ghost" id="resetF" type="button">Togli i filtri</button>`:""}</p>`;
   el.querySelectorAll('input[name="src"]').forEach(r=>r.onchange=()=>{filt.src=r.value;applyF("src",r.value);});
   el.querySelectorAll('input[name="uso"]').forEach(r=>r.onchange=()=>{filt.uso=r.value;applyF("uso",r.value);});
   el.querySelectorAll(".chips input:not([data-f])").forEach(c=>c.onchange=()=>{filt.locs=[...el.querySelectorAll(".chips input:not([data-f]):checked")].map(x=>x.value);applyF("loc",c.value);});
@@ -967,13 +1014,17 @@ function doImport(){
       return it.mode==="u"&&!(nf.gCons>0)?{fid:nf.id,qty:grams(it,old),mode:"g"}:{...it,fid:nf.id};
     }).filter(Boolean);
   }));
+  // gli articoli eliminati restano nei Cancellati anche dopo un nuovo import (stesso barcode e scadenza)
+  const delAt=new Map(); foods.filter(f=>f.deleted).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!delAt.has(k))delAt.set(k,[]);delAt.get(k).push(f.delAt||new Date().toISOString());});
+  res.items.forEach(f=>{const l=delAt.get(f.key+"|"+(f.scad||""));if(l&&l.length){f.deleted=true;f.delAt=l.shift();}});
+  const remAt=new Map(); foods.filter(f=>!f.deleted&&f.rem!=null).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!remAt.has(k))remAt.set(k,[]);remAt.get(k).push(f.rem);});
+  res.items.forEach(f=>{if(f.deleted)return;const l=remAt.get(f.key+"|"+(f.scad||""));if(l&&l.length)f.rem=l.shift();});
   foods=res.items; catalog=res.catalog;
   info={file:pending.file,anaSheet:pending.ana.name,disSheet:pending.dis.name,anaCount:res.anaCount,disCount:res.disRows,unmatched:res.unmatched,noBc:res.noBc,hasUso:res.hasUso,hasLoc:res.hasLoc,hasTipo:res.hasTipo,hasMarca:res.hasMarca};
   checkFilt();
   pending=null; save(); renderMapping(); renderAll();
 }
 function renderTabs(){
-  const nExp=foods.filter(f=>daysLeft(f.scad)<0).length, nSoon=foods.filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
   $("#tabs").innerHTML=days.map((d,i)=>{
     const t=sum(MEALS.map(m=>sum(d.meals[m.id].map(itemNutr))));
     const n=MEALS.reduce((a,m)=>a+d.meals[m.id].length,0);
@@ -981,20 +1032,22 @@ function renderTabs(){
     return `<button class="tab" role="tab" type="button" id="tab-${i}" data-tab="${i}" aria-selected="${sel}" aria-controls="day" tabindex="${sel?0:-1}">
       <span class="t-name">Giornata ${i+1}</span><span class="t-date">${d.name?`da “${esc(d.name)}”`:"senza nome"}</span>
       <span class="t-kcal">${n?`${fmt(t.kcal,0)} kcal <span>P ${fmt(t.prot,0)} g, C ${fmt(t.carb,0)} g, G ${fmt(t.fat,0)} g</span>`:`<span>nessun alimento</span>`}</span></button>`;
-  }).join("")+`<button class="tab" role="tab" type="button" id="tab-dis" data-tab="dis" aria-selected="${view==="dis"}" aria-controls="pantry" tabindex="${view==="dis"?0:-1}">
-      <span class="t-name">Dispensa</span><span class="t-date">${foods.length===1?"1 articolo":`${foods.length} articoli`}</span>
-      <span class="t-kcal">${nExp?`<span class="t-warn">${nExp} scadut${nExp===1?"o":"i"}</span>`:nSoon?`<span class="t-warn">${nSoon} in scadenza</span>`:`<span>${foods.length?"nessuna scadenza vicina":"vuota"}</span>`}</span></button>`;
+  }).join("");
   $("#day").setAttribute("aria-labelledby","tab-"+cur);
   $("#mealsTitle").textContent=`Pasti della giornata ${cur+1}`;
 }
 function setView(v){
-  view=v==="dis"?"dis":"day";
-  document.body.classList.toggle("view-dis",view==="dis");
-  if(view==="dis")renderPantry();
+  view=v==="ana"?"ana":"day";
+  document.body.classList.toggle("view-ana",view==="ana");
+  if(view==="ana")renderPantry();
+}
+function openAna(){
+  if(view==="ana")return;
+  hideBar(); setView("ana"); save();
+  window.scrollTo(0,0); $("#anaTitle").focus({preventScroll:true});
 }
 function switchDay(n){
-  if(n==="dis"){if(view!=="dis"){hideBar();setView("dis");save();renderTabs();}return;}
-  const wasDis=view==="dis";
+  const wasDis=view!=="day";
   if(n===cur&&!wasDis)return;
   setView("day");
   cur=n; day=days[cur].meals; if(!wasDis)dayMsg=null;
@@ -1019,8 +1072,9 @@ function renderDay(){
     <div>
       <div class="day-tools">
         <button class="btn small" type="button" data-act="saveAs">Salva con nome…</button>
+        <button class="btn small ghost" type="button" data-act="clearDay">Svuota giornata</button>
         <button class="btn small" type="button" data-act="copyDay">Copia nella giornata ${2-cur}</button>
-        <button class="btn small" type="button" data-act="markUso" title="Segna come in uso in dispensa gli articoli usati in questa giornata">Aggiorna “in uso” in dispensa</button>
+        <button class="btn small" type="button" data-act="markUso" title="Segna come in uso gli articoli della dispensa usati in questa giornata e scala i grammi consumati dalla rimanenza">Aggiorna Dispensa</button>
         ${order.length?`<label class="lbl">Giornate salvate <select id="archSel">${order.map(({a,i})=>{
           const k=sum(MEALS.map(m=>sum(a.meals[m.id].map(itemNutr))));
           return `<option value="${i}"${i===archSelIdx?" selected":""}>${esc(a.name)} (${fmt(k.kcal,0)} kcal)</option>`;}).join("")}</select></label>
@@ -1272,80 +1326,108 @@ function pantryMatch(f){
   const dl=daysLeft(f.scad);
   if(pv.scad==="exp"&&!(dl<0))return false;
   if(pv.scad==="soon"&&!(dl>=0&&dl<=SOON_DAYS))return false;
-  if(pv.scad==="ok"&&!(dl>SOON_DAYS))return false;
+  if(pv.scad==="d7"&&!(dl>=0&&dl<=7))return false;
+  if(pv.scad==="d15"&&!(dl>=0&&dl<=15))return false;
   if(pv.uso==="yes"&&!f.inUso)return false;
   if(pv.uso==="no"&&f.inUso)return false;
   if(pv.loc&&(f.loc||"")!==(pv.loc==="__none"?"":pv.loc))return false;
+  if(pv.marca&&(f.marca||"")!==(pv.marca==="__none"?"":pv.marca))return false;
   const words=norm(pv.q).split(" ").filter(Boolean);
   if(words.length){const hay=norm([f.desc,f.marca,f.tipo,f.bc,f.loc].join(" "));if(!words.every(w=>hay.includes(w)))return false;}
   return true;
 }
+// titolo di sezione che apre e chiude (Dispensa, Cancellati)
+function secTitle(key,title,id){
+  const c=!!collapsed[key];
+  return `<h2><button class="toggle" type="button" data-sec="${key}" aria-expanded="${!c}" aria-controls="${id}"><span class="chev" aria-hidden="true"></span>${title}</button></h2>`;
+}
 function renderPantry(){
-  const el=$("#pantry");
-  if(!foods.length){el.innerHTML=`<h2>Dispensa</h2><p class="p-sum">La dispensa è vuota: carica il file Excel o apri un database.</p>`;return;}
-  const nExp=foods.filter(f=>daysLeft(f.scad)<0).length, nSoon=foods.filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
-  const nUso=foods.filter(f=>f.inUso).length;
-  const locs=[...new Set(foods.map(f=>f.loc||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  const el=$("#pantry"), pc=!!collapsed.__pantry;
+  el.classList.toggle("collapsed",pc);
+  if(!live().length){el.innerHTML=`${secTitle("__pantry","Dispensa","pantry")}<p class="p-sum">La dispensa è vuota: carica il file Excel o apri un database.</p>`;renderTrash();return;}
+  const nExp=live().filter(f=>daysLeft(f.scad)<0).length, nSoon=live().filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
+  const nUso=live().filter(f=>f.inUso).length;
+  const nIn=d=>live().filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=d;}).length;
+  if(!["all","exp","soon","d7","d15"].includes(pv.scad))pv.scad="all";
+  const locs=[...new Set(live().map(f=>f.loc||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
   if(pv.loc&&!locs.includes(pv.loc==="__none"?"":pv.loc))pv.loc="";
+  const marche=[...new Set(live().map(f=>f.marca||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  if(pv.marca&&!marche.includes(pv.marca==="__none"?"":pv.marca))pv.marca="";
   const seg=(name,cur,opts)=>`<div class="opts">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${cur===v?" checked":""}><span>${l}</span></label>`).join("")}</div>`;
-  el.innerHTML=`<h2>Dispensa</h2>
-    <p class="p-sum">${foods.length===1?"1 articolo":`${foods.length} articoli`}${info.hasUso?`, ${nUso} in uso`:""}
+  const sumHtml=`<p class="p-sum">${live().length===1?"1 articolo":`${live().length} articoli`}${info.hasUso?`, ${nUso} in uso`:""}
       ${nExp?`<span class="chip exp">${nExp} scadut${nExp===1?"o":"i"}</span>`:""}
-      ${nSoon?`<span class="chip soon">${nSoon} in scadenza entro ${SOON_DAYS} giorni</span>`:""}</p>
+      ${nSoon?`<span class="chip soon">${nSoon} in scadenza entro ${SOON_DAYS} giorni</span>`:""}</p>`;
+  if(pc){el.innerHTML=secTitle("__pantry","Dispensa","pantry")+sumHtml;renderTrash();return;}   // compressa: solo il riepilogo
+  el.innerHTML=`${secTitle("__pantry","Dispensa","pantry")}
+    ${sumHtml}
     <div class="p-ctrl">
       <label class="fld"><span>Cerca</span><input type="search" id="pvQ" value="${esc(pv.q)}" placeholder="Nome, marca, tipo o barcode" autocomplete="off" enterkeyhint="search"></label>
-      <fieldset class="seg"><legend>Scadenza</legend>${seg("pvScad",pv.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["ok","Più avanti"]])}</fieldset>
+      <fieldset class="seg"><legend>Scadenza</legend>${seg("pvScad",pv.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["d7",`Entro 7 giorni (${nIn(7)})`],["d15",`Entro 15 giorni (${nIn(15)})`]])}</fieldset>
       ${info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend>${seg("pvUso",pv.uso,[["all","Tutti"],["yes",`<span class="sem red" aria-hidden="true"></span>In uso`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso`]])}</fieldset>`:""}
       ${info.hasLoc?`<label class="fld"><span>Dispensa di appartenenza</span><select id="pvLoc"><option value="">Tutte</option>${locs.map(l=>`<option value="${l?esc(l):"__none"}"${pv.loc===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
+      ${marche.some(Boolean)?`<label class="fld"><span>Marca</span><select id="pvMarca"><option value="">Tutte</option>${marche.map(l=>`<option value="${l?esc(l):"__none"}"${pv.marca===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
     </div>
-    <p class="p-count" id="pvCount" aria-live="polite"></p>
+    <div class="p-countbar">
+      <p class="p-count" id="pvCount" aria-live="polite"></p>
+      <button class="btn small${pv.count?"":" primary"}" type="button" id="pvCountBtn">${pv.count?"Mostra righe singole":"Conteggia Alimenti"}</button>
+    </div>
     <div id="pvList"></div>`;
+  $("#pvCountBtn").onclick=()=>{pv.count=!pv.count;save();renderPantry();$("#pvCountBtn").focus();};
   const upd=()=>{save();renderPantryList();};
   $("#pvQ").addEventListener("input",e=>{pv.q=e.target.value;upd();});
   el.querySelectorAll('input[name="pvScad"]').forEach(r=>r.onchange=()=>{pv.scad=r.value;upd();});
   el.querySelectorAll('input[name="pvUso"]').forEach(r=>r.onchange=()=>{pv.uso=r.value;upd();});
   const ls=$("#pvLoc"); if(ls)ls.onchange=()=>{pv.loc=ls.value;upd();};
+  const ms=$("#pvMarca"); if(ms)ms.onchange=()=>{pv.marca=ms.value;upd();};
   $("#pvList").addEventListener("click",e=>{
     const h=e.target.closest("[data-sort]");
     if(h){const k=h.dataset.sort;if(pv.sort===k)pv.dir=pv.dir==="desc"?"asc":"desc";else{pv.sort=k;pv.dir=PCOLS.find(c=>c.k===k).num?"desc":"asc";}upd();const nb=$(`#pvList [data-sort="${k}"]`);if(nb)nb.focus();return;}
     const r=e.target.closest("[data-greset]");
-    if(r){const f=foods.find(x=>x.id===r.dataset.greset);if(f){setUdcGrams(f,f.nativeG);afterPantryEdit(`[data-g="${f.id}"]`);}return;}
+    if(r){const g=groupOf(r);if(g.length){g.forEach(f=>setUdcGrams(f,f.nativeG));afterPantryEdit(`[data-g="${g[0].id}"]`);}return;}
     const d=e.target.closest("[data-delp]");
-    if(d){const f=foods.find(x=>x.id===d.dataset.delp);if(f)deletePantryItem(f);return;}
+    if(d){const g=groupOf(d);if(g.length)deletePantryItem(g[0],g.length);return;}
     const b=e.target.closest("[data-pick]"); if(!b)return;
-    const f=foods.find(x=>x.id===b.dataset.pick); if(f&&adderPick)adderPick(f);
+    const f=live().find(x=>x.id===b.dataset.pick); if(f&&adderPick)adderPick(f);
   });
-  $("#pvList").addEventListener("change",e=>{
+  $("#pvList").addEventListener("change",e=>queueMicrotask(()=>{
     const t=e.target;
+    const g=groupOf(t); if(!g.length)return;
     if(t.dataset.uso){
-      const f=foods.find(x=>x.id===t.dataset.uso); if(!f)return;
-      f.inUso=t.checked; info.hasUso=true;
-      afterPantryEdit(`[data-uso="${f.id}"]`);
-    }else if(t.dataset.g){
-      const f=foods.find(x=>x.id===t.dataset.g); if(!f)return;
+      g.forEach(f=>f.inUso=t.checked); info.hasUso=true;
+      afterPantryEdit(`[data-uso="${g[0].id}"]`);
+    }else if(t.dataset.rem){
+      const f=g[0], fu=fullQty(f); if(!fu)return;
       const raw=t.value.trim(), v=num(raw);
-      if(raw==="")setUdcGrams(f,f.nativeG);          // campo vuoto: torna al valore dell'anagrafica
-      else if(v>0)setUdcGrams(f,Math.round(v*1000)/1000);
-      else{t.value=f.gCons>0?qtyStr(f.gCons):"";return;}
+      if(raw===""||v>=fu.q)delete f.rem;               // vuoto o pari all'UdV: confezione intera
+      else if(v>=0&&raw!=="")f.rem=Math.round(v*10)/10;
+      else{t.value=qtyStr(remOf(f));return;}
+      afterPantryEdit(null);
+    }else if(t.dataset.g){
+      const raw=t.value.trim(), v=num(raw);
+      if(raw==="")g.forEach(f=>setUdcGrams(f,f.nativeG));          // campo vuoto: torna al valore dell'anagrafica
+      else if(v>0)g.forEach(f=>setUdcGrams(f,Math.round(v*1000)/1000));
+      else{t.value=g[0].gCons>0?qtyStr(g[0].gCons):"";return;}
       afterPantryEdit(null);
     }
-  });
-  $("#pvList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.g){e.preventDefault();e.target.blur();}});
+  }));
+  $("#pvList").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.dataset.g||e.target.dataset.rem)){e.preventDefault();e.target.blur();}});
   renderPantryList();
+  renderTrash();
 }
 const PCOLS=[
   {k:"name",l:"Alimento",cls:"nm",v:f=>f.desc},
   {k:"uso",l:"In uso",cls:"ctr",v:f=>f.inUso?1:0,num:true},
-  {k:"marca",l:"Marca",v:f=>f.marca},
-  {k:"tipo",l:"Tipo",v:f=>f.tipo},
-  {k:"loc",l:"Dispensa",v:f=>f.loc},
   {k:"scad",l:"Scadenza",v:f=>f.scad||"9999"},
   {k:"uvend",l:"UdV",t:"Unità di vendita",v:f=>f.uVend},
+  {k:"num",l:"Num",t:"Numero di confezioni con stesso alimento e scadenza",v:(f,g)=>g&&g.counted?g.n:0,num:true},
+  {k:"tot",l:"Tot",t:"Quantità totale: Num × UdV",v:(f,g)=>{if(!g||!g.counted)return 0;const u=parseUdv(f.uVend);return u?u.q*g.n:0;},num:true},
+  {k:"rem",l:"Rimanenza",t:"Quantità rimasta dopo Aggiorna Dispensa",v:(f,g)=>{const it=g?g.items:[f];return it.reduce((s,x)=>s+(remOf(x)??0),0);},num:true},
   {k:"unit",l:"UdC",t:"Unità di consumo",v:f=>f.gCons||0,num:true},
   {k:"kcal",l:"kcal/UdC",t:"Calorie per unità di consumo",v:f=>perUdc(f,"kcal"),num:true},
   {k:"prot",l:"Prot. g",t:"Proteine per unità di consumo",v:f=>perUdc(f,"prot"),num:true},
   {k:"carb",l:"Carb. g",t:"Carboidrati per unità di consumo",v:f=>perUdc(f,"carb"),num:true},
-  {k:"fat",l:"Grassi g",t:"Grassi per unità di consumo",v:f=>perUdc(f,"fat"),num:true}
+  {k:"fat",l:"Grassi g",t:"Grassi per unità di consumo",v:f=>perUdc(f,"fat"),num:true},
+  {k:"loc",l:"Dispensa",v:f=>f.loc}
 ];
 // valori nutrizionali riferiti all'unità di consumo; senza UdC restano per 100 g
 const perUdc=(f,k)=>(f.n[k]||0)*(f.gCons>0?f.gCons:100)/100;
@@ -1361,67 +1443,151 @@ function setUdcGrams(f,g){
   f.override=f.gCons!==f.nativeG||f.uCons!==f.nativeU;
 }
 // elimina un articolo dalla dispensa; le voci dei pasti che lo usano restano, con i valori conservati
-function deletePantryItem(f){
-  const refs=[]; allDayObjs().forEach(D=>MEALS.forEach(m=>D.meals[m.id].forEach(it=>{if(it.fid===f.id)refs.push(it);})));
-  const what=`“${f.desc}”${f.scad?` (scad. ${showDate(f.scad)})`:""}`;
-  askConfirm(`Eliminare ${what} dalla dispensa?${refs.length?` È usato in ${refs.length===1?"1 voce":refs.length+" voci"} dei pasti, che restano con i valori attuali.`:""}`,"Elimina",()=>{
-    const idx=foods.indexOf(f); if(idx<0)return;
-    let snap=null;
-    if(refs.length){
-      snap={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",label:f.desc};
-      snaps.push(snap); refs.forEach(it=>it.fid=snap.id);
-    }
-    foods.splice(idx,1);
+// articoli della riga: uno solo, o tutto il gruppo dopo il conteggio
+function groupOf(el){const tr=el.closest("tr[data-ids]");if(!tr)return [];const ids=tr.dataset.ids.split(" ");return foods.filter(f=>ids.includes(f.id));}
+function deletePantryItem(f,n){
+  const what=`${n>1?"una confezione di ":""}“${f.desc}”${f.scad?` (scad. ${showDate(f.scad)})`:""}`;
+  askConfirm(`Eliminare ${what} dalla dispensa?${n>1?` Ne resteranno ${n-1}.`:""} Passa nei Cancellati e non sarà più selezionabile nei pasti.`,"Elimina",()=>{
+    f.deleted=true; f.delAt=new Date().toISOString();
     afterPantryEdit(null); renderDay();
-    showUndo(`${what} eliminato dalla dispensa.`,()=>{
-      foods.splice(Math.min(idx,foods.length),0,f);
-      refs.forEach(it=>it.fid=f.id);
-      if(snap)snaps=snaps.filter(x=>x!==snap);
+    showUndo(n>1?`Una confezione di “${f.desc}” spostata nei Cancellati.`:`${what} spostato nei Cancellati.`,()=>{
+      delete f.deleted; delete f.delAt; afterPantryEdit(null); renderDay();
+    });
+  });
+}
+/* ---------- Cancellati: articoli eliminati dalla dispensa ---------- */
+function renderTrash(){
+  const el=$("#trash"); if(!el)return;
+  const del=foods.filter(f=>f.deleted).sort((a,b)=>(b.delAt||"").localeCompare(a.delAt||"")||a.desc.localeCompare(b.desc,"it"));
+  const tc=!!collapsed.__trash; el.classList.toggle("collapsed",tc);
+  if(!del.length){el.innerHTML=`${secTitle("__trash","Cancellati","trash")}<p class="p-sum">${tc?"Nessun alimento eliminato.":"Nessun alimento eliminato. Quelli che elimini dalla dispensa compaiono qui finché non li cancelli definitivamente."}</p>`;return;}
+  if(tc){el.innerHTML=`${secTitle("__trash","Cancellati","trash")}<p class="p-sum">${del.length===1?"1 alimento eliminato":`${del.length} alimenti eliminati`}.</p>`;return;}
+  el.innerHTML=`<div class="ana-head">${secTitle("__trash","Cancellati","trash")}
+      <button class="btn small danger" type="button" id="purgeBtn">Cancella definitivamente</button></div>
+    <p class="p-sum">${del.length===1?"1 alimento eliminato":`${del.length} alimenti eliminati`}: non selezionabili nei pasti. Puoi ripristinarli oppure cancellarli definitivamente dal database.</p>
+    <div class="p-grid" role="region" aria-label="Alimenti eliminati" tabindex="0"><table><thead><tr>
+      <th scope="col" class="nm">Alimento</th><th scope="col">Scadenza</th><th scope="col">UdV</th><th scope="col">Marca</th><th scope="col">Dispensa</th><th scope="col">Eliminato il</th><th scope="col"><span class="sr">Azioni</span></th>
+    </tr></thead><tbody>${del.map(f=>`<tr>
+      <th scope="row" class="nm">${esc(f.desc)}</th>
+      <td>${expChip(f.scad)}</td>
+      <td>${/^\s*\d+(?:[.,]\d+)?\s*$/.test(f.uVend||"")?`${esc(f.uVend.trim())} g`:esc(f.uVend)||`<span class="muted">–</span>`}</td>
+      <td>${esc(f.marca)||`<span class="muted">–</span>`}</td>
+      <td>${esc(f.loc)||`<span class="muted">–</span>`}</td>
+      <td class="muted">${f.delAt?new Date(f.delAt).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"–"}</td>
+      <td><button class="btn small" type="button" data-restore="${esc(f.id)}" aria-label="Ripristina ${esc(f.desc)} in dispensa">Ripristina</button></td>
+    </tr>`).join("")}</tbody></table></div>`;
+  el.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{
+    const f=foods.find(x=>x.id===b.dataset.restore); if(!f)return;
+    delete f.deleted; delete f.delAt; afterPantryEdit(null); renderDay();
+  });
+  $("#purgeBtn").onclick=purgeDeleted;
+}
+// cancellazione definitiva: le voci dei pasti che li usano restano, con i valori conservati
+function purgeDeleted(){
+  const del=foods.filter(f=>f.deleted); if(!del.length)return;
+  const refs=[]; allDayObjs().forEach(D=>MEALS.forEach(m=>D.meals[m.id].forEach(it=>{const f=del.find(x=>x.id===it.fid);if(f)refs.push([it,f]);})));
+  askConfirm(`Cancellare definitivamente ${del.length===1?"1 alimento eliminato":`${del.length} alimenti eliminati`}?${refs.length===1?" La voce dei pasti che lo usa resta con i valori attuali.":refs.length?` Le ${refs.length} voci dei pasti che li usano restano con i valori attuali.`:""}`,"Cancella definitivamente",()=>{
+    const before=foods.slice(), made=[];
+    const snapOf=new Map();
+    refs.forEach(([it,f])=>{
+      let sn=snapOf.get(f.id);
+      if(!sn){sn={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",label:f.desc};delete sn.deleted;delete sn.delAt;snapOf.set(f.id,sn);snaps.push(sn);made.push(sn);}
+      it.fid=sn.id;
+    });
+    foods=foods.filter(f=>!f.deleted);
+    afterPantryEdit(null); renderDay();
+    showUndo(`${del.length===1?"1 alimento cancellato":`${del.length} alimenti cancellati`} definitivamente.`,()=>{
+      foods=before; refs.forEach(([it,f])=>it.fid=f.id); snaps=snaps.filter(x=>!made.includes(x));
       afterPantryEdit(null); renderDay();
     });
   });
 }
 function afterPantryEdit(focusSel){
-  save(); renderPantry(); renderFilters(); renderTabs(); MEALS.forEach(renderMeal);
+  save(); renderPantry(); renderSource(); renderFilters(); renderTabs(); MEALS.forEach(renderMeal);
   if(focusSel){const el=$("#pvList "+focusSel);if(el)el.focus();}
 }
+// UdV: quantità ricavata dal testo (es. "Confezione 500 g", "Bottiglia 1 l", "Kg", "Scatola 20 filtri")
+const UDV_UNITS={g:["g",1],gr:["g",1],grammi:["g",1],kg:["g",1000],chili:["g",1000],ml:["ml",1],cl:["ml",10],dl:["ml",100],l:["ml",1000],lt:["ml",1000],litro:["ml",1000],litri:["ml",1000]};
+// q,u: quantità in unità base (per ordinare); rq,ru: quantità e unità come scritte nella UdV (per Tot)
+function parseUdv(s){
+  const raw=String(s??"").trim(); if(!raw)return null;
+  const ms=[...raw.matchAll(/(\d+(?:[.,]\d+)?)\s*([A-Za-zÀ-ÿ]+)?/g)];
+  if(ms.length){
+    const m=ms[ms.length-1], q=num(m[1]), ru=m[2]||"", w=norm(ru);
+    if(!(q>0))return null;
+    if(UDV_UNITS[w])return {q:q*UDV_UNITS[w][1],u:UDV_UNITS[w][0],rq:q,ru};
+    if(!w)return {q,u:"g",rq:q,ru:"g"};   // UdV senza unità: sono grammi
+    return {q,u:w,rq:q,ru};
+  }
+  const ru=raw.split(/\s+/).pop(), w=norm(ru);
+  return UDV_UNITS[w]?{q:UDV_UNITS[w][1],u:UDV_UNITS[w][0],rq:1,ru}:null;
+}
+// Rimanenza: grammi (o ml) rimasti della confezione; f.rem assente = confezione intera
+function fullQty(f){const u=parseUdv(f.uVend);return u&&(u.u==="g"||u.u==="ml")?u:null;}
+function remOf(f){const u=fullQty(f);if(!u)return null;return f.rem!=null?Math.max(0,f.rem):u.q;}
+const fmtRem=(q,u)=>`${q.toLocaleString("it-IT",{maximumFractionDigits:q<10?1:0})} ${u}`;
+function fmtQty(q,u){
+  const n=(v,d)=>v.toLocaleString("it-IT",{maximumFractionDigits:d});
+  if(u==="g")return q>=1000?`${n(q/1000,2)} kg`:`${n(q,0)} g`;
+  if(u==="ml")return q>=1000?`${n(q/1000,2)} l`:`${n(q,0)} ml`;
+  return `${n(q,1)} ${u}`;
+}
 function renderPantryList(){
-  const list=foods.filter(pantryMatch);
+  const list=live().filter(pantryMatch);
+  // righe: un articolo ciascuna, oppure, dopo il conteggio, un gruppo per alimento (barcode) e scadenza
+  let rowsData;
+  if(pv.count){
+    const m=new Map();
+    list.forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!m.has(k))m.set(k,{f,items:[],counted:true});m.get(k).items.push(f);});
+    rowsData=[...m.values()].map(g=>(g.n=g.items.length,g));
+  }else rowsData=list.map(f=>({f,items:[f],n:1,counted:false}));
   const col=PCOLS.find(c=>c.k===pv.sort)||PCOLS.find(c=>c.k==="scad");
   const dir=pv.dir==="desc"?-1:1;
-  list.sort((a,b)=>{
-    const x=col.v(a),y=col.v(b);
+  rowsData.sort((A,B)=>{
+    const a=A.f,b=B.f, x=col.v(a,A),y=col.v(b,B);
     const r=col.num?(x-y):String(x||"￿").localeCompare(String(y||"￿"),"it");
     return r*dir||a.desc.localeCompare(b.desc,"it")||(a.scad||"9999").localeCompare(b.scad||"9999");
   });
   const noUdc=list.some(f=>!(f.gCons>0));
-  $("#pvCount").textContent=(list.length===foods.length?`Tutti i ${foods.length} articoli. Tocca un’intestazione per ordinare.`:`${list.length} di ${foods.length} articoli con i filtri attivi.`)
+  $("#pvCount").textContent=(list.length===live().length?`Tutti i ${live().length} articoli.`:`${list.length} di ${live().length} articoli con i filtri attivi.`)
+    +(pv.count?` Conteggiati per alimento e scadenza: ${rowsData.length===1?"1 riga":rowsData.length+" righe"}.`:" Tocca un’intestazione per ordinare.")
     +` Valori nutrizionali per unità di consumo (UdC)${noUdc?"; con * quelli per 100 g degli articoli senza UdC":""}.`;
   if(!list.length){$("#pvList").innerHTML=`<p class="p-count">Nessun articolo corrisponde alla ricerca o ai filtri.</p>`;return;}
   const head=PCOLS.map(c=>{
     const on=c.k===col.k;
-    return `<th scope="col" class="${[c.cls,c.num&&c.cls!=="ctr"?"num":""].filter(Boolean).join(" ")}"${on?` aria-sort="${dir<0?"descending":"ascending"}"`:""}><button type="button" data-sort="${c.k}"${c.t?` title="${c.t}" aria-label="${c.t}"`:""}>${c.l}${on?`<span class="arr" aria-hidden="true">${dir<0?"▼":"▲"}</span>`:""}</button></th>`;
-  }).join("")+`<th scope="col"><span class="sr">Azioni</span></th>`;
-  const rows=list.map(f=>{
-    const exp=daysLeft(f.scad)<0;
-    return `<tr class="${exp?"expired":""}">
-      <th scope="row" class="nm">${info.hasUso?`<span class="sem ${f.inUso?"red":"green"}" role="img" aria-label="${f.inUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
-      <td class="ctr"><input type="checkbox" class="pv-uso" data-uso="${esc(f.id)}"${f.inUso?" checked":""} aria-label="${esc(f.desc)} in uso"></td>
-      <td>${esc(f.marca)||`<span class="muted">–</span>`}</td>
-      <td>${esc(f.tipo)||`<span class="muted">–</span>`}</td>
-      <td>${esc(f.loc)||`<span class="muted">–</span>`}</td>
+    return `<th scope="col" class="${[c.cls,c.num&&c.cls!=="ctr"?"num":""].filter(Boolean).join(" ")}"${on?` aria-sort="${dir<0?"descending":"ascending"}"`:""}><button type="button" data-sort="${c.k}"${c.t?` title="${c.t}" aria-label="${c.t}"`:""}>${c.l}${on?`<span class="arr" aria-hidden="true">${dir<0?"▼":"▲"}</span>`:""}</button></th>`
+      +(c.k==="uso"?`<th scope="col"><span class="sr">Azioni</span></th>`:"");   // pulsanti subito dopo "In uso"
+  }).join("");
+  const rows=rowsData.map(G=>{
+    const f=G.f, exp=daysLeft(f.scad)<0, u=parseUdv(f.uVend);
+    const nUso=G.items.filter(x=>x.inUso).length, anyUso=nUso>0, allUso=nUso===G.n, mixed=anyUso&&!allUso;
+    const numCell=G.counted?`<td class="num cnt">${G.n}</td>`:`<td class="num muted">–</td>`;
+    const totCell=!G.counted?`<td class="num muted">–</td>`
+      :u?`<td class="num">${(u.rq*G.n).toLocaleString("it-IT",{maximumFractionDigits:2})} ${esc(u.ru)}</td>`
+      :`<td class="num muted" title="Quantità non ricavabile dall’unità di vendita">${G.n} × ${esc(f.uVend)||"–"}</td>`;
+    const fu=fullQty(f), rems=G.items.map(remOf), rq=rems.reduce((s,x)=>s+(x??0),0);
+    const remCell=!fu?`<td class="num muted" title="Rimanenza non calcolabile: l’unità di vendita non indica grammi o ml">–</td>`
+      :G.counted&&G.n>1?`<td class="num${rq<=0?" muted":""}" title="Totale rimasto delle ${G.n} confezioni">${fmtRem(rq,fu.u)}</td>`
+      :`<td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g pv-rem${f.rem!=null?" mod":""}" data-rem="${esc(f.id)}" value="${qtyStr(Math.round(rq*10)/10)}"
+        title="${f.rem!=null?`Rimasti ${fmtRem(rq,fu.u)} su ${fmtRem(fu.q,fu.u)}${rq<=0?": esaurito":""}`:"Confezione intera"}. Campo vuoto: confezione intera" aria-label="Rimanenza in ${fu.u} di ${esc(f.desc)}"> ${fu.u}</span></td>`;
+    return `<tr class="${exp?"expired":""}" data-ids="${esc(G.items.map(x=>x.id).join(" "))}">
+      <th scope="row" class="nm">${info.hasUso?`<span class="sem ${anyUso?"red":"green"}" role="img" aria-label="${mixed?`in uso ${nUso} di ${G.n}`:anyUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
+      <td class="ctr"><input type="checkbox" class="pv-uso" data-uso="${esc(f.id)}"${allUso?" checked":""}${mixed?` data-mixed="1" title="In uso ${nUso} di ${G.n}"`:""} aria-label="${esc(f.desc)} in uso"></td>
+      <td class="acts"><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
+        <button class="btn small ghost" type="button" data-delp="${esc(f.id)}" aria-label="Elimina ${esc(f.desc)} dalla dispensa">Elimina</button></td>
       <td>${expChip(f.scad)}</td>
-      <td>${esc(f.uVend)||`<span class="muted">–</span>`}</td>
+      <td>${/^\s*\d+(?:[.,]\d+)?\s*$/.test(f.uVend||"")?`${esc(f.uVend.trim())} g`:esc(f.uVend)||`<span class="muted">–</span>`}</td>
+      ${numCell}${totCell}${remCell}
       <td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g${f.gCons!==f.nativeG?" mod":""}" data-g="${esc(f.id)}" value="${f.gCons>0?qtyStr(f.gCons):""}" placeholder="–"
         title="${esc(f.uCons||"unità")}${f.gCons!==f.nativeG?`: modificata (anagrafica ${f.nativeG>0?fmt(f.nativeG,0)+" g":"nessuna"})`:""}" aria-label="Grammi per unità di consumo di ${esc(f.desc)}"> g${f.gCons!==f.nativeG?`<button type="button" class="g-reset" data-greset="${esc(f.id)}" title="Ripristina il valore dell’anagrafica" aria-label="Ripristina la grammatura dell’anagrafica per ${esc(f.desc)}">↺</button>`:""}</span></td>
       ${[["kcal",0],["prot",1],["carb",1],["fat",1]].map(([k,d])=>f.gCons>0
         ?`<td class="num">${fmt(perUdc(f,k),d)}</td>`
         :`<td class="num muted" title="Nessuna unità di consumo: valore per 100 g">${fmt(perUdc(f,k),d)}*</td>`).join("")}
-      <td><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
-        <button class="btn small ghost" type="button" data-delp="${esc(f.id)}" aria-label="Elimina ${esc(f.desc)} dalla dispensa">Elimina</button></td>
+      <td>${esc(f.loc)||`<span class="muted">–</span>`}</td>
     </tr>`;
   }).join("");
   $("#pvList").innerHTML=`<div class="p-grid" role="region" aria-label="Articoli della dispensa" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  $("#pvList").querySelectorAll("[data-mixed]").forEach(i=>{i.indeterminate=true;});   // gruppo con confezioni in uso e non
 }
 
 /* ---------- file: salvataggio e caricamento ---------- */
@@ -1491,7 +1657,7 @@ function setDayMsg(text,err){dayMsg={text,err:!!err};renderDay();}
 /* ---------- database SQLite (sql.js) ---------- */
 const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=2;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=4;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -1540,7 +1706,9 @@ CREATE TABLE dispensa(
   unita_consumo TEXT, grammi_unita REAL,  -- unità sostitutiva; NULL = quella dell'anagrafica
   sostitutiva INTEGER NOT NULL DEFAULT 0 CHECK(sostitutiva IN (0,1)),
   in_uso INTEGER NOT NULL DEFAULT 0 CHECK(in_uso IN (0,1)),
-  collocazione TEXT);
+  collocazione TEXT,
+  eliminato TEXT,                         -- data e ora di eliminazione; NULL = in dispensa
+  rimanenza REAL CHECK(rimanenza>=0));    -- grammi o ml rimasti; NULL = confezione intera
 CREATE INDEX ix_dispensa_alimento ON dispensa(alimento_id);
 CREATE INDEX ix_dispensa_scadenza ON dispensa(scadenza);
 CREATE TABLE giornata(
@@ -1563,14 +1731,16 @@ CREATE TABLE voce(
   chiave TEXT, barcode TEXT, descrizione TEXT NOT NULL, marca TEXT, tipo TEXT, scadenza TEXT,
   unita_vendita TEXT, unita_consumo TEXT, grammi_unita REAL,
   kcal_100g REAL, proteine_100g REAL, carboidrati_100g REAL, zuccheri_100g REAL,
-  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL);
+  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL,
+  scalato REAL);                                 -- grammi già scalati dalla rimanenza con Aggiorna Dispensa
 CREATE INDEX ix_voce_giornata ON voce(giornata_id, pasto_id, ordine);
 CREATE VIEW v_dispensa AS
 SELECT d.id, a.barcode, a.descrizione, a.marca, a.tipo, d.collocazione, d.in_uso, d.scadenza,
   CAST(julianday(d.scadenza)-julianday('now','localtime','start of day') AS INTEGER) AS giorni_alla_scadenza,
   COALESCE(d.unita_consumo,a.unita_consumo) AS unita_consumo,
-  COALESCE(d.grammi_unita,a.grammi_unita) AS grammi_unita
-FROM dispensa d JOIN alimento a ON a.id=d.alimento_id;
+  COALESCE(d.grammi_unita,a.grammi_unita) AS grammi_unita, d.rimanenza
+FROM dispensa d JOIN alimento a ON a.id=d.alimento_id
+WHERE d.eliminato IS NULL;
 CREATE VIEW v_voce AS
 SELECT x.*,
   ROUND(x.grammi*x.kcal_100g/100,1) AS kcal, ROUND(x.grammi*x.proteine_100g/100,2) AS proteine,
@@ -1629,14 +1799,14 @@ function buildDatabase(SQL){
     });
     ast.free();
     const dId=new Map();
-    const dst=db.prepare("INSERT INTO dispensa (id,alimento_id,scadenza,unita_consumo,grammi_unita,sostitutiva,in_uso,collocazione) VALUES (?,?,?,?,?,?,?,?)");
+    const dst=db.prepare("INSERT INTO dispensa (id,alimento_id,scadenza,unita_consumo,grammi_unita,sostitutiva,in_uso,collocazione,eliminato,rimanenza) VALUES (?,?,?,?,?,?,?,?,?,?)");
     foods.forEach(f=>{
       const a=aId.get(f.key); if(!a)return;
       const id=dId.size+1; dId.set(f.id,id);
-      dst.run([id,a,nz(f.scad),f.override&&f.uCons!==f.nativeU?nz(f.uCons):null,f.override&&f.gCons!==f.nativeG&&f.gCons>0?f.gCons:null,f.override?1:0,f.inUso?1:0,nz(f.loc)]);
+      dst.run([id,a,nz(f.scad),f.override&&f.uCons!==f.nativeU?nz(f.uCons):null,f.override&&f.gCons!==f.nativeG&&f.gCons>0?f.gCons:null,f.override?1:0,f.inUso?1:0,nz(f.loc),f.deleted?(f.delAt||new Date().toISOString()):null,f.rem!=null?Math.max(0,+f.rem):null]);
     });
     dst.free();
-    const vst=db.prepare(`INSERT INTO voce (giornata_id,pasto_id,ordine,origine,alimento_id,dispensa_id,quantita,modo,chiave,barcode,descrizione,marca,tipo,scadenza,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(25).fill("?").join(",")})`);
+    const vst=db.prepare(`INSERT INTO voce (giornata_id,pasto_id,ordine,origine,alimento_id,dispensa_id,quantita,modo,chiave,barcode,descrizione,marca,tipo,scadenza,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")},scalato) VALUES (${Array(26).fill("?").join(",")})`);
     let nDays=0,nVoci=0;
     const gst=db.prepare("INSERT INTO giornata (id,nome,scheda) VALUES (?,?,?)");
     const writeDay=(D,scheda,nome)=>{
@@ -1646,7 +1816,7 @@ function buildDatabase(SQL){
         const orig=f.src==="snap"?(f.orig||"ana"):f.src;
         vst.run([gid,m.id,i+1,orig==="dis"?"dispensa":"anagrafica",aId.get(f.key)??null,f.src==="dis"?(dId.get(f.id)??null):null,
           +it.qty||0,it.mode==="u"?"u":"g",nz(f.key),nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.scad),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,
-          ...NKEYS.map(k=>+f.n[k]||0)]);
+          ...NKEYS.map(k=>+f.n[k]||0),it.scal>0?+it.scal:null]);
         nVoci++;
       }));
     };
@@ -1684,7 +1854,8 @@ function readDatabase(SQL,bytes){
       const a=aById.get(r.alimento_id); if(!a)return null;
       return {id:"d"+r.id,src:"dis",key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad:r.scadenza||"",marca:a.marca,tipo:a.tipo,
         uCons:r.unita_consumo||a.uCons,gCons:+r.grammi_unita>0?+r.grammi_unita:a.gCons,override:r.sostitutiva===1,
-        nativeU:a.uCons,nativeG:a.gCons,inUso:r.in_uso===1,loc:r.collocazione||""};
+        nativeU:a.uCons,nativeG:a.gCons,inUso:r.in_uso===1,loc:r.collocazione||"",
+        ...(r.eliminato?{deleted:true,delAt:r.eliminato}:{}),...(r.rimanenza!=null?{rem:+r.rimanenza}:{})};
     }).filter(Boolean);
     labelPantry(pan);
     const panById=new Map(pan.map(f=>[f.id,f]));
@@ -1711,7 +1882,7 @@ function readDatabase(SQL,bytes){
         }
         const mode=v.modo==="u"&&f.gCons>0?"u":"g";
         const qty=v.modo==="u"&&mode==="g"?(+v.quantita||0)*(+v.grammi_unita||0):(+v.quantita||0);
-        D.meals[v.pasto_id].push({fid:f.id,qty,mode});
+        D.meals[v.pasto_id].push(v.scalato>0?{fid:f.id,qty,mode,scal:+v.scalato}:{fid:f.id,qty,mode});
       });
       if(isSlot)slots[g.scheda-1]=D; else arch.push(D);
     });
@@ -1730,8 +1901,8 @@ function applyDb(r){
   cur=ss.cur===1?1:0; day=days[cur].meals; dayMsg=null; archSelIdx=-1;
   if(ss.collapsed&&typeof ss.collapsed==="object")collapsed=ss.collapsed;
   if(MEALS.some(m=>m.id===ss.addMeal))addMeal=ss.addMeal;
-  view=ss.view==="dis"?"dis":"day";
-  if(ss.pv&&typeof ss.pv==="object")pv=Object.assign({q:"",scad:"all",uso:"all",loc:"",sort:"scad",dir:"asc"},ss.pv);
+  view=ss.view==="ana"||ss.view==="dis"?"ana":"day";
+  if(ss.pv&&typeof ss.pv==="object")pv=Object.assign({q:"",scad:"all",uso:"all",loc:"",marca:"",sort:"scad",dir:"asc",count:false},ss.pv);
   applyFilt(ss.filt); checkFilt();
   dbState=r.file&&typeof r.file.name==="string"?{name:r.file.name,sig:r.file.sig||"",at:r.file.at||""}:{name:"",sig:"",at:""};
 }
@@ -1798,6 +1969,7 @@ function loadLegacy(){
 }
 function clearLegacy(){[LS_OLD,"giornata-alimentare-v1",MAP_OLD,DBST_OLD].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
 
+let dbNoted=null;
 function setDbMsg(text,err){dbMsg={text,err:!!err};renderDbBar();}
 function renderDbBar(){
   const el=$("#dbbar"); if(!el)return;
@@ -1833,6 +2005,14 @@ function renderDbBar(){
     }catch(err){if(!(err&&err.name==="AbortError"))setDbMsg("Impossibile aprire il file scelto.",true);}
   });
   el.querySelector("#dbSave").onclick=saveDb;
+  const bd=$("#daySave .badge");
+  if(bd){bd.hidden=!(dirty||autoErr);bd.textContent=autoErr?"errore di salvataggio":"da salvare";
+    $("#daySave").disabled=!!dbBusy;
+    $("#daySave").title=dbState.name?`Salva i dati correnti in ${dbState.name}`:"Nessun database aperto: scegli dove salvarlo";}
+  // nella pagina delle giornate l'esito del salvataggio compare nella barra in basso
+  if(dbMsg!==dbNoted){dbNoted=dbMsg;if(dbMsg&&view==="day"&&typeof showBar==="function"){
+    showBar(`<span${dbMsg.err?' class="msg-err"':""}>${esc(dbMsg.text)}</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},dbMsg.err?12000:6000);
+  }}
   el.querySelector("#dbSaveAs").onclick=()=>saveDbAs(false);
 }
 function dbFileNames(){
@@ -2002,36 +2182,45 @@ function restoreSnaps(keep){keep.forEach(s=>{if(!snaps.some(x=>x.id===s.id))snap
 
 /* ---------- avvio ---------- */
 $("#fileInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value="";});
-$("#clearDay").onclick=()=>{
-  if(!MEALS.some(m=>day[m.id].length))return;
+function clearCurrentDay(){
+  if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è già vuota.",false);return;}
   askConfirm(`Svuotare tutti i pasti della giornata ${cur+1}? Anagrafica, dispensa e giornate salvate restano.`,"Svuota giornata",()=>{
     const prev={}, keep=snaps.slice(), prevName=days[cur].name;
     MEALS.forEach(m=>{prev[m.id]=day[m.id];day[m.id]=[];}); days[cur].name="";
     dayMsg=null; save(); renderAll();
     showUndo("Giornata svuotata.",()=>{MEALS.forEach(m=>day[m.id]=prev[m.id]);days[cur].name=prevName;restoreSnaps(keep);save();renderAll();});
   });
-};
+}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bar").hidden)hideBar();});
 $("#expandAll").onclick=()=>{MEALS.forEach(m=>collapsed[m.id]=false);save();MEALS.forEach(renderMeal);};
 $("#collapseAll").onclick=()=>{MEALS.forEach(m=>collapsed[m.id]=true);save();MEALS.forEach(renderMeal);};
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)switchDay(b.dataset.tab==="dis"?"dis":+b.dataset.tab);});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)switchDay(+b.dataset.tab);});
+$("#anaBtn").onclick=openAna;
+$("#anaPage").addEventListener("click",e=>{
+  const t=e.target.closest("[data-sec]"); if(!t)return;
+  const k=t.dataset.sec; collapsed[k]=!collapsed[k]; save(); renderPantry();
+  const nb=$(`#anaPage [data-sec="${k}"]`); if(nb)nb.focus();
+});
+$("#daySave").onclick=saveDb;
+$("#backBtn").onclick=()=>{switchDay(cur);window.scrollTo(0,0);$("#tab-"+cur).focus({preventScroll:true});};
 $("#tabs").addEventListener("keydown",e=>{
   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
   e.preventDefault();
-  const order=[0,1,"dis"], at=view==="dis"?2:cur, nx=order[(at+(e.key==="ArrowRight"?1:2))%3];
-  switchDay(nx); $("#tab-"+(nx==="dis"?"dis":nx)).focus();
+  switchDay(1-cur); $("#tab-"+cur).focus();
 });
 $("#day").addEventListener("change",e=>{if(e.target.id==="archSel")archSelIdx=+e.target.value;});
 $("#day").addEventListener("click",e=>{
   if(e.target.closest("#dayToggle")){collapsed.__day=!collapsed.__day;save();renderDay();$("#dayToggle").focus();return;}
   const act=e.target.closest("[data-act]"); if(!act)return;
   const a=act.dataset.act;
+  if(a==="clearDay"){clearCurrentDay();return;}
   if(a==="copyDay"){
     if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: non c’è nulla da copiare.",true);return;}
     const o=1-cur, target=days[o];
     const doCopy=()=>{
       const prev=target.meals, prevName=target.name, keep=snaps.slice();
       target.meals=copyMeals(day); target.name="";
+      MEALS.forEach(m=>target.meals[m.id].forEach(it=>delete it.scal));
       save(); renderTabs();
       showUndo(`Giornata ${cur+1} copiata nella giornata ${o+1}.`,()=>{target.meals=prev;target.name=prevName;restoreSnaps(keep);save();renderTabs();});
     };
@@ -2039,17 +2228,36 @@ $("#day").addEventListener("click",e=>{
     else doCopy();
   }
   else if(a==="markUso"){
-    // articoli della dispensa usati nei pasti della giornata aperta: diventano “in uso”
-    const ids=new Set(); MEALS.forEach(m=>day[m.id].forEach(it=>ids.add(it.fid)));
-    const used=foods.filter(f=>ids.has(f.id));
-    if(!used.length){setDayMsg("Nella giornata non ci sono articoli presi dalla dispensa: niente da aggiornare.",false);return;}
-    const changed=used.filter(f=>!f.inUso);
-    if(!changed.length){setDayMsg(`Gli articoli della dispensa usati nella giornata (${used.length}) erano già tutti in uso.`,false);return;}
+    // articoli della dispensa usati nei pasti della giornata aperta: diventano “in uso” e la rimanenza scala dei grammi consumati;
+    // ogni voce ricorda i grammi già scalati, così premendo di nuovo si scala solo la differenza
+    const byId=new Map(live().map(f=>[f.id,f]));
+    const voci=[]; MEALS.forEach(m=>day[m.id].forEach(it=>{const f=byId.get(it.fid);if(f)voci.push([it,f]);}));
+    if(!voci.length){setDayMsg("Nella giornata non ci sono articoli presi dalla dispensa: niente da aggiornare.",false);return;}
+    const used=[...new Set(voci.map(([,f])=>f))], changed=used.filter(f=>!f.inUso);
+    const prevRem=new Map(), prevScal=new Map(), delta=new Map();
+    voci.forEach(([it,f])=>{
+      if(!fullQty(f))return;
+      const g=Math.round(grams(it,f)*10)/10, d=g-(+it.scal||0);
+      if(Math.abs(d)<0.05)return;
+      prevScal.set(it,it.scal); it.scal=g;
+      delta.set(f,(delta.get(f)||0)+d);
+    });
+    delta.forEach((d,f)=>{prevRem.set(f,f.rem);const u=fullQty(f),r=Math.round(Math.max(0,Math.min(u.q,remOf(f)-d))*10)/10;if(r>=u.q)delete f.rem;else f.rem=r;});
+    if(!changed.length&&!delta.size){setDayMsg(`La dispensa era già allineata alla giornata (${used.length===1?"1 articolo":used.length+" articoli"}).`,false);return;}
     const prevHas=info.hasUso;
     changed.forEach(f=>f.inUso=true); info.hasUso=true;
-    dayMsg={err:false,text:`${changed.length===1?"1 articolo della dispensa segnato":`${changed.length} articoli della dispensa segnati`} come in uso: ${changed.map(f=>f.desc).join(", ")}.${used.length-changed.length===1?" Un altro lo era già.":used.length>changed.length?` Altri ${used.length-changed.length} lo erano già.`:""}`};
-    save(); renderFilters(); MEALS.forEach(renderMeal); renderDay();
-    showUndo("Stato “in uso” aggiornato.",()=>{changed.forEach(f=>f.inUso=false);info.hasUso=prevHas;dayMsg=null;save();renderFilters();MEALS.forEach(renderMeal);renderDay();});
+    const parts=[];
+    if(changed.length)parts.push(`${changed.length===1?"1 articolo segnato":`${changed.length} articoli segnati`} come in uso`);
+    if(delta.size)parts.push(`rimanenza aggiornata per ${[...delta.keys()].map(f=>{const u=fullQty(f);return `${f.desc} (${fmtRem(remOf(f),u.u)})`;}).join(", ")}`);
+    const empty=[...delta.keys()].filter(f=>remOf(f)<=0);
+    dayMsg={err:false,text:`Dispensa aggiornata: ${parts.join("; ")}.${empty.length?` Esauriti: ${empty.map(f=>f.desc).join(", ")}.`:""}`};
+    save(); renderFilters(); MEALS.forEach(renderMeal); renderDay(); renderPantry();
+    showUndo("Dispensa aggiornata.",()=>{
+      changed.forEach(f=>f.inUso=false); info.hasUso=prevHas;
+      prevRem.forEach((r,f)=>{if(r==null)delete f.rem;else f.rem=r;});
+      prevScal.forEach((v,it)=>{if(v==null)delete it.scal;else it.scal=v;});
+      dayMsg=null; save(); renderFilters(); MEALS.forEach(renderMeal); renderDay(); renderPantry();
+    });
   }
   else if(a==="saveAs"){
     if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: aggiungi almeno un alimento prima di salvarla con nome.",true);return;}
@@ -2092,6 +2300,16 @@ $("#day").addEventListener("click",e=>{
 });
 try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(x=>{dl=x;}).catch(()=>{});}catch(e){}
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
+
+// versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
+const APP_VERSION="2.3", APP_DATE="2026-12-03T21:05";
+(()=>{
+  const d=new Date(APP_DATE);
+  const where=window.self!==window.top?"claude.ai"
+    :location.protocol==="file:"?`file locale ${decodeURIComponent(location.pathname.split("/").pop()||"")}`
+    :`${location.host}${location.pathname}`;
+  $("#appFoot").innerHTML=`<span><strong>KCalc ${APP_VERSION}</strong>, aggiornata il ${d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"})} alle ${d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</span><span>Aperta da: ${esc(where)}</span>`;
+})();
 
 // apertura: la sessione corrente si legge dal database SQLite salvato nel browser
 buildMeals(); setupAdder();

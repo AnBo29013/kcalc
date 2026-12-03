@@ -1,0 +1,35 @@
+{
+  "format": "mappatura-giornata-alimentare",
+  "version": 1,
+  "ana": {
+    "sheet": "Alimenti",
+    "fields": {
+      "bc": "CODICE BARRE",
+      "desc": "Alimento",
+      "marca": "Marca",
+      "tipo": "Tipo",
+      "kcal": "KCAL",
+      "prot": "PRO",
+      "carb": "CHO",
+      "zucc": "Zuccheri (gr)",
+      "fat": "FAT",
+      "satur": "Grassi Saturi (gr)",
+      "fibre": "Fibre Alimentari (gr)",
+      "sale": "Sale (gr)",
+      "uVend": "Unita di Vendita (gr)",
+      "uCons": null,
+      "gCons": null
+    }
+  },
+  "dis": {
+    "sheet": "Dispensa",
+    "fields": {
+      "bc": "BARCODE",
+      "scad": "SCADENZA",
+      "uCons": null,
+      "gCons": "PESO NETTO",
+      "inUso": "Outed",
+      "loc": "DISPENSA"
+    }
+  }
+}
