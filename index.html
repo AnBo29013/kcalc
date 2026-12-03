@@ -389,7 +389,6 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
       <label class="btn primary file-btn">Carica file Excel
         <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel">
       </label>
-      <button class="btn" id="demoBtn" type="button">Prova con dati di esempio</button>
       <button class="btn ghost" id="clearDay" type="button">Svuota giornata</button>
     </div>
   </header>
@@ -2003,7 +2002,6 @@ function restoreSnaps(keep){keep.forEach(s=>{if(!snaps.some(x=>x.id===s.id))snap
 
 /* ---------- avvio ---------- */
 $("#fileInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value="";});
-$("#demoBtn").onclick=()=>openWorkbook(demoWorkbook(),"Dati di esempio");
 $("#clearDay").onclick=()=>{
   if(!MEALS.some(m=>day[m.id].length))return;
   askConfirm(`Svuotare tutti i pasti della giornata ${cur+1}? Anagrafica, dispensa e giornate salvate restano.`,"Svuota giornata",()=>{
