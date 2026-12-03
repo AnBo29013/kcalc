@@ -151,6 +151,12 @@ button{cursor:pointer}
 .items table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
 .items th,.items td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .items th{color:var(--ink-2);font-weight:600;font-size:12.5px}
+.items th button.msort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:3px;border-radius:4px}
+.items th button.msort:hover{color:var(--ink)}
+.items th button.msort:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.items th[aria-sort]{color:var(--ink)}
+.items .arr{font-size:10px}
+.m-sort{display:none}
 .items td.desc,.items th.desc{text-align:left;white-space:normal;min-width:170px}
 .items td.desc small{display:block;color:var(--ink-2);font-size:12px}
 .items input.qty{width:68px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right}
@@ -388,6 +394,8 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .items{overflow:visible}
   .items table{min-width:0;display:block}
   .items thead{display:none}
+  .m-sort{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:0 0 4px}
+  .m-sort select{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
   .items tbody,.items tfoot{display:block}
   .items tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;padding:10px 0;border-bottom:1px solid var(--line)}
   .items td{border:0;padding:0;white-space:normal}
@@ -597,6 +605,7 @@ const allDayObjs=()=>days.concat(archive);
 function newDayObj(name){const o={name:name||"",meals:{}};MEALS.forEach(m=>o.meals[m.id]=[]);return o;}
 days=[newDayObj(""),newDayObj("")]; day=days[0].meals;
 let dayMsg=null;
+let msort={};      // ordinamento delle griglie dei pasti: id pasto -> {k,dir}; assente = ordine di inserimento
 let dl=null;       // capability downloads
 
 /* ---------- utilità ---------- */
@@ -1150,16 +1159,35 @@ function nutrCells(n,dec){
   const c=[["g",dec?qtyStr(n.g):fmt(n.g,0)],["kcal",fmt(n.kcal,0)],["Prot. g",fmt(n.prot,1)],["Carb. g",fmt(n.carb,1)],["Grassi g",fmt(n.fat,1)],["Fibre g",fmt(n.fibre,1)],["Sale g",fmt(n.sale,2)]];
   return c.map(([l,v])=>`<td class="nv" data-l="${l}">${v}</td>`).join("");
 }
+const MCOLS=[
+  {k:"name",l:"Alimento",cls:"desc",v:it=>{const f=foodById(it.fid);return f?f.desc:"";}},
+  {k:"qty",l:"Quantità",v:it=>+it.qty||0,num:true},
+  {k:"unit",l:"Unità",v:it=>{const f=foodById(it.fid);return it.mode==="u"&&f?(f.uCons||"unità"):"grammi";}},
+  {k:"g",l:"g",t:"Grammi",num:true},{k:"kcal",l:"kcal",t:"Calorie",num:true},{k:"prot",l:"Prot.",t:"Proteine",num:true},
+  {k:"carb",l:"Carb.",t:"Carboidrati",num:true},{k:"fat",l:"Grassi",num:true},{k:"fibre",l:"Fibre",num:true},{k:"sale",l:"Sale",num:true}
+];
+// indici delle voci nell'ordine scelto; a parità resta l'ordine di inserimento
+function mealOrder(mid){
+  const items=day[mid], o=items.map((_,i)=>i), st=msort[mid], col=st&&MCOLS.find(c=>c.k===st.k);
+  if(!col)return o;
+  const val=i=>col.v?col.v(items[i]):itemNutr(items[i])[col.k]||0, d=st.dir==="desc"?-1:1;
+  return o.sort((a,b)=>{const x=val(a),y=val(b);return (col.num?x-y:String(x).localeCompare(String(y),"it"))*d||a-b;});
+}
 function renderMeal(m){
-  const el=document.getElementById("meal-"+m.id), items=day[m.id], t=mealTot(m.id);
-  const body=items.length?`<div class="items"><table>
-      <thead><tr><th class="rm"><span class="sr">Rimuovi</span></th><th class="desc">Alimento</th><th>Quantità</th><th>Unità</th><th>g</th><th>kcal</th><th>Prot.</th><th>Carb.</th><th>Grassi</th><th>Fibre</th><th>Sale</th></tr></thead>
-      <tbody>${items.map((it,i)=>{
-        const f=foodById(it.fid), n=itemNutr(it);
+  const el=document.getElementById("meal-"+m.id), items=day[m.id], t=mealTot(m.id), st=msort[m.id];
+  const head=MCOLS.map(c=>{
+    const on=st&&st.k===c.k, lab=c.t||c.l;
+    return `<th class="${c.cls||""}"${on?` aria-sort="${st.dir==="desc"?"descending":"ascending"}"`:""}><button type="button" class="msort" data-msort="${c.k}" title="Ordina per ${lab.toLowerCase()}">${c.l}${on?`<span class="arr" aria-hidden="true">${st.dir==="desc"?"▼":"▲"}</span>`:""}</button></th>`;
+  }).join("");
+  const mSel=`<label class="m-sort"><span>Ordina per</span><select data-msortsel="1" aria-label="Ordina le voci di ${esc(m.name)}"><option value="">ordine di inserimento</option>${MCOLS.map(c=>[["asc",c.num?"crescente":"A→Z"],["desc",c.num?"decrescente":"Z→A"]].map(([d,l])=>`<option value="${c.k}|${d}"${st&&st.k===c.k&&st.dir===d?" selected":""}>${esc((c.t||c.l).toLowerCase())}, ${l}</option>`).join("")).join("")}</select></label>`;
+  const body=items.length?`${items.length>1?mSel:""}<div class="items"><table>
+      <thead><tr><th class="rm"><span class="sr">Rimuovi</span></th>${head}</tr></thead>
+      <tbody>${mealOrder(m.id).map(i=>{
+        const it=items[i], f=foodById(it.fid), n=itemNutr(it);
         if(!f)return `<tr><td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi voce" title="Rimuovi dal pasto">×</button></td><td class="desc" colspan="10">Articolo non più presente in dispensa</td></tr>`;
         return `<tr>
           <td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi ${esc(f.desc)} dal pasto" title="Rimuovi dal pasto">×</button></td>
-          <td class="desc">${esc(f.desc)} ${chips(f)}<small>${f.marca?`${esc(f.marca)}, `:""}${f.tipo?`${esc(f.tipo)}, `:""}${f.bc?`barcode ${esc(f.bc)}`:"senza barcode"}${f.uVend?`, vendita: ${esc(f.uVend)}`:""}</small>${f.override?`<small>${unitNote(f)}</small>`:""}</td>
+          <td class="desc">${esc(f.desc)}</td>
           <td class="q"><input class="qty" type="text" inputmode="decimal" autocomplete="off" value="${qtyStr(it.qty)}" data-qty="${i}" aria-label="Quantità ${esc(f.desc)}"></td>
           <td class="u"><select data-mode="${i}" aria-label="Unità">${unitOptions(f,it.mode)}</select></td>
           ${nutrCells({...n,g:Math.round(n.g*10)/10},true)}</tr>`;
@@ -1207,6 +1235,7 @@ function buildMeals(){
     };
     el.querySelector(".meal-list").addEventListener("change",e=>{
       const t=e.target;
+      if(t.dataset.msortsel){const [k,d]=t.value.split("|");if(k)msort[m.id]={k,dir:d};else delete msort[m.id];save();renderMeal(m);const s2=el.querySelector("[data-msortsel]");if(s2)s2.focus();return;}
       if(t.dataset.qty!==undefined){const v=num(t.value);if(v>=0)day[m.id][+t.dataset.qty].qty=v;}
       else if(t.dataset.mode!==undefined){
         const it=day[m.id][+t.dataset.mode], f=foodById(it.fid), g=grams(it,f);
@@ -1215,6 +1244,15 @@ function buildMeals(){
       save(); renderMeal(m); renderDay();
     });
     el.querySelector(".meal-list").addEventListener("click",e=>{
+      const h=e.target.closest("[data-msort]");
+      if(h){
+        // primo clic: crescente per il testo, decrescente per i numeri; poi l'opposto; poi ordine di inserimento
+        const k=h.dataset.msort, col=MCOLS.find(c=>c.k===k), first=col.num?"desc":"asc", st=msort[m.id];
+        if(!st||st.k!==k)msort[m.id]={k,dir:first};
+        else if(st.dir===first)st.dir=first==="asc"?"desc":"asc";
+        else delete msort[m.id];
+        save(); renderMeal(m); const nb=el.querySelector(`[data-msort="${k}"]`); if(nb)nb.focus(); return;
+      }
       const b=e.target.closest("[data-del]"); if(!b)return;
       const idx=+b.dataset.del, rem=day[m.id][idx], f=foodById(rem.fid), keep=snaps.slice();
       day[m.id].splice(idx,1); save(); renderMeal(m); renderDay();
@@ -1787,7 +1825,7 @@ function buildDatabase(SQL){
     const meta=db.prepare("INSERT INTO meta VALUES (?,?)");
     [["formato",DB_FORMAT],["versione_schema",String(DB_SCHEMA)],["salvato",new Date().toISOString()],
      ["info",JSON.stringify(info)],["mappatura",JSON.stringify(loadMapping())],
-     ["sessione",JSON.stringify({cur,filt,collapsed,addMeal,view,pv})],["file",JSON.stringify(dbState)]].forEach(r=>meta.run(r));
+     ["sessione",JSON.stringify({cur,filt,collapsed,addMeal,view,pv,msort})],["file",JSON.stringify(dbState)]].forEach(r=>meta.run(r));
     meta.free();
     const pst=db.prepare("INSERT INTO pasto VALUES (?,?,?)"); MEALS.forEach((m,i)=>pst.run([m.id,m.name,i+1])); pst.free();
     const aId=new Map();
@@ -1900,6 +1938,7 @@ function applyDb(r){
   const ss=r.sess||{};
   cur=ss.cur===1?1:0; day=days[cur].meals; dayMsg=null; archSelIdx=-1;
   if(ss.collapsed&&typeof ss.collapsed==="object")collapsed=ss.collapsed;
+  msort=ss.msort&&typeof ss.msort==="object"?ss.msort:{};
   if(MEALS.some(m=>m.id===ss.addMeal))addMeal=ss.addMeal;
   view=ss.view==="ana"||ss.view==="dis"?"ana":"day";
   if(ss.pv&&typeof ss.pv==="object")pv=Object.assign({q:"",scad:"all",uso:"all",loc:"",marca:"",sort:"scad",dir:"asc",count:false},ss.pv);
@@ -2302,7 +2341,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="2.3", APP_DATE="2026-12-03T21:05";
+const APP_VERSION="2.6", APP_DATE="2026-12-03T21:40";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
