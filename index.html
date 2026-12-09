@@ -393,32 +393,16 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .day-tools>.lbl{flex:0 0 100%;flex-direction:column;align-items:stretch;text-align:left}
   .breakdown th:nth-child(6),.breakdown td:nth-child(6){display:none}
   .totals{grid-template-columns:repeat(2,1fr)}
-  /* righe del pasto come schede */
-  .items{overflow:visible}
-  .items table{min-width:0;display:block}
-  .items thead{display:none}
-  .m-sort{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:0 0 4px}
-  .m-sort select{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
-  .items tbody,.items tfoot{display:block}
-  .items tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0;padding:10px 0;border-bottom:1px solid var(--line)}
-  .items td{border:0;padding:0;white-space:normal}
-  .items td.desc{order:1;flex:1 1 calc(100% - 48px);min-width:0;text-align:left;padding-right:8px}
-  .items td.rm{order:2;width:40px;flex:none;text-align:right}
-  .items td.q{order:3;flex:0 0 96px;padding-right:8px}
-  .items td.u{order:4;flex:0 0 calc(100% - 96px);min-width:0;text-align:left}
-  .items input.qty{width:100%;padding:8px 10px}
-  .items select{max-width:100%;width:100%;padding:8px 6px}
-  .items td.nv{order:5;flex:0 0 25%;text-align:left;font-size:13.5px;padding-top:2px}
-  .items td.nv.x{order:7;display:none}
-  .items tr.open td.nv.x{display:block}
-  .items td.more{order:6;display:block;flex:0 0 50%;text-align:right}
-  .more-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 20px/1 inherit;cursor:pointer;padding:0}
-  .more-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .items tr.open .more-btn{background:var(--bg)}
-  .items td.nv::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--ink-2)}
-  .items td.blank,.items tfoot td.rm{display:none}
-  .items tfoot tr{border-bottom:0}
-  .items tfoot td.desc{flex-basis:100%}
+  /* righe del pasto: una riga per alimento, scorrimento orizzontale con il nome fisso a sinistra */
+  .items{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .items table{min-width:0;width:max-content;font-size:12.5px}
+  .items th,.items td{padding:5px 4px}
+  .items th{font-size:11.5px}
+  .items td.desc,.items th.desc{position:sticky;left:0;z-index:1;background:var(--surface);min-width:0;max-width:118px;padding-right:6px;box-shadow:1px 0 0 var(--line)}
+  .items td.rm,.items th.rm{width:28px;padding:5px 2px}
+  .items .del{width:24px;height:24px;font-size:15px}
+  .items input.qty{width:52px;padding:3px 4px;font-size:16px}
+  .items select{max-width:112px;padding:3px 2px;font-size:16px}
 }
 @media print{
   .actions,.adder,.add-info,.del,.mapping,.source,.filters,.day-tools,.notice,.bar,.clear-meal,.items .rm{display:none!important}
@@ -2427,7 +2411,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="3.3", APP_DATE="2026-12-09T13:00";
+const APP_VERSION="3.4", APP_DATE="2026-12-09T13:20";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
