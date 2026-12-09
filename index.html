@@ -1173,6 +1173,58 @@ function mealOrder(mid){
   const val=i=>col.v?col.v(items[i]):itemNutr(items[i])[col.k]||0, d=st.dir==="desc"?-1:1;
   return o.sort((a,b)=>{const x=val(a),y=val(b);return (col.num?x-y:String(x).localeCompare(String(y),"it"))*d||a-b;});
 }
+/* ---------- esportazione del pasto come tabella semplice ---------- */
+function mealTable(m){
+  const items=day[m.id], dec=(v,d)=>{const r=Math.round((+v||0)*10**d)/10**d;return String(r).replace(".",",");};
+  const head=["Alimento","Quantità","Unità","Grammi","kcal","Proteine g","Carboidrati g","Grassi g","Fibre g","Sale g"];
+  const row=(a,q,u,n)=>[a,q,u,dec(n.g,1),dec(n.kcal,0),dec(n.prot,1),dec(n.carb,1),dec(n.fat,1),dec(n.fibre,1),dec(n.sale,2)];
+  const rows=mealOrder(m.id).map(i=>{
+    const it=items[i], f=foodById(it.fid);
+    return row(f?f.desc:"Articolo non più presente",dec(it.qty,3),it.mode==="u"&&f&&f.gCons>0?`${f.uCons||"unità"} (${dec(f.gCons,1)} g)`:"grammi",itemNutr(it));
+  });
+  return {head,rows,tot:row("Totale "+m.name.toLowerCase(),"","",mealTot(m.id))};
+}
+function dayTitle(){return days[cur].name||`Giornata ${cur+1}`;}
+async function copyMealTable(m){
+  const {head,rows,tot}=mealTable(m), all=[head,...rows,tot];
+  const tsv=all.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ")).join("\t")).join("\r\n");
+  const td=(c,i,th)=>`<${th?"th":"td"} style="border:1px solid #999;padding:3px 6px;text-align:${i<3?"left":"right"}">${esc(c)}</${th?"th":"td"}>`;
+  const html=`<table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt"><caption style="text-align:left;font-weight:bold">${esc(m.name)} – ${esc(dayTitle())}</caption>`
+    +`<thead><tr>${head.map((c,i)=>td(c,i,true)).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>td(c,i)).join("")}</tr>`).join("")}</tbody>`
+    +`<tfoot><tr style="font-weight:bold">${tot.map((c,i)=>td(c,i)).join("")}</tr></tfoot></table>`;
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)
+      await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([tsv],{type:"text/plain"})})]);
+    else await navigator.clipboard.writeText(tsv);
+    return true;
+  }catch(e){
+    // ultima possibilità: selezione e copia classica
+    const ta=document.createElement("textarea"); ta.value=tsv; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy");}catch(_){} ta.remove(); return ok;
+  }
+}
+function exportMeal(m){
+  if(!day[m.id].length)return;
+  const report=(text,err)=>showBar(`<span${err?' class="msg-err"':""}>${esc(text)}</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},err?10000:5000);
+  showBar(`<span>Esporta ${esc(m.name)} (${day[m.id].length===1?"1 voce":day[m.id].length+" voci"}) come tabella:</span>
+    <button class="btn small primary" type="button" data-c="c">Copia tabella</button>
+    <button class="btn small" type="button" data-c="f">Scarica CSV</button>
+    <button class="btn small ghost" type="button" data-c="n">Annulla</button>`,"dialog",b=>{
+    b.querySelector('[data-c="c"]').onclick=async()=>{
+      const ok=await copyMealTable(m);
+      report(ok?`Tabella di ${m.name} copiata: incollala in Excel, Word, Outlook o Note.`:"Il browser non ha permesso la copia: usa Scarica CSV.",!ok);
+    };
+    b.querySelector('[data-c="f"]').onclick=async()=>{
+      hideBar();
+      const {head,rows,tot}=mealTable(m), q=c=>/[;"\r\n]/.test(c)?`"${String(c).replace(/"/g,'""')}"`:c;
+      const csv="\ufeff"+[head,...rows,tot].map(r=>r.map(q).join(";")).join("\r\n")+"\r\n";
+      const name=`KCalc - ${dayTitle()} - ${m.name}.csv`.replace(/[\\/:*?"<>|]+/g,"-");
+      await saveFile(name,csv,report);
+    };
+    b.querySelector('[data-c="n"]').onclick=hideBar;
+    b.querySelector('[data-c="c"]').focus();
+  });
+}
 function renderMeal(m){
   const el=document.getElementById("meal-"+m.id), items=day[m.id], t=mealTot(m.id), st=msort[m.id];
   const head=MCOLS.map(c=>{
@@ -1199,6 +1251,7 @@ function renderMeal(m){
   el.querySelector(".meal-list").innerHTML=body;
   el.querySelector(".meal-chart").innerHTML=pie(t)+legend(t,false);
   el.querySelector(".clear-meal").hidden=!items.length;
+  el.querySelector(".export-meal").hidden=!items.length;
   const c=!!collapsed[m.id];
   el.classList.toggle("collapsed",c);
   el.querySelector(".meal-body").hidden=c;
@@ -1210,7 +1263,7 @@ function renderMeal(m){
 function buildMeals(){
   $("#meals").innerHTML=MEALS.map(m=>`
     <section class="meal" id="meal-${m.id}" aria-labelledby="h-${m.id}">
-      <div class="meal-head"><h3 id="h-${m.id}"><button class="toggle" type="button" aria-expanded="true" aria-controls="body-${m.id}"><span class="chev" aria-hidden="true"></span>${m.name}</button></h3><div class="head-r"><span class="meal-sum"></span><div class="kcal meal-kcal"></div><button class="btn small add-here" type="button">Aggiungi qui</button><button class="btn small ghost clear-meal" type="button" hidden>Svuota pasto</button></div></div>
+      <div class="meal-head"><h3 id="h-${m.id}"><button class="toggle" type="button" aria-expanded="true" aria-controls="body-${m.id}"><span class="chev" aria-hidden="true"></span>${m.name}</button></h3><div class="head-r"><span class="meal-sum"></span><div class="kcal meal-kcal"></div><button class="btn small add-here" type="button">Aggiungi qui</button><button class="btn small export-meal" type="button" hidden title="Esporta gli alimenti del pasto come tabella">Esporta</button><button class="btn small ghost clear-meal" type="button" hidden>Svuota pasto</button></div></div>
       <div class="meal-body" id="body-${m.id}">
         <div>
           <div class="meal-list"></div>
@@ -1226,6 +1279,7 @@ function buildMeals(){
       $("#addIn").focus({preventScroll:true});
     };
     el.querySelector(".toggle").onclick=()=>{collapsed[m.id]=!collapsed[m.id];save();renderMeal(m);};
+    el.querySelector(".export-meal").onclick=()=>exportMeal(m);
     el.querySelector(".clear-meal").onclick=()=>{
       const n=day[m.id].length; if(!n)return;
       askConfirm(`Togliere ${n===1?"l’unica voce":`tutte le ${n} voci`} da ${m.name}?`,"Svuota pasto",()=>{
@@ -1643,7 +1697,7 @@ async function saveFile(filename,text,report){
   }
 }
 /* salvataggio fuori da claude.ai: scelta della cartella sul computer, menu Condividi su iPhone, altrimenti download */
-const mimeOf=n=>/\.zip$/i.test(n)?"application/zip":/\.(sqlite3?|db)$/i.test(n)?"application/vnd.sqlite3":"application/octet-stream";
+const mimeOf=n=>/\.csv$/i.test(n)?"text/csv":/\.zip$/i.test(n)?"application/zip":/\.(sqlite3?|db)$/i.test(n)?"application/vnd.sqlite3":"application/octet-stream";
 async function saveLocal(filename,data,report){
   const type=mimeOf(filename), blob=new Blob([data],{type});
   const ext=filename.slice(filename.lastIndexOf("."));
@@ -1651,7 +1705,7 @@ async function saveLocal(filename,data,report){
   // Edge e Chrome sul computer: si sceglie dove salvare, anche la cartella OneDrive, sovrascrivendo il file
   if(!touch&&typeof window.showSaveFilePicker==="function"&&window.self===window.top){
     try{
-      const h=await window.showSaveFilePicker({suggestedName:filename,types:[{description:ext===".zip"?"Database SQLite compresso":"Database SQLite",accept:{[type]:[ext]}}]});
+      const h=await window.showSaveFilePicker({suggestedName:filename,types:[{description:ext===".csv"?"Tabella CSV":ext===".zip"?"Database SQLite compresso":"Database SQLite",accept:{[type]:[ext]}}]});
       const w=await h.createWritable(); await w.write(blob); await w.close();
       report(`File ${h.name} salvato.`,false); return h.name;
     }catch(e){
@@ -2341,7 +2395,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="2.6", APP_DATE="2026-12-03T21:40";
+const APP_VERSION="2.7", APP_DATE="2026-12-08T09:45";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
