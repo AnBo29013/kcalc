@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **3.4** (9 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **3.9** (9 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -10,7 +10,8 @@ Versione corrente: **3.4** (9 dicembre 2026) · [Storico delle versioni](STORICO
 
 - **Sei pasti al giorno**: colazione, spuntino della mattina, pranzo, spuntino del pomeriggio, cena e spuntino serale, ciascuno con il proprio totale e il grafico a torta dei macronutrienti.
 - **Due giornate in parallelo**, generiche e senza date, che puoi salvare con un nome a scelta.
-- **Totale della giornata** con ripartizione per pasto e grafico a linea delle calorie.
+- **Totale della giornata** con ripartizione per pasto e grafico a curve dell'andamento di calorie, carboidrati, proteine e grassi nei pasti; i macronutrienti sono indicati anche in g/kg di peso.
+- **Parametri personali e obiettivi**: con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC. Puoi impostare calorie, percentuali dei macronutrienti e limiti di zuccheri, sale e fibre; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno o in g/kg sul peso.
 - **Alimenti dalla dispensa o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento.
 - **Quantità in grammi o in unità di consumo** (porzione, fetta, tazza…), anche decimali.
 - **Gestione della dispensa**:
@@ -57,7 +58,7 @@ KCalc legge un file `.xlsx` con due fogli, collegati dal **barcode**. I fogli e 
 | Barcode | sì | Gli alimenti senza barcode vengono comunque caricati |
 | Descrizione | sì | |
 | Marca, Tipo | | Le marche "Generico" e "Valori Riferimento" hanno un filtro dedicato |
-| Energia (kcal), Proteine, Carboidrati, di cui zuccheri, Grassi, di cui saturi, Fibre, Sale | | Per 100 g |
+| Energia (kcal), Carboidrati, di cui zuccheri, Proteine, Grassi, di cui saturi, Fibre, Sale | | Per 100 g |
 | Unità di vendita | | Per esempio "Confezione 500 g"; un numero da solo vale grammi |
 | Unità di consumo, Grammi per unità di consumo | | Per esempio "Porzione", 80 |
 
@@ -74,12 +75,12 @@ KCalc legge un file `.xlsx` con due fogli, collegati dal **barcode**. I fogli e 
 ## Salvataggio dei dati
 
 - **Sessione automatica**: il lavoro in corso è salvato nel browser (IndexedDB) a ogni modifica e si ritrova alla riapertura.
-- **Database su file `KCalc.sqlite`**: contiene anagrafica, dispensa, giornate salvate e preferenze. Lo apri e lo salvi dalla pagina **Anagrafiche**. Puoi tenerlo, per esempio, su OneDrive.
+- **Database su file `KCalc.sqlite`**: contiene anagrafica, dispensa, giornate salvate, parametri personali e preferenze. Lo apri e lo salvi dalla pagina **Anagrafiche**. Puoi tenerlo, per esempio, su OneDrive.
   - Su computer, con Chrome o Edge, **Salva** riscrive direttamente il file aperto e **Salva come** ne crea uno nuovo.
   - Su iPhone, il salvataggio apre il menu Condividi, da cui scegli **Salva in File**.
   - Sugli altri browser il file viene scaricato.
 
-Lo schema del database (versione 4) ha le tabelle `meta`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
+Lo schema del database (versione 6) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
 ## Requisiti
 

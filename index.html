@@ -99,12 +99,19 @@ button{cursor:pointer}
 .day.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
 .kline{margin:18px 0 0}
 .kline figcaption{font-size:13px;color:var(--ink-2);margin-bottom:6px}
-.kline-box{position:relative;height:200px}
+.kline-box{position:relative;height:220px}
+.kl-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink);margin:0 0 6px}
+.kl-it{display:inline-flex;align-items:center;gap:6px}
+.kl-it i{display:inline-block;width:14px;height:2px;border-radius:1px}
+.kl-it i.main{height:3px}
+.ktip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 .kline-box svg{display:block;overflow:visible}
 .kline .ax{stroke:var(--line);stroke-width:1}
 .kline .tk{fill:var(--ink-2);font-size:11px}
-.kline .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.kline .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.kline .ln{fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.kline .ln.main{stroke-width:2.5}
+.kline .pt{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.kline .pt.main{stroke-width:2}
 .kline .pk{fill:var(--ink);font-size:12px;font-weight:600}
 .kline .xh{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3}
 .kline .hit{fill:transparent}
@@ -124,6 +131,8 @@ button{cursor:pointer}
 .legend .off{color:var(--danger)}
 .totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;align-content:start}
 .tot{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.tot .gkg{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--ink);margin-top:2px}
+.tot .gkg.muted{font-weight:400;color:var(--ink-2);font-size:11.5px}
 .tot span{display:block;font-size:12px;color:var(--ink-2)}
 .tot b{font-size:20px;font-weight:700}
 .tot small{font-size:12px;color:var(--ink-2);font-weight:500;margin-left:2px}
@@ -198,6 +207,43 @@ body.view-ana .only-day{display:none!important}
 .ana-title{font-size:30px;margin:0 0 4px}
 .ana-title:focus{outline:none}
 .ana-intro{color:var(--ink-2);margin:0 0 18px;font-size:14.5px}
+.pf-h{font-size:14px;margin:14px 0 8px;color:var(--ink-2);font-weight:600}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px}
+.pf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink-2)}
+.pf-in{display:flex;align-items:center;gap:6px}
+.pf input,.pf select{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.pf-in input{text-align:right}
+.pf-in small{white-space:nowrap;font-size:12px}
+.pf-calc{margin:10px 0 0;font-size:14px}
+.pf-g{font-size:12px;color:var(--ink-2)}
+.sch-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:14px}
+.sch-kg{display:inline-flex;gap:6px;align-items:center}
+.sch-grid{overflow-x:auto;position:relative}
+.sch-grid table{border-collapse:collapse;font-size:13.5px;min-width:560px;width:100%}
+.sch-grid th,.sch-grid td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.sch-grid thead th{color:var(--ink-2);font-weight:600;font-size:12.5px}
+.sch-grid .l{text-align:left}
+.sch-grid .muted{color:var(--ink-2)}
+.sch-grid th.l{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+.sch-grid tr.on th,.sch-grid tr.on td{background:var(--surface-2)}
+.chip.ok{background:var(--surface-2);color:var(--accent);font-weight:600}
+.pf-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.pf-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
+.prof.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.goals{margin:0 0 14px}
+.goals h3{font-size:14px;margin:0 0 8px}
+.goals ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.goal{background:var(--surface-2);border-radius:10px;padding:9px 12px}
+.g-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.g-l small{color:var(--ink-2)}
+.g-v{white-space:nowrap}
+.g-bar{height:6px;border-radius:3px;background:var(--line);margin:7px 0 5px;overflow:hidden}
+.g-bar span{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.goal.under .g-bar span{background:var(--warn)}
+.goal.over .g-bar span{background:var(--danger)}
+.g-st{font-size:12.5px;color:var(--ink-2)}
+.goal.over .g-st{color:var(--danger);font-weight:600}
+.goal.under .g-st{color:var(--warn);font-weight:600}
 .ana-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .ana-box .source,.ana-box .mapping{margin-bottom:0;border:0;padding:0;background:none}
 .ana-box .mapping{margin-top:16px}
@@ -393,6 +439,13 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .day-tools>.lbl{flex:0 0 100%;flex-direction:column;align-items:stretch;text-align:left}
   .breakdown th:nth-child(6),.breakdown td:nth-child(6){display:none}
   .totals{grid-template-columns:repeat(2,1fr)}
+  .goals ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sch-grid .kg{display:none}
+  .sch-grid table{min-width:0}
+  .sch-grid th,.sch-grid td{padding:6px 5px}
+  .goal{padding:8px 10px}
+  .g-top{flex-direction:column;gap:2px}
+  .g-v{white-space:normal}
   /* righe del pasto: una riga per alimento, scorrimento orizzontale con il nome fisso a sinistra */
   .items{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .items table{min-width:0;width:max-content;font-size:12.5px}
@@ -429,6 +482,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
     <h2 class="ana-title" id="anaTitle" tabindex="-1">Anagrafiche</h2>
     <p class="ana-intro">Database SQLite, file Excel di anagrafica e dispensa, consultazione e modifica della dispensa.</p>
     <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
+    <section class="ana-box prof" id="profile" aria-label="Parametri personali"></section>
     <section class="ana-box" aria-labelledby="xlsTitle">
       <div class="ana-head">
         <h2 id="xlsTitle">File Excel</h2>
@@ -491,9 +545,9 @@ const ANA_FIELDS=[
   {key:"marca",label:"Marca",pat:[/marca/,/marchio/,/brand/,/produttore/]},
   {key:"tipo",label:"Tipo",pat:[/^tipo/,/tipolog/,/categor/,/famiglia/,/gruppo/,/classe/]},
   {key:"kcal",label:"Energia (kcal / 100 g)",pat:[/kcal/,/energ/,/calori/]},
-  {key:"prot",label:"Proteine (g / 100 g)",pat:[/protein/,/protid/]},
   {key:"carb",label:"Carboidrati (g / 100 g)",pat:[/carboid/,/glucid/,/carb/]},
   {key:"zucc",label:"di cui zuccheri (g)",pat:[/zuccher/,/sugar/]},
+  {key:"prot",label:"Proteine (g / 100 g)",pat:[/protein/,/protid/]},
   {key:"fat",label:"Grassi (g / 100 g)",pat:[/grass/,/lipid/,/^fat/]},
   {key:"satur",label:"di cui saturi (g)",pat:[/satur/]},
   {key:"fibre",label:"Fibre (g / 100 g)",pat:[/fibr/]},
@@ -513,17 +567,17 @@ const DIS_FIELDS=[
 ];
 const NUTR=[
   {k:"kcal",l:"Energia",u:"kcal",d:0},
-  {k:"prot",l:"Proteine",u:"g",d:1},
   {k:"carb",l:"Carboidrati",u:"g",d:1},
   {k:"zucc",l:"di cui zuccheri",u:"g",d:1},
+  {k:"prot",l:"Proteine",u:"g",d:1},
   {k:"fat",l:"Grassi",u:"g",d:1},
   {k:"satur",l:"di cui saturi",u:"g",d:1},
   {k:"fibre",l:"Fibre",u:"g",d:1},
   {k:"sale",l:"Sale",u:"g",d:2}
 ];
 const MACRO=[
-  {k:"prot",l:"Proteine",f:4,c:"var(--prot)",ref:[12,18]},
   {k:"carb",l:"Carboidrati",f:4,c:"var(--carb)",ref:[45,60]},
+  {k:"prot",l:"Proteine",f:4,c:"var(--prot)",ref:[12,18]},
   {k:"fat",l:"Grassi",f:9,c:"var(--fat)",ref:[20,35]}
 ];
 const SOON_DAYS=3;
@@ -598,6 +652,8 @@ const allDayObjs=()=>days.concat(archive);
 function newDayObj(name){const o={name:name||"",meals:{}};MEALS.forEach(m=>o.meals[m.id]=[]);return o;}
 days=[newDayObj(""),newDayObj("")]; day=days[0].meals;
 let dayMsg=null;
+let prof={};
+let schKg=false;  // schemi dietetici: grammi per kg di peso invece dei grammi al giorno       // parametri personali e obiettivi (tabella profilo del database)
 let msort={};      // ordinamento delle griglie dei pasti: id pasto -> {k,dir}; assente = ordine di inserimento
 let dl=null;       // capability downloads
 
@@ -1037,7 +1093,7 @@ function renderTabs(){
     const sel=view==="day"&&i===cur;
     return `<button class="tab" role="tab" type="button" id="tab-${i}" data-tab="${i}" aria-selected="${sel}" aria-controls="day" tabindex="${sel?0:-1}">
       <span class="t-name">Giornata ${i+1}</span><span class="t-date">${d.name?`da “${esc(d.name)}”`:"senza nome"}</span>
-      <span class="t-kcal">${n?`${fmt(t.kcal,0)} kcal <span>P ${fmt(t.prot,0)} g, C ${fmt(t.carb,0)} g, G ${fmt(t.fat,0)} g</span>`:`<span>nessun alimento</span>`}</span></button>`;
+      <span class="t-kcal">${n?`${fmt(t.kcal,0)} kcal <span>C ${fmt(t.carb,0)} g, P ${fmt(t.prot,0)} g, G ${fmt(t.fat,0)} g</span>`:`<span>nessun alimento</span>`}</span></button>`;
   }).join("");
   $("#day").setAttribute("aria-labelledby","tab-"+cur);
   $("#mealsTitle").textContent=`Pasti della giornata ${cur+1}`;
@@ -1064,7 +1120,7 @@ let archSelIdx=-1;
 function renderDay(){
   renderTabs();
   const t=dayTot();
-  const rows=MEALS.map(m=>{const x=mealTot(m.id);return `<tr><td>${m.name}</td><td>${fmt(x.kcal,0)}</td><td>${fmt(x.prot,1)}</td><td>${fmt(x.carb,1)}</td><td>${fmt(x.fat,1)}</td><td>${fmt(x.fibre,1)}</td><td>${t.kcal?fmt(x.kcal/t.kcal*100,0):0}%</td></tr>`;}).join("");
+  const rows=MEALS.map(m=>{const x=mealTot(m.id);return `<tr><td>${m.name}</td><td>${fmt(x.kcal,0)}</td><td>${fmt(x.carb,1)}</td><td>${fmt(x.prot,1)}</td><td>${fmt(x.fat,1)}</td><td>${fmt(x.fibre,1)}</td><td>${t.kcal?fmt(x.kcal/t.kcal*100,0):0}%</td></tr>`;}).join("");
   const order=archive.map((a,i)=>({a,i})).sort((x,y)=>x.a.name.localeCompare(y.a.name,"it"));
   if(!archive[archSelIdx])archSelIdx=order.length?order[0].i:-1;
   const dc=!!collapsed.__day;
@@ -1072,7 +1128,7 @@ function renderDay(){
   $("#day").innerHTML=`
     <div class="day-head">
       <h2><button class="toggle" type="button" id="dayToggle" aria-expanded="${!dc}" aria-controls="day"><span class="chev" aria-hidden="true"></span>Totale della giornata ${cur+1}</button></h2>
-      <span class="meal-sum">${fmt(t.kcal,0)} kcal${dc?`: P ${fmt(t.prot,1)} g, C ${fmt(t.carb,1)} g, G ${fmt(t.fat,1)} g`:""}</span>
+      <span class="meal-sum">${fmt(t.kcal,0)} kcal${dc?`: C ${fmt(t.carb,1)} g, P ${fmt(t.prot,1)} g, G ${fmt(t.fat,1)} g`:""}</span>
     </div>
     ${dc?"":`<div class="pie-wrap">${pie(t,"big")}${legend(t,true)}</div>
     <div>
@@ -1089,51 +1145,85 @@ function renderDay(){
       </div>
       ${dayMsg?`<p class="notice${dayMsg.err?" err":""}" role="status">${esc(dayMsg.text)}</p>`:""}
       <p class="sub">${fmt(t.g,0)} g di alimenti in ${(n=>n===1?"1 voce":n+" voci")(MEALS.reduce((a,m)=>a+day[m.id].length,0))}. In rosso le quote fuori dagli intervalli LARN per l’adulto.</p>
-      <div class="totals">${NUTR.map(x=>`<div class="tot"><span>${x.l}</span><b>${fmt(t[x.k],x.d)}<small>${x.u}</small></b></div>`).join("")}</div>
-      <figure class="kline"><figcaption>Calorie per pasto nell’arco della giornata</figcaption><div class="kline-box" id="kcalLine"></div></figure>
+      ${goalsHtml(t)}
+      <div class="totals">${NUTR.map(x=>`<div class="tot"><span>${x.l}</span><b>${fmt(t[x.k],x.d)}<small>${x.u}</small></b>${MACRO.some(m=>m.k===x.k)?(prof.peso>0?`<em class="gkg" title="Grammi per kg di peso corporeo (${fmt(prof.peso,1)} kg)">${fmt(t[x.k]/prof.peso,1)} g/kg</em>`:`<em class="gkg muted">g/kg: indica il peso</em>`):""}</div>`).join("")}</div>
+      <figure class="kline"><figcaption>Calorie per pasto nell’arco della giornata, totali e da carboidrati, proteine e grassi</figcaption><div class="kl-leg" id="klineLeg" aria-hidden="true"></div><div class="kline-box" id="kcalLine"></div></figure>
       <div class="breakdown"><table>
-        <thead><tr><th>Pasto</th><th>kcal</th><th>Prot. g</th><th>Carb. g</th><th>Grassi g</th><th>Fibre g</th><th>Quota</th></tr></thead>
+        <thead><tr><th>Pasto</th><th>kcal</th><th>Carb. g</th><th>Prot. g</th><th>Grassi g</th><th>Fibre g</th><th>Quota</th></tr></thead>
         <tbody>${rows}</tbody>
-        <tfoot><tr><td>Totale</td><td>${fmt(t.kcal,0)}</td><td>${fmt(t.prot,1)}</td><td>${fmt(t.carb,1)}</td><td>${fmt(t.fat,1)}</td><td>${fmt(t.fibre,1)}</td><td>100%</td></tr></tfoot>
+        <tfoot><tr><td>Totale</td><td>${fmt(t.kcal,0)}</td><td>${fmt(t.carb,1)}</td><td>${fmt(t.prot,1)}</td><td>${fmt(t.fat,1)}</td><td>${fmt(t.fibre,1)}</td><td>100%</td></tr></tfoot>
       </table></div>
     </div>`}`;
   if(!dc)drawKcalLine();
 }
 // grafico a linea: calorie di ciascun pasto, in ordine nella giornata
 function niceMax(v){if(!(v>0))return 100;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+// curva monotona (Fritsch-Carlson): passa per i punti senza oscillare sotto lo zero
+function smoothPath(P){
+  const n=P.length; if(n<2)return "";
+  const d=[],m=[];
+  for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){
+    if(d[i]===0){m[i]=0;m[i+1]=0;continue;}
+    const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;
+    if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i];}
+  }
+  let s=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){
+    const dx=(P[i+1][0]-P[i][0])/3;
+    s+=` C${(P[i][0]+dx).toFixed(1)} ${(P[i][1]+m[i]*dx).toFixed(1)} ${(P[i+1][0]-dx).toFixed(1)} ${(P[i+1][1]-m[i+1]*dx).toFixed(1)} ${P[i+1][0].toFixed(1)} ${P[i+1][1].toFixed(1)}`;
+  }
+  return s;
+}
+// andamento nella giornata: calorie totali e calorie da carboidrati, proteine e grassi, su un solo asse in kcal
 function drawKcalLine(){
   const box=$("#kcalLine"); if(!box)return;
-  const vals=MEALS.map(m=>mealTot(m.id).kcal);
+  const tots=MEALS.map(m=>mealTot(m.id));
+  const S=[
+    {k:"kcal",l:"Calorie",c:"var(--accent)",v:tots.map(t=>t.kcal),main:true},
+    {k:"carb",l:"Carboidrati",c:"var(--carb)",v:tots.map(t=>t.carb*4),g:tots.map(t=>t.carb)},
+    {k:"prot",l:"Proteine",c:"var(--prot)",v:tots.map(t=>t.prot*4),g:tots.map(t=>t.prot)},
+    {k:"fat",l:"Grassi",c:"var(--fat)",v:tots.map(t=>t.fat*9),g:tots.map(t=>t.fat)}
+  ];
+  const vals=S[0].v;
   let acc=0; const cums=vals.map(v=>acc+=v);
-  if(!(acc>0)){box.style.height="auto";box.innerHTML=`<p class="f-count" style="margin:0">Il grafico compare quando la giornata contiene alimenti.</p>`;return;}
+  const leg=$("#klineLeg");
+  if(!(acc>0)){if(leg)leg.innerHTML="";box.style.height="auto";box.innerHTML=`<p class="f-count" style="margin:0">Il grafico compare quando la giornata contiene alimenti.</p>`;return;}
+  if(leg)leg.innerHTML=S.map(x=>`<span class="kl-it"><i style="background:${x.c}"${x.main?' class="main"':""}></i>${x.l}${x.main?"":" (kcal)"}</span>`).join("");
   box.style.height="";
-  const W=Math.max(260,box.clientWidth||600), H=box.clientHeight||200, narrow=W<520;
+  const W=Math.max(260,box.clientWidth||600), H=box.clientHeight||220, narrow=W<520;
   const L=40,R=14,T=24,B=30, n=MEALS.length;
   const mx=Math.max(...vals), top=niceMax(mx), pk=vals.indexOf(mx);
   const x=i=>L+(W-L-R)*(i/(n-1)), y=v=>T+(H-T-B)*(1-v/top);
   const labs=narrow?["Col.","Sp. m.","Pranzo","Sp. p.","Cena","Sp. s."]:["Colazione","Sp. mattina","Pranzo","Sp. pomeriggio","Cena","Sp. sera"];
   const anc=i=>i===0?"start":i===n-1?"end":"middle";
-  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calorie per pasto: ${MEALS.map((m,i)=>`${m.name} ${fmt(vals[i],0)} kcal`).join(", ")}">`;
+  let g=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Calorie per pasto: ${MEALS.map((m,i)=>`${m.name} ${fmt(vals[i],0)} kcal (carboidrati ${fmt(tots[i].carb,0)} g, proteine ${fmt(tots[i].prot,0)} g, grassi ${fmt(tots[i].fat,0)} g)`).join("; ")}">`;
   [0,top/2,top].forEach(v=>{g+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,0)}</text>`;});
   MEALS.forEach((m,i)=>{g+=`<text class="tk" x="${x(i)}" y="${H-8}" text-anchor="${anc(i)}">${labs[i]}</text>`;});
   g+=`<line class="xh" x1="0" x2="0" y1="${T-6}" y2="${H-B}" visibility="hidden"/>`;
-  g+=`<path class="ln" d="${vals.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")}"/>`;
-  vals.forEach((v,i)=>{g+=`<circle class="pt" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="4.5"/>`;});
+  // prima i macronutrienti, sopra la linea delle calorie
+  [...S.slice(1),S[0]].forEach(sr=>{g+=`<path class="ln${sr.main?" main":""}" style="stroke:${sr.c}" d="${smoothPath(sr.v.map((v,i)=>[x(i),y(v)]))}"/>`;});
+  [...S.slice(1),S[0]].forEach(sr=>sr.v.forEach((v,i)=>{g+=`<circle class="pt${sr.main?" main":""}" data-i="${i}" style="fill:${sr.c}" cx="${x(i)}" cy="${y(v)}" r="${sr.main?4.5:3}"/>`;}));
   g+=`<text class="pk" x="${x(pk)}" y="${y(mx)-11}" text-anchor="${anc(pk)}">${fmt(mx,0)} kcal</text>`;
   const cw=(W-L-R)/(n-1);
   vals.forEach((v,i)=>{g+=`<rect class="hit" data-i="${i}" x="${Math.max(0,x(i)-cw/2)}" y="0" width="${cw}" height="${H-B}"/>`;});
   g+=`</svg><div class="ktip" hidden></div>`;
   box.innerHTML=g;
   const tip=box.querySelector(".ktip"), xh=box.querySelector(".xh"), pts=box.querySelectorAll(".pt");
+  const rOf=c=>c.classList.contains("main")?4.5:3;
   const show=i=>{
-    pts.forEach(c=>c.setAttribute("r",+c.dataset.i===i?6.5:4.5));
+    pts.forEach(c=>c.setAttribute("r",+c.dataset.i===i?rOf(c)+2:rOf(c)));
     xh.setAttribute("x1",x(i)); xh.setAttribute("x2",x(i)); xh.setAttribute("visibility","visible");
-    tip.innerHTML=`<b>${esc(MEALS[i].name)}</b>${fmt(vals[i],0)} kcal <span>(${fmt(vals[i]/acc*100,0)}% della giornata)</span><br><span>Progressivo ${fmt(cums[i],0)} kcal</span>`;
+    tip.innerHTML=`<b>${esc(MEALS[i].name)}</b>${fmt(vals[i],0)} kcal <span>(${fmt(vals[i]/acc*100,0)}% della giornata)</span>`
+      +S.slice(1).map(sr=>`<br><i style="background:${sr.c}"></i>${sr.l} ${fmt(sr.g[i],1)} g <span>(${fmt(sr.v[i],0)} kcal)</span>`).join("")
+      +`<br><span>Progressivo ${fmt(cums[i],0)} kcal</span>`;
     tip.hidden=false;
     const half=tip.offsetWidth/2+4;
     tip.style.left=Math.min(Math.max(x(i),half),W-half)+"px"; tip.style.top=y(vals[i])+"px";
   };
-  const hide=()=>{tip.hidden=true;xh.setAttribute("visibility","hidden");pts.forEach(c=>c.setAttribute("r",4.5));};
+  const hide=()=>{tip.hidden=true;xh.setAttribute("visibility","hidden");pts.forEach(c=>c.setAttribute("r",rOf(c)));};
   box.querySelectorAll(".hit").forEach(h=>{const i=+h.dataset.i;h.addEventListener("pointerenter",()=>show(i));h.addEventListener("pointerdown",()=>show(i));});
   // col mouse il dettaglio segue il puntatore; al tocco resta finché non si tocca altrove
   box.querySelector("svg").addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")hide();});
@@ -1154,15 +1244,15 @@ function unitNote(f){
 }
 function nutrCells(n,dec){
   // x: nascosti su smartphone finché non si tocca “+”
-  const c=[["g",dec?qtyStr(n.g):fmt(n.g,0)],["Carb. g",fmt(n.carb,1),1],["Prot. g",fmt(n.prot,1),1],["Grassi g",fmt(n.fat,1),1],["kcal",fmt(n.kcal,0)],["Zucch. g",fmt(n.zucc,1),1],["Sale g",fmt(n.sale,2),1],["Fibre g",fmt(n.fibre,1),1]];
+  const c=[["g",dec?qtyStr(n.g):fmt(n.g,0)],["kcal",fmt(n.kcal,0)],["Carb. g",fmt(n.carb,1),1],["Prot. g",fmt(n.prot,1),1],["Grassi g",fmt(n.fat,1),1],["Zucch. g",fmt(n.zucc,1),1],["Sale g",fmt(n.sale,2),1],["Fibre g",fmt(n.fibre,1),1]];
   return c.map(([l,v,x])=>`<td class="nv${x?" x":""}" data-l="${l}">${v}</td>`).join("");
 }
 const MCOLS=[
   {k:"name",l:"Alimento",cls:"desc",v:it=>{const f=foodById(it.fid);return f?f.desc:"";}},
   {k:"qty",l:"Quantità",v:it=>+it.qty||0,num:true},
   {k:"unit",l:"Unità",v:it=>{const f=foodById(it.fid);return it.mode==="u"&&f?(f.uCons||"unità"):"grammi";}},
-  {k:"g",l:"g",t:"Grammi",num:true},{k:"carb",l:"Carb.",t:"Carboidrati",num:true},{k:"prot",l:"Prot.",t:"Proteine",num:true},
-  {k:"fat",l:"Grassi",num:true},{k:"kcal",l:"kcal",t:"Calorie",num:true},{k:"zucc",l:"Zucch.",t:"Zuccheri",num:true},
+  {k:"g",l:"g",t:"Grammi",num:true},{k:"kcal",l:"kcal",t:"Calorie",num:true},{k:"carb",l:"Carb.",t:"Carboidrati",num:true},
+  {k:"prot",l:"Prot.",t:"Proteine",num:true},{k:"fat",l:"Grassi",num:true},{k:"zucc",l:"Zucch.",t:"Zuccheri",num:true},
   {k:"sale",l:"Sale",num:true},{k:"fibre",l:"Fibre",num:true}
 ];
 // indici delle voci nell'ordine scelto; a parità resta l'ordine di inserimento
@@ -1175,8 +1265,8 @@ function mealOrder(mid){
 /* ---------- esportazione del pasto come tabella semplice ---------- */
 function mealTable(m){
   const items=day[m.id], dec=(v,d)=>{const r=Math.round((+v||0)*10**d)/10**d;return String(r).replace(".",",");};
-  const head=["Alimento","Quantità","Unità","Grammi","Carboidrati g","Proteine g","Grassi g","kcal","Zuccheri g","Sale g","Fibre g"];
-  const row=(a,q,u,n)=>[a,q,u,dec(n.g,1),dec(n.carb,1),dec(n.prot,1),dec(n.fat,1),dec(n.kcal,0),dec(n.zucc,1),dec(n.sale,2),dec(n.fibre,1)];
+  const head=["Alimento","Quantità","Unità","Grammi","kcal","Carboidrati g","Proteine g","Grassi g","Zuccheri g","Sale g","Fibre g"];
+  const row=(a,q,u,n)=>[a,q,u,dec(n.g,1),dec(n.kcal,0),dec(n.carb,1),dec(n.prot,1),dec(n.fat,1),dec(n.zucc,1),dec(n.sale,2),dec(n.fibre,1)];
   const rows=mealOrder(m.id).map(i=>{
     const it=items[i], f=foodById(it.fid);
     return row(f?f.desc:"Articolo non più presente",dec(it.qty,3),it.mode==="u"&&f&&f.gCons>0?`${f.uCons||"unità"} (${dec(f.gCons,1)} g)`:"grammi",itemNutr(it));
@@ -1260,7 +1350,7 @@ function renderMeal(m){
   el.querySelector(".meal-body").hidden=c;
   el.querySelector(".toggle").setAttribute("aria-expanded",String(!c));
   el.querySelector(".meal-sum").textContent=items.length
-    ?`${items.length} ${items.length===1?"voce":"voci"}${c?`: P ${fmt(t.prot,1)} g, C ${fmt(t.carb,1)} g, G ${fmt(t.fat,1)} g`:""}`
+    ?`${items.length} ${items.length===1?"voce":"voci"}${c?`: C ${fmt(t.carb,1)} g, P ${fmt(t.prot,1)} g, G ${fmt(t.fat,1)} g`:""}`
     :"vuoto";
 }
 function buildMeals(){
@@ -1427,7 +1517,129 @@ function setupAdder(){
   };
   [inp,q].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add();}}));
 }
-function renderAll(){renderSource();MEALS.forEach(renderMeal);renderDay();setView(view);}
+/* ---------- parametri personali e obiettivi ---------- */
+const PROF_BODY=[
+  {k:"eta",l:"Età",u:"anni",min:10,max:110,int:true},
+  {k:"alt",l:"Altezza",u:"cm",min:100,max:230},
+  {k:"peso",l:"Peso",u:"kg",min:25,max:300}
+];
+const PROF_GOALS=[
+  {k:"kcal",l:"Calorie giornaliere",u:"kcal",min:500,max:8000},
+  {k:"pc",l:"Carboidrati",u:"% kcal",min:1,max:90},
+  {k:"pp",l:"Proteine",u:"% kcal",min:1,max:90},
+  {k:"pf",l:"Grassi",u:"% kcal",min:1,max:90},
+  {k:"zMax",l:"Zuccheri, massimo",u:"g",min:0,max:500},
+  {k:"sMax",l:"Sale, massimo",u:"g",min:0,max:50},
+  {k:"fMin",l:"Fibre, minimo",u:"g",min:0,max:200}
+];
+const PROF_KEYS=["sesso",...PROF_BODY.map(f=>f.k),...PROF_GOALS.map(f=>f.k)];
+// schemi dietetici pronti: grammi al giorno e grammi per kg di peso corporeo
+const SCHEMI=[
+  {id:"base",l:"Base",g:[260,98,40],kg:[4.0,1.5,0.6]},
+  {id:"all2",l:"Allenamento 2h",g:[345,115,55],kg:[5.3,1.8,0.8]},
+  {id:"all3",l:"Allenamento 3h",g:[440,125,50],kg:[6.8,1.9,0.8]},
+  {id:"all4",l:"Allenamento 4h+",g:[570,125,50],kg:[8.8,1.9,0.8]}
+];
+const kcalOf=([c,p,f])=>4*c+4*p+9*f;
+// grammi dello schema: fissi, oppure per kg di peso
+function schemaGrams(sc,byKg){return byKg&&prof.peso>0?sc.kg.map(x=>Math.round(x*prof.peso)):sc.g.slice();}
+function applySchema(sc,byKg){
+  const [c,p,f]=schemaGrams(sc,byKg), K=kcalOf([c,p,f]), r1=v=>Math.round(v*10)/10;
+  prof.kcal=K; prof.pc=r1(c*4/K*100); prof.pp=r1(p*4/K*100); prof.pf=r1(f*9/K*100);
+  prof.schema=sc.id; if(byKg&&prof.peso>0)prof.schemaKg=1; else delete prof.schemaKg;
+}
+const schemaName=()=>{const sc=SCHEMI.find(x=>x.id===prof.schema);return sc?sc.l+(prof.schemaKg?" (su peso)":""):"";};
+// metabolismo basale secondo Mifflin-St Jeor (kcal/giorno)
+function bmr(){const {sesso,eta,alt,peso}=prof;if(!(sesso&&eta>0&&alt>0&&peso>0))return null;return 10*peso+6.25*alt-5*eta+(sesso==="M"?5:-161);}
+function bmi(){const {alt,peso}=prof;if(!(alt>0&&peso>0))return null;return peso/((alt/100)**2);}
+const bmiClass=v=>v<18.5?"sottopeso":v<25?"normopeso":v<30?"sovrappeso":"obesità";
+function profField(f){
+  const v=prof[f.k], fac={pp:4,pc:4,pf:9}[f.k];
+  const hint=fac&&prof.kcal&&v!=null?`<small class="pf-g">≈ ${fmt(prof.kcal*v/100/fac,0)} g</small>`:"";
+  return `<label class="pf"><span>${f.l}</span><span class="pf-in"><input type="text" inputmode="decimal" autocomplete="off" data-prof="${f.k}" value="${v!=null?qtyStr(v):""}" aria-label="${f.l} in ${f.u}"><small>${f.u}</small></span>${hint}</label>`;
+}
+function renderProfile(){
+  const el=$("#profile"); if(!el)return;
+  const pc=!!collapsed.__prof; el.classList.toggle("collapsed",pc);
+  const b=bmr(), i=bmi(), nGoals=PROF_GOALS.filter(f=>prof[f.k]!=null).length;
+  const sumPct=["pp","pc","pf"].every(k=>prof[k]!=null)?prof.pp+prof.pc+prof.pf:null;
+  const head=`<div class="ana-head">${secTitle("__prof","Parametri personali","profile")}</div>`;
+  if(pc){el.innerHTML=head+`<p class="p-sum">${nGoals?`${prof.schema?`Schema ${esc(schemaName())}, `:""}${nGoals===1?"1 obiettivo impostato":nGoals+" obiettivi impostati"}${prof.kcal?`, ${fmt(prof.kcal,0)} kcal al giorno`:""}.`:"Nessun obiettivo impostato."}</p>`;return;}
+  el.innerHTML=head+`
+    <p class="p-sum">Restano nel database e servono al confronto con i totali della giornata. Lascia vuoto ciò che non vuoi usare.</p>
+    <h3 class="pf-h">Dati fisici</h3>
+    <div class="pf-grid">
+      <label class="pf"><span>Sesso</span><select data-prof="sesso" aria-label="Sesso"><option value="">–</option><option value="F"${prof.sesso==="F"?" selected":""}>Femmina</option><option value="M"${prof.sesso==="M"?" selected":""}>Maschio</option></select></label>
+      ${PROF_BODY.map(profField).join("")}
+    </div>
+    <p class="pf-calc">${b!=null?`Metabolismo basale <b>${fmt(b,0)} kcal</b> (Mifflin-St Jeor)`:"Metabolismo basale: indica sesso, età, altezza e peso"}${i!=null?` · IMC <b>${fmt(i,1)}</b> (${bmiClass(i)})`:""}</p>
+    <h3 class="pf-h">Schemi dietetici</h3>
+    <div class="sch-bar">
+      <label class="sch-kg"><input type="checkbox" id="schKg"${prof.peso>0?"":" disabled"}${schKg&&prof.peso>0?" checked":""}> Calcola in g/kg sul peso${prof.peso>0?` (${fmt(prof.peso,1)} kg)`:": indica il peso"}</label>
+    </div>
+    <div class="sch-grid" role="region" aria-label="Schemi dietetici" tabindex="0"><table>
+      <thead><tr><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
+      <tbody>${SCHEMI.map(sc=>{
+        const g=schemaGrams(sc,schKg), on=prof.schema===sc.id;
+        return `<tr${on?' class="on"':""}><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td>
+          <td><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td></tr>`;
+      }).join("")}</tbody></table></div>
+    <p class="pf-note">Applicare uno schema imposta calorie e ripartizione di carboidrati, proteine e grassi; zuccheri, sale e fibre restano come sono. ${schKg&&prof.peso>0?"Grammi calcolati come g/kg × peso.":"Grammi al giorno come da tabella."}</p>
+    <h3 class="pf-h">Obiettivi giornalieri${prof.schema?` <span class="chip ok">${esc(schemaName())}</span>`:""}</h3>
+    <div class="pf-grid">${PROF_GOALS.map(profField).join("")}</div>
+    <div class="pf-tools">
+      ${b!=null?`<button class="btn small" type="button" id="useBmr">Calorie = metabolismo basale (${fmt(b,0)} kcal)</button>`:""}
+      ${sumPct!=null&&Math.abs(sumPct-100)>0.5?`<span class="chip soon" role="status">Carboidrati + proteine + grassi = ${fmt(sumPct,0)}%, non 100%</span>`:""}
+    </div>
+    <p class="pf-note">Riferimenti LARN per l’adulto: carboidrati 45–60%, proteine 12–18%, grassi 20–35% delle kcal; zuccheri sotto il 15% delle kcal; fibre almeno 25 g; sale non oltre 5 g. Carboidrati, proteine e grassi in grammi si ricavano dalle calorie giornaliere.</p>`;
+  el.querySelectorAll("[data-prof]").forEach(c=>c.onchange=()=>{
+    const k=c.dataset.prof;
+    if(k==="sesso"){if(c.value)prof.sesso=c.value;else delete prof.sesso;}
+    else{
+      const f=[...PROF_BODY,...PROF_GOALS].find(x=>x.k===k), raw=c.value.trim(), v=num(raw);
+      if(raw==="")delete prof[k];
+      else if(v>=f.min&&v<=f.max)prof[k]=f.int?Math.round(v):Math.round(v*10)/10;
+      else{c.value=prof[k]!=null?qtyStr(prof[k]):"";setDbMsg(`${f.l}: valore fuori intervallo (${f.min}–${f.max} ${f.u}).`,true);return;}
+    }
+    if(["kcal","pp","pc","pf"].includes(k)){delete prof.schema;delete prof.schemaKg;}   // modificati a mano: schema personalizzato
+    save(); renderProfile(); renderDay();
+    const nc=$(`#profile [data-prof="${k}"]`); if(nc)nc.focus();
+  });
+  const kc=$("#schKg"); if(kc)kc.onchange=()=>{schKg=kc.checked;renderProfile();$("#schKg").focus();};
+  el.querySelectorAll("[data-schema]").forEach(bt=>bt.onclick=()=>{
+    const sc=SCHEMI.find(x=>x.id===bt.dataset.schema); if(!sc)return;
+    const before={...prof}; applySchema(sc,schKg); save(); renderProfile(); renderDay();
+    const nb=$(`#profile [data-schema="${sc.id}"]`); if(nb)nb.focus({preventScroll:true});
+    showUndo(`Schema “${sc.l}” applicato: ${fmt(prof.kcal,0)} kcal.`,()=>{prof=before;save();renderProfile();renderDay();});
+  });
+  const ub=$("#useBmr"); if(ub)ub.onclick=()=>{prof.kcal=Math.round(bmr());delete prof.schema;delete prof.schemaKg;save();renderProfile();renderDay();$('#profile [data-prof="kcal"]').focus();};
+}
+// confronto dei totali della giornata con gli obiettivi
+function goalRows(t){
+  const g=[], K=prof.kcal;
+  if(K)g.push({l:"Calorie",v:t.kcal,goal:K,u:"kcal",d:0,kind:"tgt"});
+  [["pc","Carboidrati","carb",4],["pp","Proteine","prot",4],["pf","Grassi","fat",9]].forEach(([k,l,n,f])=>{if(K&&prof[k])g.push({l,v:t[n],goal:K*prof[k]/100/f,u:"g",d:0,kind:"tgt",note:`${fmt(prof[k],0)}% kcal`});});
+  if(prof.zMax!=null)g.push({l:"Zuccheri",v:t.zucc,goal:prof.zMax,u:"g",d:1,kind:"max"});
+  if(prof.sMax!=null)g.push({l:"Sale",v:t.sale,goal:prof.sMax,u:"g",d:1,kind:"max"});
+  if(prof.fMin!=null)g.push({l:"Fibre",v:t.fibre,goal:prof.fMin,u:"g",d:1,kind:"min"});
+  return g;
+}
+function goalsHtml(t){
+  const g=goalRows(t); if(!g.length)return "";
+  const q=(v,d,u)=>`${fmt(v,d)} ${u}`;
+  return `<div class="goals"><h3>Obiettivi personali${prof.schema?` · ${esc(schemaName())}`:""}</h3><ul>${g.map(x=>{
+    const r=x.goal>0?x.v/x.goal:0, diff=x.v-x.goal;
+    let st,cls;
+    if(x.kind==="max"){st=diff>0?`oltre di ${q(diff,x.d,x.u)}`:`restano ${q(-diff,x.d,x.u)}`;cls=diff>0?"over":"ok";}
+    else if(x.kind==="min"){st=diff>=0?"raggiunto":`mancano ${q(-diff,x.d,x.u)}`;cls=diff>=0?"ok":"under";}
+    else{st=Math.abs(diff)<=x.goal*0.05?"in linea":diff<0?`mancano ${q(-diff,x.d,x.u)}`:`oltre di ${q(diff,x.d,x.u)}`;cls=Math.abs(diff)<=x.goal*0.05?"ok":diff<0?"under":"over";}
+    const lim=x.kind==="max"?"max ":x.kind==="min"?"min ":"";
+    return `<li class="goal ${cls}"><div class="g-top"><span class="g-l">${x.l}${x.note?` <small>${x.note}</small>`:""}</span><span class="g-v"><b>${fmt(x.v,x.d)}</b> / ${lim}${q(x.goal,x.d,x.u)}</span></div>
+      <div class="g-bar" role="img" aria-label="${x.l}: ${fmt(r*100,0)}% dell’obiettivo"><span style="width:${Math.min(100,r*100).toFixed(1)}%"></span></div>
+      <div class="g-st">${st}</div></li>`;
+  }).join("")}</ul></div>`;
+}
+function renderAll(){renderProfile();renderSource();MEALS.forEach(renderMeal);renderDay();setView(view);}
 
 /* ---------- consultazione della dispensa ---------- */
 function pantryMatch(f){
@@ -1532,8 +1744,8 @@ const PCOLS=[
   {k:"rem",l:"Rimanenza",t:"Quantità rimasta dopo Aggiorna Dispensa",v:(f,g)=>{const it=g?g.items:[f];return it.reduce((s,x)=>s+(remOf(x)??0),0);},num:true},
   {k:"unit",l:"UdC",t:"Unità di consumo",v:f=>f.gCons||0,num:true},
   {k:"kcal",l:"kcal/UdC",t:"Calorie per unità di consumo",v:f=>perUdc(f,"kcal"),num:true},
-  {k:"prot",l:"Prot. g",t:"Proteine per unità di consumo",v:f=>perUdc(f,"prot"),num:true},
   {k:"carb",l:"Carb. g",t:"Carboidrati per unità di consumo",v:f=>perUdc(f,"carb"),num:true},
+  {k:"prot",l:"Prot. g",t:"Proteine per unità di consumo",v:f=>perUdc(f,"prot"),num:true},
   {k:"fat",l:"Grassi g",t:"Grassi per unità di consumo",v:f=>perUdc(f,"fat"),num:true},
   {k:"loc",l:"Dispensa",v:f=>f.loc}
 ];
@@ -1688,7 +1900,7 @@ function renderPantryList(){
       ${numCell}${totCell}${remCell}
       <td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g${f.gCons!==f.nativeG?" mod":""}" data-g="${esc(f.id)}" value="${f.gCons>0?qtyStr(f.gCons):""}" placeholder="–"
         title="${esc(f.uCons||"unità")}${f.gCons!==f.nativeG?`: modificata (anagrafica ${f.nativeG>0?fmt(f.nativeG,0)+" g":"nessuna"})`:""}" aria-label="Grammi per unità di consumo di ${esc(f.desc)}"> g${f.gCons!==f.nativeG?`<button type="button" class="g-reset" data-greset="${esc(f.id)}" title="Ripristina il valore dell’anagrafica" aria-label="Ripristina la grammatura dell’anagrafica per ${esc(f.desc)}">↺</button>`:""}</span></td>
-      ${[["kcal",0],["prot",1],["carb",1],["fat",1]].map(([k,d])=>f.gCons>0
+      ${[["kcal",0],["carb",1],["prot",1],["fat",1]].map(([k,d])=>f.gCons>0
         ?`<td class="num">${fmt(perUdc(f,k),d)}</td>`
         :`<td class="num muted" title="Nessuna unità di consumo: valore per 100 g">${fmt(perUdc(f,k),d)}*</td>`).join("")}
       <td>${esc(f.loc)||`<span class="muted">–</span>`}</td>
@@ -1765,7 +1977,7 @@ function setDayMsg(text,err){dayMsg={text,err:!!err};renderDay();}
 /* ---------- database SQLite (sql.js) ---------- */
 const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=4;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=6;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -1799,6 +2011,13 @@ const hasData=()=>catalog.length>0||allDayObjs().some(D=>MEALS.some(m=>D.meals[m
 const SCHEMA=`
 PRAGMA foreign_keys=ON;
 CREATE TABLE meta(chiave TEXT PRIMARY KEY, valore TEXT);
+CREATE TABLE profilo(                       -- parametri personali e obiettivi giornalieri: una sola riga
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  sesso TEXT CHECK(sesso IN ('F','M')), eta INTEGER, altezza_cm REAL, peso_kg REAL,
+  kcal_obiettivo REAL, proteine_pct REAL, carboidrati_pct REAL, grassi_pct REAL,
+  zuccheri_max_g REAL, sale_max_g REAL, fibre_min_g REAL,
+  schema_dietetico TEXT,                    -- base, all2, all3, all4; NULL = obiettivi personalizzati
+  schema_su_peso INTEGER);                  -- 1 = grammi calcolati come g/kg × peso
 CREATE TABLE pasto(id TEXT PRIMARY KEY, nome TEXT NOT NULL, ordine INTEGER NOT NULL UNIQUE);
 CREATE TABLE alimento(
   id INTEGER PRIMARY KEY,
@@ -1851,8 +2070,8 @@ FROM dispensa d JOIN alimento a ON a.id=d.alimento_id
 WHERE d.eliminato IS NULL;
 CREATE VIEW v_voce AS
 SELECT x.*,
-  ROUND(x.grammi*x.kcal_100g/100,1) AS kcal, ROUND(x.grammi*x.proteine_100g/100,2) AS proteine,
-  ROUND(x.grammi*x.carboidrati_100g/100,2) AS carboidrati, ROUND(x.grammi*x.zuccheri_100g/100,2) AS zuccheri,
+  ROUND(x.grammi*x.kcal_100g/100,1) AS kcal, ROUND(x.grammi*x.carboidrati_100g/100,2) AS carboidrati,
+  ROUND(x.grammi*x.zuccheri_100g/100,2) AS zuccheri, ROUND(x.grammi*x.proteine_100g/100,2) AS proteine,
   ROUND(x.grammi*x.grassi_100g/100,2) AS grassi, ROUND(x.grammi*x.saturi_100g/100,2) AS saturi,
   ROUND(x.grammi*x.fibre_100g/100,2) AS fibre, ROUND(x.grammi*x.sale_100g/100,3) AS sale
 FROM (
@@ -1867,17 +2086,17 @@ FROM (
   FROM voce v JOIN giornata g ON g.id=v.giornata_id JOIN pasto p ON p.id=v.pasto_id) x;
 CREATE VIEW v_totale_pasto AS
 SELECT giornata_id, giornata, scheda, ordine_pasto, pasto, COUNT(*) AS voci, ROUND(SUM(grammi),1) AS grammi,
-  ROUND(SUM(kcal),1) AS kcal, ROUND(SUM(proteine),1) AS proteine, ROUND(SUM(carboidrati),1) AS carboidrati,
+  ROUND(SUM(kcal),1) AS kcal, ROUND(SUM(carboidrati),1) AS carboidrati, ROUND(SUM(proteine),1) AS proteine,
   ROUND(SUM(grassi),1) AS grassi, ROUND(SUM(fibre),1) AS fibre, ROUND(SUM(sale),2) AS sale
 FROM v_voce GROUP BY giornata_id, giornata, scheda, ordine_pasto, pasto;
 CREATE VIEW v_totale_giornata AS
 SELECT t.*,
-  ROUND(100.0*proteine*4/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_proteine,
   ROUND(100.0*carboidrati*4/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_carboidrati,
+  ROUND(100.0*proteine*4/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_proteine,
   ROUND(100.0*grassi*9/NULLIF(proteine*4+carboidrati*4+grassi*9,0),1) AS perc_energia_grassi
 FROM (
   SELECT giornata_id, giornata, scheda, COUNT(*) AS voci, ROUND(SUM(grammi),1) AS grammi, ROUND(SUM(kcal),1) AS kcal,
-    ROUND(SUM(proteine),1) AS proteine, ROUND(SUM(carboidrati),1) AS carboidrati, ROUND(SUM(zuccheri),1) AS zuccheri,
+    ROUND(SUM(carboidrati),1) AS carboidrati, ROUND(SUM(zuccheri),1) AS zuccheri, ROUND(SUM(proteine),1) AS proteine,
     ROUND(SUM(grassi),1) AS grassi, ROUND(SUM(saturi),1) AS saturi, ROUND(SUM(fibre),1) AS fibre, ROUND(SUM(sale),2) AS sale
   FROM v_voce GROUP BY giornata_id, giornata, scheda) t;
 `;
@@ -1897,6 +2116,8 @@ function buildDatabase(SQL){
      ["info",JSON.stringify(info)],["mappatura",JSON.stringify(loadMapping())],
      ["sessione",JSON.stringify({cur,filt,collapsed,addMeal,view,pv,msort})],["file",JSON.stringify(dbState)]].forEach(r=>meta.run(r));
     meta.free();
+    const P=k=>prof[k]!=null?prof[k]:null;
+    db.run("INSERT INTO profilo VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?,?)",["sesso","eta","alt","peso","kcal","pp","pc","pf","zMax","sMax","fMin","schema","schemaKg"].map(P));
     const pst=db.prepare("INSERT INTO pasto VALUES (?,?,?)"); MEALS.forEach((m,i)=>pst.run([m.id,m.name,i+1])); pst.free();
     const aId=new Map();
     const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(17).fill("?").join(",")})`);
@@ -1995,12 +2216,17 @@ function readDatabase(SQL,bytes){
       if(isSlot)slots[g.scheda-1]=D; else arch.push(D);
     });
     const js=k=>{try{return JSON.parse(meta[k]||"null");}catch(e){return null;}};
-    return {cat,pan,newSnaps,slots,arch,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
+    // profilo: assente nei database precedenti allo schema 5
+    let pr={};
+    try{const r=q("SELECT * FROM profilo WHERE id=1")[0];if(r){const m={sesso:"sesso",eta:"eta",alt:"altezza_cm",peso:"peso_kg",kcal:"kcal_obiettivo",pp:"proteine_pct",pc:"carboidrati_pct",pf:"grassi_pct",zMax:"zuccheri_max_g",sMax:"sale_max_g",fMin:"fibre_min_g",schema:"schema_dietetico",schemaKg:"schema_su_peso"};
+      Object.entries(m).forEach(([k,c])=>{if(r[c]!=null&&r[c]!=="")pr[k]=k==="sesso"||k==="schema"?String(r[c]):+r[c];});}}catch(e){}
+    return {prof:pr,cat,pan,newSnaps,slots,arch,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
       nAli:cat.length,nDis:pan.length,nSaved:arch.length};
   }finally{db.close();}
 }
 // porta nella sessione il contenuto di un database letto
 function applyDb(r){
+  prof=r.prof&&typeof r.prof==="object"?r.prof:{}; schKg=!!prof.schemaKg;
   catalog=r.cat; foods=r.pan; snaps=r.newSnaps;
   info=Object.assign({file:"",anaSheet:"",disSheet:"",anaCount:r.nAli,disCount:r.nDis,unmatched:[]},r.info||{});
   mapping=validMapping(r.map)?r.map:null;
@@ -2307,7 +2533,7 @@ $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");i
 $("#anaBtn").onclick=openAna;
 $("#anaPage").addEventListener("click",e=>{
   const t=e.target.closest("[data-sec]"); if(!t)return;
-  const k=t.dataset.sec; collapsed[k]=!collapsed[k]; save(); renderPantry();
+  const k=t.dataset.sec; collapsed[k]=!collapsed[k]; save(); if(k==="__prof")renderProfile(); else renderPantry();
   const nb=$(`#anaPage [data-sec="${k}"]`); if(nb)nb.focus();
 });
 $("#daySave").onclick=saveDb;
@@ -2411,7 +2637,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="3.4", APP_DATE="2026-12-09T13:20";
+const APP_VERSION="3.9", APP_DATE="2026-12-09T19:20";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

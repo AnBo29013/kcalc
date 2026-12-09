@@ -1,15 +1,20 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 9 dicembre 2026 · versione corrente 3.4
+Aggiornato al 9 dicembre 2026 · versione corrente 3.9
 
-KCalc è alla versione 3.4 (9 dicembre 2026): 25 versioni numerate in tre giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 3.9 (9 dicembre 2026): 30 versioni numerate in tre giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–3.4 (8–9 dicembre 2026)
+## Versioni 2.7–3.9 (8–9 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 3.9 | 9 dic, 19:20 | Totale della giornata: nei riquadri di carboidrati, proteine e grassi compare anche la quantità in **g/kg** di peso corporeo (dal peso dei Parametri personali; senza peso, un promemoria). |
+| 3.8 | 9 dic, 19:15 | Grafico dell'andamento nella giornata a **linee curve** (monotone, senza oscillazioni sotto lo zero) con quattro serie su un solo asse in kcal: calorie totali e calorie da carboidrati, proteine e grassi; legenda e dettaglio al passaggio con grammi e kcal di ciascun macronutriente. |
+| 3.7 | 9 dic, 19:10 | Valori nutrizionali sempre nell'ordine kcal, carboidrati, proteine, grassi (poi zuccheri, saturi, fibre, sale) in tutta l'app: griglia ed esportazione dei pasti, riepiloghi, legende delle torte, riquadri e ripartizione del totale, obiettivi, parametri personali, dispensa, mappatura del file Excel e colonne delle viste SQL. |
+| 3.6 | 9 dic, 19:20 | Parametri personali: **schemi dietetici** pronti (Base, Allenamento 2h, 3h, 4h+) con CHO, PRO, FAT in g/die e g/kg e kcal; **Applica** imposta calorie e ripartizione dei macronutrienti, in grammi al giorno o calcolati sul peso (g/kg × peso), con Annulla. Accanto alle percentuali compaiono i grammi equivalenti. Corretto un allargamento della pagina Anagrafiche su iPhone. Schema database 6. |
+| 3.5 | 9 dic, 19:05 | Nuova sezione **Parametri personali** nelle Anagrafiche: sesso, età, altezza e peso con metabolismo basale (Mifflin-St Jeor) e IMC; obiettivi di calorie, ripartizione di proteine, carboidrati e grassi, massimo di zuccheri e sale, minimo di fibre. Nel totale della giornata, riquadro **Obiettivi personali** con consumato, obiettivo, barra e scostamento. Schema database 5 (tabella `profilo`). |
 | 3.4 | 9 dic, 13:20 | Smartphone: ogni alimento del pasto torna su una sola riga con tutte le colonne; la tabella scorre in orizzontale con il nome fisso a sinistra; intestazioni ordinabili anche da telefono (tolti il pulsante "+" e il menu "Ordina per"). |
 | 3.3 | 9 dic, 12:55 | Selezione da anagrafica: aggiunta l'opzione **Valori Riferimento** accanto a Generico; con entrambe attive valgono tutte e due le marche. |
 | 3.2 | 9 dic, 12:46 | Suggerimenti di ricerca: tolta l'indicazione "in uso / non in uso"; resta il pallino rosso/verde. |
@@ -65,10 +70,12 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 4. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 6. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 6 | 3.6 | `profilo.schema_dietetico` (base, all2, all3, all4; NULL = obiettivi personalizzati) e `profilo.schema_su_peso` (1 = grammi calcolati in g/kg sul peso). |
+| 5 | 3.5 | Tabella `profilo` (una riga): sesso, età, altezza, peso, calorie obiettivo, percentuali di proteine, carboidrati e grassi, massimo di zuccheri e sale, minimo di fibre. |
 | 4 | 2.2 | `dispensa.rimanenza` (grammi o ml rimasti; NULL = confezione intera), `voce.scalato` (grammi già scalati con Aggiorna Dispensa); la vista `v_dispensa` espone la rimanenza. |
 | 3 | 1.8 | `dispensa.eliminato` (data e ora di eliminazione; NULL = in dispensa); `v_dispensa` mostra solo gli articoli non eliminati. |
 | 2 | prima della 1.0 | Tabelle `meta`, `pasto`, `alimento`, `dispensa`, `giornata`, `voce` e viste `v_dispensa`, `v_voce`, `v_totale_pasto`, `v_totale_giornata`; giornate generiche con nome facoltativo e scheda 1/2. |
