@@ -1,15 +1,17 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 10 dicembre 2026 · versione corrente 6.1
+Aggiornato al 10 dicembre 2026 · versione corrente 6.3
 
-KCalc è alla versione 6.1 (10 dicembre 2026): 52 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 6.3 (10 dicembre 2026): 54 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–6.1 (8–10 dicembre 2026)
+## Versioni 2.7–6.3 (8–10 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 6.3 | 10 dic, 21:00 | Report PDF: la giornata è quella della scheda da cui lo crei (Giornata 1 o 2), senza finestra di scelta; accanto al pulsante “Report PDF” c’è il flag “con Allenamento”, attivo per impostazione predefinita. |
+| 6.2 | 10 dic, 20:45 | **Report PDF** della giornata alimentare: pulsante “Report PDF…” nel totale della giornata, con scelta della giornata (Giornata 1, Giornata 2 o una giornata salvata) e dell’allenamento. Il PDF (A4) riporta totale e obiettivi (consumato, obiettivo, differenza, % e g/kg), ripartizione per pasto, i pasti con gli alimenti (quantità, unità, grammi, kcal, CHO, PRO, FAT, zuccheri, sale, fibre) e l’allenamento (durata, potenza, CHO Pre-In g/h con il calcolo, pasti Pre-In e Post). |
 | 6.1 | 10 dic, 19:15 | Correzione della 6.0: nella testata della scheda Allenamento si inseriscono **durata** (h:mm) e **potenza media** (W) dell'allenamento; il riepilogo calcola i carboidrati del pasto Pre-In **per ora** (g/h) invece che per kg, con la nota del calcolo (CHO Pre-In ÷ durata in ore). Schema database 15. |
 | 6.0 | 10 dic, 19:00 | Riepilogo della scheda Allenamento: carboidrati del pasto Pre-In per kg di peso (g/kg), con la nota del calcolo (CHO Pre-In in g ÷ peso dei Parametri personali). Senza peso indica dove inserirlo. |
 | 5.9 | 10 dic, 18:45 | Nuova dispensa **Integratori**: si carica da un terzo foglio facoltativo del file Excel, con la stessa struttura della Dispensa e collegato all'anagrafica alimenti tramite il barcode (abbinamento di fogli e colonne ricordato come gli altri). In Anagrafiche ha una sezione propria con griglia, ricerca, filtri, conteggio, In uso, rimanenza, UdC ed Elimina; nel riquadro di aggiunta è una nuova fonte "Integratori" accanto a Dispensa e Anagrafica, con i filtri Stato d'uso e Dispensa di appartenenza. Aggiorna Dispensa scala anche gli integratori usati nella giornata. Schema database 14. |

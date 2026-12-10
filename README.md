@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **6.1** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **6.3** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -20,6 +20,7 @@ Versione corrente: **6.1** (10 dicembre 2026) · [Storico delle versioni](STORIC
   - rimanenza in grammi, che **Aggiorna Dispensa** scala in base a quanto consumato nella giornata;
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.
 - **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, caricata da un foglio Integratori del file Excel; nella ricerca è una fonte a parte.
+- **Report PDF** della giornata della scheda aperta: totale e obiettivi, ripartizione per pasto, pasti con gli alimenti e, con il flag "con Allenamento" (attivo di default), l'allenamento. La libreria jsPDF si carica da cdnjs solo quando crei il report.
 - **Sincronizzazione con OneDrive**: un solo database su OneDrive, aggiornato da iPhone e dal computer, con avviso se un altro dispositivo ha salvato nel frattempo.
 - **Esportazione di un pasto** come tabella da incollare in Excel, Word o Outlook, oppure come file CSV.
 - **Smartphone**: impaginazione adatta all'iPhone; si installa sulla schermata Home come app (PWA).

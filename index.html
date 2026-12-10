@@ -246,6 +246,9 @@ body.view-tr .train-page{display:block}
 body.view-tr #day{display:none}
 body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .tr-grid .tr-tot th,.tr-grid .tr-tot td{font-weight:700;border-top:1px solid var(--line)}
+.pdf-grp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
 .tr-in{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 12px}
 .tr-in .pf input{width:84px}
 .tr-kg{margin:10px 0 0;display:flex;flex-direction:column;gap:2px}
@@ -1259,6 +1262,7 @@ function renderDay(){
     <div>
       <div class="day-tools">
         <button class="btn small" type="button" data-act="saveAs">Salva con nome…</button>
+        <span class="pdf-grp"><button class="btn small" type="button" data-act="pdf">Report PDF</button><label class="chk"><input type="checkbox" id="pdfTr"${pdfWithTr?" checked":""}> con Allenamento</label></span>
         <button class="btn small ghost" type="button" data-act="clearDay">Svuota giornata</button>
         <button class="btn small" type="button" data-act="copyDay">Copia nella giornata ${2-cur}</button>
         <button class="btn small" type="button" data-act="markUso" title="Segna come in uso gli articoli della dispensa usati in questa giornata e scala i grammi consumati dalla rimanenza">Aggiorna Dispensa</button>
@@ -1439,6 +1443,100 @@ function exportMeal(m){
     b.querySelector('[data-c="n"]').onclick=hideBar;
     b.querySelector('[data-c="c"]').focus();
   });
+}
+/* ---------- report PDF della giornata ---------- */
+let pdfWithTr=true;   // flag “con Allenamento” accanto al pulsante del report
+async function pdfDialog(){
+  // la giornata è quella della scheda da cui si chiama il report
+  const D=days[cur], title=D.name?D.name:`Giornata ${cur+1}`, withTr=pdfWithTr;
+  const report=(text,err)=>showBar(`<span${err?' class="msg-err"':""}>${esc(text)}</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},err?10000:6000);
+  showBar(`<span>Creo il PDF di ${esc(title)}${withTr?" con l’allenamento":""}…</span>`,"status",()=>{});
+  let bytes;
+  try{const J=await loadPdf(); bytes=buildDayPdf(J,D,title,withTr);}
+  catch(e){report("Non riesco a creare il PDF: controlla la connessione (serve la libreria jsPDF) e riprova.",true);return;}
+  hideBar();
+  await saveFile(`KCalc - Report - ${title}.pdf`.replace(/[\\/:*?"<>|]+/g,"-"),bytes,report);
+}
+function buildDayPdf(JsPDF,D,title,withTr){
+  // i font standard del PDF non hanno alcuni segni tipografici: li semplifico
+  const T=x=>String(x??"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/[^\x00-\xFF]/g,"");
+  const n1=(v,d)=>fmt(+v||0,d);
+  const doc=new JsPDF({unit:"mm",format:"a4"}), W=doc.internal.pageSize.getWidth(), M=14;
+  const INK=[29,42,35], INK2=[86,101,92], ACC=[46,106,78];
+  let y=M;
+  const need=h=>{if(y+h>doc.internal.pageSize.getHeight()-16){doc.addPage();y=M;}};
+  const h1=t=>{doc.setFont("helvetica","bold");doc.setFontSize(17);doc.setTextColor(...INK);doc.text(T(t),M,y+5);y+=9;};
+  const h2=t=>{need(16);y+=3;doc.setFont("helvetica","bold");doc.setFontSize(12.5);doc.setTextColor(...ACC);doc.text(T(t),M,y+4);y+=7;};
+  const h3=t=>{need(14);doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(T(t),M,y+4);y+=6;};
+  const para=(t,sz=9,col=INK2)=>{doc.setFont("helvetica","normal");doc.setFontSize(sz);doc.setTextColor(...col);const L=doc.splitTextToSize(T(t),W-2*M);need(L.length*sz*0.42+2);doc.text(L,M,y+3.2);y+=L.length*sz*0.42+2;};
+  const table=(head,body,foot,o={})=>{
+    if(body.length<=8)need(8+(body.length+(foot?2:1))*6.2);   // le tabelle brevi non si spezzano tra due pagine
+    const cols=Object.assign({0:{halign:"left"}},o.cols||{});
+    doc.autoTable({startY:y,margin:{left:M,right:M},head:[head.map(T)],body:body.map(r=>r.map(T)),foot:foot?[foot.map(T)]:undefined,showFoot:"lastPage",
+      theme:"grid",styles:{font:"helvetica",fontSize:o.fs||8.5,cellPadding:1.4,textColor:INK,lineColor:[211,219,210],lineWidth:0.15,halign:"right",valign:"middle"},
+      headStyles:{fillColor:[233,238,231],textColor:INK,fontStyle:"bold"},footStyles:{fillColor:[243,245,241],textColor:INK,fontStyle:"bold"},
+      columnStyles:cols,didParseCell:d=>{if(d.section!=="body")d.cell.styles.halign=(cols[d.column.index]||{}).halign||"right";if(o.cell)o.cell(d);}});
+    y=doc.lastAutoTable.finalY+4;
+  };
+  const NH=["kcal","CHO g","PRO g","FAT g"], nv=t=>[n1(t.kcal,0),n1(t.carb,1),n1(t.prot,1),n1(t.fat,1)];
+  const itemRows=L=>L.map(it=>{
+    const f=foodById(it.fid), n=itemNutr(it), tr=isTrainFood(f);
+    const u=it.mode==="u"&&f&&f.gCons>0?(tr?"porzione":`${f.uCons||"unità"} (${n1(f.gCons,1)} g)`):"grammi";
+    return [f?(f.desc||f.label):"Articolo non più presente",qtyStr(it.qty),u,tr?"-":n1(n.g,0),...nv(n),n1(n.zucc,1),n1(n.sale,2),n1(n.fibre,1)];
+  });
+  const IH=["Alimento","Quantità","Unità","g",...NH,"Zucch. g","Sale g","Fibre g"];
+  const ICOL={1:{cellWidth:14},2:{halign:"left",cellWidth:26},3:{cellWidth:11}};
+  const mealSection=(list)=>{
+    const empty=[];
+    list.forEach(({name,L})=>{
+      if(!L.length){empty.push(name);return;}
+      const t=sum(L.map(itemNutr));
+      h3(`${name} - ${n1(t.kcal,0)} kcal`);
+      table(IH,itemRows(L),["Totale","","","",...nv(t),n1(t.zucc,1),n1(t.sale,2),n1(t.fibre,1)],{fs:8,cols:ICOL});
+    });
+    if(empty.length)para(`Senza alimenti: ${empty.join(", ")}.`);
+  };
+  // testata
+  const now=new Date();
+  h1("Report della giornata alimentare");
+  doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(...INK);doc.text(T(title),M,y+3);y+=6;
+  para(`Creato il ${now.toLocaleDateString("it-IT")} alle ${now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})} con KCalc ${APP_VERSION}.`,8.5);
+  const sc=SCHEMI.find(x=>x.id===prof.schema);
+  const pl=[prof.peso>0?`peso ${n1(prof.peso,1)} kg`:"",sc?`schema ${sc.l}, fattore ${n1(effFactor(),2)}`:""].filter(Boolean);
+  if(pl.length)para(`Parametri personali: ${pl.join(" · ")}.`,8.5);
+  // totale e obiettivi
+  const per=MEALS.map(m=>({name:m.name,L:D.meals[m.id]||[]})), tot=sum(per.map(x=>sum(x.L.map(itemNutr)))), G=effGoals();
+  h2("Totale e obiettivi");
+  const goal=[G.K,G.c,G.p,G.f], hasG=goal.some(v=>v!=null&&v>0), cv=[tot.kcal,tot.carb,tot.prot,tot.fat];
+  const rows=[["Consumato",...nv(tot)]];
+  if(hasG){
+    rows.push(["Obiettivo",...goal.map((v,i)=>v!=null?n1(v,i?1:0):"-")]);
+    rows.push(["Differenza",...goal.map((v,i)=>v!=null?(cv[i]-v>0?"+":"")+n1(cv[i]-v,i?1:0):"-")]);
+    rows.push(["% dell'obiettivo",...goal.map((v,i)=>v>0?n1(cv[i]/v*100,0)+" %":"-")]);
+  }
+  if(prof.peso>0)rows.push(["g/kg di peso","",n1(tot.carb/prof.peso,2),n1(tot.prot/prof.peso,2),n1(tot.fat/prof.peso,2)]);
+  table(["",...NH],rows,null,{fs:9,cell:d=>{if(d.section==="body"&&d.row.index===0)d.cell.styles.fontStyle="bold";}});
+  if(!hasG)para("Nessun obiettivo impostato nei Parametri personali.");
+  para(`Inoltre: zuccheri ${n1(tot.zucc,1)} g, grassi saturi ${n1(tot.satur,1)} g, fibre ${n1(tot.fibre,1)} g, sale ${n1(tot.sale,2)} g; ${n1(tot.g,0)} g di alimenti.`);
+  h3("Ripartizione per pasto");
+  table(["Pasto",...NH,"% kcal"],per.map(x=>{const t=sum(x.L.map(itemNutr));return [x.name,...nv(t),tot.kcal>0?n1(t.kcal/tot.kcal*100,0)+" %":"-"];}),["Totale",...nv(tot),tot.kcal>0?"100 %":"-"],{fs:9});
+  // pasti
+  h2("Pasti con alimenti");
+  mealSection(per);
+  // allenamento
+  if(withTr){
+    h2("Allenamento");
+    const tp=TMEALS.map(m=>({name:m.name,L:trDay.meals[m.id]})), tt=sum(tp.map(x=>sum(x.L.map(itemNutr)))), pre=sum(tp[0].L.map(itemNutr));
+    para([trDay.dur>0?`Durata ${fmtDur(trDay.dur)} h`:"Durata non indicata",trDay.pw>0?`potenza media ${trDay.pw} W`:"potenza media non indicata"].join(" · ")+".",9,INK);
+    if(trDay.dur>0){const h=trDay.dur/60;para(`CHO Pre-In: ${n1(pre.carb/h,1)} g/h. Calcolo: ${n1(pre.carb,1)} g di carboidrati del pasto Pre-In ÷ ${fmtDur(trDay.dur)} h di allenamento (${n1(h,2)} h) = ${n1(pre.carb/h,1)} g/h.`,9,INK);}
+    table(["Pasto",...NH],tp.map(x=>[x.name,...nv(sum(x.L.map(itemNutr)))]),["Totale",...nv(tt)],{fs:9});
+    mealSection(tp);
+  }
+  // piè di pagina
+  const N=doc.internal.getNumberOfPages();
+  for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...INK2);
+    const H=doc.internal.pageSize.getHeight();doc.text(T(`KCalc - ${title}`),M,H-8);doc.text(`Pagina ${i} di ${N}`,W-M,H-8,{align:"right"});}
+  return new Uint8Array(doc.output("arraybuffer"));
 }
 const mOpen=new Set();   // righe aperte con “+” su smartphone
 const moreBtn=(key,what)=>{const o=mOpen.has(key);return `<td class="more"><button type="button" class="more-btn" data-more="${key}" aria-expanded="${o}" aria-label="${o?"Nascondi":"Mostra"} carboidrati, proteine, grassi, zuccheri, sale e fibre di ${esc(what)}">${o?"−":"+"}</button></td>`;};
@@ -2206,7 +2304,7 @@ async function saveFile(filename,text,report){
   }
 }
 /* salvataggio fuori da claude.ai: scelta della cartella sul computer, menu Condividi su iPhone, altrimenti download */
-const mimeOf=n=>/\.csv$/i.test(n)?"text/csv":/\.zip$/i.test(n)?"application/zip":/\.(sqlite3?|db)$/i.test(n)?"application/vnd.sqlite3":"application/octet-stream";
+const mimeOf=n=>/\.pdf$/i.test(n)?"application/pdf":/\.csv$/i.test(n)?"text/csv":/\.zip$/i.test(n)?"application/zip":/\.(sqlite3?|db)$/i.test(n)?"application/vnd.sqlite3":"application/octet-stream";
 async function saveLocal(filename,data,report){
   const type=mimeOf(filename), blob=new Blob([data],{type});
   const ext=filename.slice(filename.lastIndexOf("."));
@@ -2214,7 +2312,7 @@ async function saveLocal(filename,data,report){
   // Edge e Chrome sul computer: si sceglie dove salvare, anche la cartella OneDrive, sovrascrivendo il file
   if(!touch&&typeof window.showSaveFilePicker==="function"&&window.self===window.top){
     try{
-      const h=await window.showSaveFilePicker({suggestedName:filename,types:[{description:ext===".csv"?"Tabella CSV":ext===".zip"?"Database SQLite compresso":"Database SQLite",accept:{[type]:[ext]}}]});
+      const h=await window.showSaveFilePicker({suggestedName:filename,types:[{description:ext===".pdf"?"Documento PDF":ext===".csv"?"Tabella CSV":ext===".zip"?"Database SQLite compresso":"Database SQLite",accept:{[type]:[ext]}}]});
       const w=await h.createWritable(); await w.write(blob); await w.close();
       report(`File ${h.name} salvato.`,false); return h.name;
     }catch(e){
@@ -2257,6 +2355,13 @@ function setDayMsg(text,err){dayMsg={text,err:!!err};renderDay();}
 
 /* ---------- database SQLite (sql.js) ---------- */
 const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
+const JSPDF_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const JSPDF_AT_URL="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js";
+let pdfP=null;
+function loadPdf(){
+  if(!pdfP)pdfP=(window.jspdf?Promise.resolve():loadScript(JSPDF_URL)).then(()=>loadScript(JSPDF_AT_URL)).then(()=>window.jspdf.jsPDF).catch(e=>{pdfP=null;throw e;});
+  return pdfP;
+}
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
 const DB_FORMAT="giornata-alimentare", DB_SCHEMA=15;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
@@ -3058,12 +3163,13 @@ $("#tabs").addEventListener("keydown",e=>{
   if(nx==="tr")openTrain(); else switchDay(+nx);
   $("#tab-"+nx).focus();
 });
-$("#day").addEventListener("change",e=>{if(e.target.id==="archSel")archSelIdx=+e.target.value;});
+$("#day").addEventListener("change",e=>{if(e.target.id==="archSel")archSelIdx=+e.target.value;if(e.target.id==="pdfTr")pdfWithTr=e.target.checked;});
 $("#day").addEventListener("click",e=>{
   if(e.target.closest("#dayToggle")){collapsed.__day=!collapsed.__day;save();renderDay();$("#dayToggle").focus();return;}
   const act=e.target.closest("[data-act]"); if(!act)return;
   const a=act.dataset.act;
   if(a==="clearDay"){clearCurrentDay();return;}
+  if(a==="pdf"){pdfDialog();return;}
   if(a==="copyDay"){
     if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: non c’è nulla da copiare.",true);return;}
     const o=1-cur, target=days[o];
@@ -3152,7 +3258,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="6.1", APP_DATE="2026-12-10T19:15";
+const APP_VERSION="6.3", APP_DATE="2026-12-10T21:00";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
