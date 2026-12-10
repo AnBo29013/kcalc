@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **3.9** (9 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **4.0** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -18,6 +18,7 @@ Versione corrente: **3.9** (9 dicembre 2026) · [Storico delle versioni](STORICO
   - griglia ordinabile con scadenze evidenziate e conteggio delle confezioni (Num, Tot);
   - rimanenza in grammi, che **Aggiorna Dispensa** scala in base a quanto consumato nella giornata;
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.
+- **Sincronizzazione con OneDrive**: un solo database su OneDrive, aggiornato da iPhone e dal computer, con avviso se un altro dispositivo ha salvato nel frattempo.
 - **Esportazione di un pasto** come tabella da incollare in Excel, Word o Outlook, oppure come file CSV.
 - **Smartphone**: impaginazione adatta all'iPhone; si installa sulla schermata Home come app (PWA).
 
@@ -82,10 +83,22 @@ KCalc legge un file `.xlsx` con due fogli, collegati dal **barcode**. I fogli e 
 
 Lo schema del database (versione 6) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
+## Sincronizzazione con OneDrive
+
+Da GitHub Pages KCalc può leggere e scrivere il database direttamente nel tuo OneDrive personale, nella cartella `App/KCalc` (in inglese `Apps/KCalc`). È il modo per avere un solo `KCalc.sqlite` aggiornato da iPhone, dove il browser non può sovrascrivere un file salvato.
+
+1. Registra l'app una volta in [Microsoft Entra](https://entra.microsoft.com) con il tuo account Microsoft personale: **Registrazioni app → Nuova registrazione**, nome `KCalc`, tipi di account **Solo account Microsoft personali**.
+2. Aggiungi l'URI di reindirizzamento di tipo **Applicazione a pagina singola (SPA)** con l'indirizzo esatto del sito, per esempio `https://<utente>.github.io/<repository>/`.
+3. In KCalc, pagina **Anagrafiche → OneDrive**, incolla l'**ID applicazione (client)** e premi **Collega OneDrive**. Ripeti l'accesso su ogni dispositivo.
+
+Con OneDrive collegato, **Salva** aggiorna il file su OneDrive. Prima di scrivere KCalc controlla che nessun altro dispositivo abbia salvato dopo l'ultima apertura; in quel caso avvisa e chiede conferma. All'apertura segnala se su OneDrive c'è una versione più recente.
+
+L'accesso usa OAuth 2.0 con PKCE direttamente dal browser, senza server intermedi, e chiede solo il permesso sulla cartella dell'app (`Files.ReadWrite.AppFolder`). I token restano nel browser del dispositivo; **Scollega** li cancella. Microsoft rinnova l'accesso per circa 24 ore: dopo, KCalc ripete l'accesso in automatico, di solito senza chiedere la password.
+
 ## Requisiti
 
 - Un browser recente: Safari su iOS, oppure Chrome, Edge o Firefox su computer.
-- Connessione a internet all'apertura, per caricare tre librerie da CDN:
+- Connessione a internet all'apertura, per caricare tre librerie da CDN (e per OneDrive, se collegato):
 
 | Libreria | Versione | Uso | Licenza |
 | --- | --- | --- | --- |

@@ -1,15 +1,16 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 9 dicembre 2026 · versione corrente 3.9
+Aggiornato al 10 dicembre 2026 · versione corrente 4.0
 
-KCalc è alla versione 3.9 (9 dicembre 2026): 30 versioni numerate in tre giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 4.0 (10 dicembre 2026): 31 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–3.9 (8–9 dicembre 2026)
+## Versioni 2.7–4.0 (8–10 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 4.0 | 10 dic, 10:00 | **Sincronizzazione con OneDrive** tramite Microsoft Graph: accesso con account Microsoft personale (OAuth 2.0 con PKCE, senza server), un solo database `App/KCalc/KCalc.sqlite` aggiornato da "Salva" su iPhone e computer. Controllo delle versioni con eTag: avviso se un altro dispositivo ha salvato dopo l'ultima apertura e richiesta di conferma prima di sovrascrivere. Funziona dalla versione su GitHub Pages. |
 | 3.9 | 9 dic, 19:20 | Totale della giornata: nei riquadri di carboidrati, proteine e grassi compare anche la quantità in **g/kg** di peso corporeo (dal peso dei Parametri personali; senza peso, un promemoria). |
 | 3.8 | 9 dic, 19:15 | Grafico dell'andamento nella giornata a **linee curve** (monotone, senza oscillazioni sotto lo zero) con quattro serie su un solo asse in kcal: calorie totali e calorie da carboidrati, proteine e grassi; legenda e dettaglio al passaggio con grammi e kcal di ciascun macronutriente. |
 | 3.7 | 9 dic, 19:10 | Valori nutrizionali sempre nell'ordine kcal, carboidrati, proteine, grassi (poi zuccheri, saturi, fibre, sale) in tutta l'app: griglia ed esportazione dei pasti, riepiloghi, legende delle torte, riquadri e ripartizione del totale, obiettivi, parametri personali, dispensa, mappatura del file Excel e colonne delle viste SQL. |

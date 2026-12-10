@@ -375,6 +375,12 @@ body.view-ana .only-day{display:none!important}
 .dbbar .db-title b{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:17px;color:var(--ink)}
 .dbbar .db-act{display:flex;flex-wrap:wrap;gap:8px}
 .dbbar .db-msg{flex-basis:100%;margin:0}
+.odbar .err{color:var(--danger)}
+.od-cid input{min-width:0;flex:1 1 300px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.od-help{font-size:13px;margin-top:4px}
+.od-help summary{cursor:pointer;color:var(--accent);font-weight:600}
+.od-help ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.od-help code{font-size:12px;word-break:break-all;background:var(--surface-2);padding:1px 4px;border-radius:4px}
 .chip.dirty{background:var(--warn-bg);color:var(--warn)}
 .chip.clean{background:var(--surface-2);color:var(--ink-2)}
 .day-tools select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);max-width:100%}
@@ -482,6 +488,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
     <h2 class="ana-title" id="anaTitle" tabindex="-1">Anagrafiche</h2>
     <p class="ana-intro">Database SQLite, file Excel di anagrafica e dispensa, consultazione e modifica della dispensa.</p>
     <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
+    <section class="dbbar odbar" id="odbar" aria-label="OneDrive"></section>
     <section class="ana-box prof" id="profile" aria-label="Parametri personali"></section>
     <section class="ana-box" aria-labelledby="xlsTitle">
       <div class="ana-head">
@@ -2317,7 +2324,8 @@ function renderDbBar(){
       <div class="db-title"><b>Database SQLite</b>${dbState.name?(dirty?`<span class="chip dirty">file da aggiornare</span>`:`<span class="chip clean">file aggiornato</span>`):""}</div>
       ${sess?`<span>${sess}</span>`:""}
       <span>${dbState.name?`File <strong>${esc(dbState.name)}</strong>${when?`, salvato il ${esc(when)}`:""}. ${
-          fileHandle?"“Salva” lo aggiorna direttamente."
+          odLinked()?"“Salva” aggiorna il database su OneDrive."
+          :fileHandle?"“Salva” lo aggiorna direttamente."
           :canFS()?"Per aggiornarlo con “Salva”, aprilo con “Apri database”."
           :"“Salva” ne crea una copia aggiornata da mettere al posto di questa."}`
         :`Per avere i dati anche sugli altri dispositivi, usa “Salva come…” e scegli il tuo OneDrive.`}</span>
@@ -2343,12 +2351,187 @@ function renderDbBar(){
   const bd=$("#daySave .badge");
   if(bd){bd.hidden=!(dirty||autoErr);bd.textContent=autoErr?"errore di salvataggio":"da salvare";
     $("#daySave").disabled=!!dbBusy;
-    $("#daySave").title=dbState.name?`Salva i dati correnti in ${dbState.name}`:"Nessun database aperto: scegli dove salvarlo";}
+    $("#daySave").title=odLinked()?"Salva i dati correnti su OneDrive":dbState.name?`Salva i dati correnti in ${dbState.name}`:"Nessun database aperto: scegli dove salvarlo";}
   // nella pagina delle giornate l'esito del salvataggio compare nella barra in basso
   if(dbMsg!==dbNoted){dbNoted=dbMsg;if(dbMsg&&view==="day"&&typeof showBar==="function"){
     showBar(`<span${dbMsg.err?' class="msg-err"':""}>${esc(dbMsg.text)}</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},dbMsg.err?12000:6000);
   }}
   el.querySelector("#dbSaveAs").onclick=()=>saveDbAs(false);
+}
+/* ---------- OneDrive: database condiviso tra i dispositivi tramite Microsoft Graph ----------
+   Accesso con account Microsoft personale (OAuth 2.0 con PKCE, nessun server); il file è
+   Apps/KCalc/KCalc.sqlite nel OneDrive dell'utente. L'eTag dell'ultima lettura o scrittura impedisce
+   di sovrascrivere senza avviso le modifiche salvate da un altro dispositivo. */
+const OD_AUTH="https://login.microsoftonline.com/consumers/oauth2/v2.0";
+const OD_SCOPE="Files.ReadWrite.AppFolder offline_access";
+const OD_ITEM="https://graph.microsoft.com/v1.0/me/drive/special/approot:/KCalc.sqlite";
+const OD_NAME="OneDrive · KCalc.sqlite", OD_KEY="kcalc-onedrive";
+let od=(()=>{try{return JSON.parse(localStorage.getItem(OD_KEY))||{};}catch(e){return {};}})();
+let odBusy="", odMsg=null, odNewer=null;   // odNewer: versione più recente trovata su OneDrive
+const odStore=()=>{try{localStorage.setItem(OD_KEY,JSON.stringify(od));}catch(e){}};
+const odRedirect=()=>location.origin+location.pathname;
+const odSupported=()=>window.self===window.top&&location.protocol==="https:"&&!!(window.crypto&&crypto.subtle);
+const odLinked=()=>odSupported()&&!!(od.cid&&od.rt);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const odWhen=iso=>iso?new Date(iso).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+// accesso Microsoft: la pagina passa al login e torna qui con ?code=…; “after” è l'azione da riprendere
+async function odLogin(after,silent){
+  try{await autosave();}catch(e){}
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48))), st=b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+  try{sessionStorage.setItem("kcalc-od-pkce",JSON.stringify({v,st,after:after||"",silent:!!silent}));}catch(e){}
+  const q=new URLSearchParams({client_id:od.cid,response_type:"code",redirect_uri:odRedirect(),scope:OD_SCOPE,
+    code_challenge:ch,code_challenge_method:"S256",state:st,response_mode:"query"});
+  if(silent)q.set("prompt","none");
+  location.assign(`${OD_AUTH}/authorize?${q}`);
+}
+async function odToken(body){
+  const r=await fetch(`${OD_AUTH}/token`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({client_id:od.cid,scope:OD_SCOPE,...body})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.access_token)throw new Error(j.error_description||j.error||`errore ${r.status}`);
+  od.at=j.access_token; od.exp=Date.now()+Math.max(60,(+j.expires_in||3600)-120)*1000;
+  if(j.refresh_token)od.rt=j.refresh_token;
+  odStore();
+}
+async function odHandleRedirect(){
+  const p=new URLSearchParams(location.search); if(!p.has("code")&&!p.has("error"))return null;
+  let pk=null; try{pk=JSON.parse(sessionStorage.getItem("kcalc-od-pkce"));sessionStorage.removeItem("kcalc-od-pkce");}catch(e){}
+  history.replaceState(null,"",location.pathname+location.hash);
+  if(!pk||p.get("state")!==pk.st)return null;
+  if(p.has("error")){
+    // accesso silenzioso non possibile: si chiede l'accesso con la finestra di Microsoft
+    if(pk.silent&&/interaction_required|login_required|consent_required/.test(p.get("error"))){odLogin(pk.after,false);return "redirect";}
+    odMsg={err:true,text:`Accesso a OneDrive non riuscito: ${p.get("error_description")||p.get("error")}`};return null;
+  }
+  try{await odToken({grant_type:"authorization_code",code:p.get("code"),redirect_uri:odRedirect(),code_verifier:pk.v});
+    if(!pk.after)odMsg={err:false,text:"OneDrive collegato."}; return pk.after||"check";}
+  catch(e){odMsg={err:true,text:`Accesso a OneDrive non riuscito: ${e.message}`};return null;}
+}
+// token valido; se il rinnovo non riesce serve un nuovo accesso (con interactive=false si segnala soltanto)
+async function odAccess(after,interactive){
+  if(od.at&&od.exp>Date.now())return od.at;
+  if(od.rt){try{await odToken({grant_type:"refresh_token",refresh_token:od.rt});return od.at;}catch(e){}}
+  delete od.at; delete od.rt; odStore();
+  if(interactive)await odLogin(after,true);
+  return null;
+}
+async function odFetch(url,opt,after,interactive=true){
+  for(let k=0;k<2;k++){
+    const t=await odAccess(after,interactive); if(!t)return null;
+    const r=await fetch(url,{...opt,headers:{...((opt&&opt.headers)||{}),Authorization:"Bearer "+t}});
+    if(r.status!==401)return r;
+    delete od.at; odStore();
+  }
+  return null;
+}
+async function odMeta(after,interactive){
+  const r=await odFetch(OD_ITEM,{},after,interactive);
+  if(!r)return undefined;          // accesso da rifare
+  if(r.status===404)return null;   // nessun database su OneDrive
+  if(!r.ok)throw new Error(`errore ${r.status}`);
+  return r.json();
+}
+function setOdMsg(text,err){odMsg={text,err:!!err};renderOdBar();}
+// controllo all'apertura: su OneDrive c'è una versione salvata da un altro dispositivo?
+async function odCheck(){
+  if(!odLinked())return;
+  try{
+    const m=await odMeta("check",false);
+    if(m===undefined){renderOdBar();return;}
+    odNewer=m&&m.eTag!==od.eTag?{at:m.lastModifiedDateTime}:null;
+    renderOdBar();
+    if(odNewer&&view==="day"&&typeof showBar==="function")
+      showBar(`<span>Su OneDrive c’è un database più recente (salvato il ${esc(odWhen(odNewer.at))}).</span><button class="btn small primary" type="button" data-c="o">Apri da OneDrive</button><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",
+        b=>{b.querySelector('[data-c="o"]').onclick=()=>{hideBar();odOpen();};b.querySelector('[data-c="x"]').onclick=hideBar;},15000);
+  }catch(e){}
+}
+async function odOpen(){
+  if(odBusy||!odLinked())return;
+  odBusy="Lettura da OneDrive…"; odMsg=null; renderOdBar();
+  try{
+    const m=await odMeta("open",true);
+    if(m===undefined)return;
+    if(m===null){odBusy="";setOdMsg("Su OneDrive non c’è ancora un database: usa “Salva su OneDrive”.",false);return;}
+    const r=await fetch(m["@microsoft.graph.downloadUrl"]);
+    if(!r.ok)throw new Error(`errore ${r.status}`);
+    const file=new File([await r.arrayBuffer()],"KCalc.sqlite");
+    odBusy=""; renderOdBar();
+    openDbFile(file,null,()=>{
+      od.eTag=m.eTag; od.syncAt=new Date().toISOString(); odStore(); odNewer=null;
+      dbState={name:OD_NAME,sig:dataSig(),at:m.lastModifiedDateTime};
+      odMsg={err:false,text:`Database aperto da OneDrive (salvato il ${odWhen(m.lastModifiedDateTime)}).`};
+    });
+  }catch(e){odBusy="";setOdMsg(`Lettura da OneDrive non riuscita (${e.message}). Controlla la connessione e riprova.`,true);}
+}
+async function odSaveDb(force){
+  if(odBusy||dbBusy||!odLinked())return;
+  if(!hasData()){setDbMsg("Non c’è nulla da salvare: carica l’Excel o componi una giornata.",true);return;}
+  odBusy="Salvataggio su OneDrive…"; odMsg=null; renderOdBar(); await tick();
+  try{
+    const sig=dataSig(), {data,nVoci}=await dbData(false);
+    const h={"Content-Type":"application/octet-stream"};
+    if(!force){if(od.eTag)h["If-Match"]=od.eTag; else h["If-None-Match"]="*";}
+    const r=await odFetch(`${OD_ITEM}:/content`,{method:"PUT",headers:h,body:data},"save",true);
+    if(!r)return;
+    if(r.status===412){
+      odBusy=""; renderOdBar();
+      askConfirm(od.eTag?"Il database su OneDrive è stato modificato da un altro dispositivo dopo l’ultima apertura qui. Sovrascriverlo con i dati di questo dispositivo? In alternativa annulla e usa “Apri da OneDrive”."
+        :"Su OneDrive c’è già un database KCalc. Sovrascriverlo con i dati di questo dispositivo? In alternativa annulla e usa “Apri da OneDrive”.","Sovrascrivi",()=>odSaveDb(true));
+      return;
+    }
+    if(!r.ok)throw new Error(`errore ${r.status}`);
+    const j=await r.json();
+    od.eTag=j.eTag; od.syncAt=new Date().toISOString(); odStore(); odNewer=null;
+    dbState={name:OD_NAME,sig,at:j.lastModifiedDateTime||od.syncAt}; fileHandle=null; idbHandle(null);
+    odBusy=""; odMsg=null; dbMsg={err:false,text:savedText(OD_NAME,nVoci)}; save(); renderOdBar();
+  }catch(e){odBusy="";setOdMsg(`Salvataggio su OneDrive non riuscito (${e.message}). I dati restano salvati su questo dispositivo: riprova più tardi.`,true);}
+}
+function odUnlink(){
+  askConfirm("Scollegare OneDrive da questo dispositivo? Il database su OneDrive resta dov’è; qui “Salva” tornerà a usare i file.","Scollega",()=>{
+    const cid=od.cid; od={cid}; odStore(); odNewer=null;
+    if(dbState.name===OD_NAME)dbState={name:"",sig:"",at:""};
+    save(); setOdMsg("OneDrive scollegato.",false);
+  });
+}
+function renderOdBar(){
+  const el=$("#odbar"); if(!el)return;
+  const head=`<div class="db-title"><b>OneDrive</b>${odLinked()?`<span class="chip clean">collegato</span>`:""}${odNewer?`<span class="chip dirty">versione più recente su OneDrive</span>`:""}</div>`;
+  const msg=odBusy?`<p class="notice db-msg" role="status">${esc(odBusy)}</p>`:odMsg?`<p class="notice db-msg${odMsg.err?" err":""}" role="status">${esc(odMsg.text)}</p>`:"";
+  if(!odSupported()){
+    el.innerHTML=`<div class="db-info">${head}<span>La sincronizzazione con OneDrive funziona dalla versione pubblicata su GitHub Pages (indirizzo https), non dentro claude.ai né da file locale.</span></div>`;return;
+  }
+  const steps=`<details class="od-help"><summary>Come ottenere l’ID applicazione</summary><ol>
+      <li>Apri <b>entra.microsoft.com</b> con il tuo account Microsoft personale, poi <b>Registrazioni app → Nuova registrazione</b>. Se il portale chiede di creare una directory, creala: è gratuita.</li>
+      <li>Nome <b>KCalc</b>; tipi di account: <b>Solo account Microsoft personali</b>.</li>
+      <li>URI di reindirizzamento: piattaforma <b>Applicazione a pagina singola (SPA)</b>, indirizzo <code>${esc(odRedirect())}</code></li>
+      <li>Registra e copia qui l’<b>ID applicazione (client)</b>. Al primo accesso Microsoft chiede il consenso per la cartella <b>App/KCalc</b> del tuo OneDrive.</li>
+    </ol></details>`;
+  if(!od.cid){
+    el.innerHTML=`<div class="db-info">${head}<span>Collega il tuo OneDrive personale: “Salva” aggiorna un solo database, <strong>App/KCalc/KCalc.sqlite</strong>, da iPhone e dal computer.</span>${steps}</div>
+      <div class="db-act od-cid"><input type="text" id="odCid" placeholder="ID applicazione (client)" autocomplete="off" spellcheck="false" aria-label="ID applicazione (client)"><button class="btn small primary" type="button" id="odSet">Collega OneDrive</button></div>${msg}`;
+    el.querySelector("#odSet").onclick=()=>{
+      const v=el.querySelector("#odCid").value.trim();
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)){setOdMsg("L’ID applicazione ha la forma 00000000-0000-0000-0000-000000000000: copialo dalla pagina della registrazione.",true);return;}
+      od={cid:v.toLowerCase()}; odStore(); odLogin("check",false);
+    };
+    return;
+  }
+  if(!od.rt){
+    el.innerHTML=`<div class="db-info">${head}<span>${od.eTag?"L’accesso a OneDrive è scaduto: accedi di nuovo per sincronizzare.":"Accedi con il tuo account Microsoft per collegare OneDrive."}</span>${steps}</div>
+      <div class="db-act"><button class="btn small primary" type="button" id="odIn">Accedi a OneDrive</button><button class="btn small" type="button" id="odForget">Cambia ID applicazione</button></div>${msg}`;
+    el.querySelector("#odIn").onclick=()=>odLogin("check",false);
+    el.querySelector("#odForget").onclick=()=>{od={};odStore();renderOdBar();};
+    return;
+  }
+  el.innerHTML=`<div class="db-info">${head}<span>${od.syncAt?`Ultima sincronizzazione da questo dispositivo: ${esc(odWhen(od.syncAt))}.`:"Nessuna sincronizzazione ancora da questo dispositivo."} “Salva” aggiorna <strong>App/KCalc/KCalc.sqlite</strong>.</span>
+      ${odNewer?`<span class="err">Su OneDrive c’è un database salvato il ${esc(odWhen(odNewer.at))} da un altro dispositivo: aprilo prima di modificare qui.</span>`:""}</div>
+    <div class="db-act"><button class="btn small${odNewer?" primary":""}" type="button" id="odOpen"${odBusy?" disabled":""}>Apri da OneDrive</button>
+      <button class="btn small${odNewer?"":" primary"}" type="button" id="odSave"${odBusy?" disabled":""}>Salva su OneDrive</button>
+      <button class="btn small ghost" type="button" id="odOff">Scollega</button></div>${msg}`;
+  el.querySelector("#odOpen").onclick=odOpen;
+  el.querySelector("#odSave").onclick=()=>odSaveDb(false);
+  el.querySelector("#odOff").onclick=odUnlink;
 }
 function dbFileNames(){
   const base="KCalc";   // il database prende sempre il nome dell'applicazione
@@ -2399,6 +2582,7 @@ async function writeTo(h){
 // Salva: aggiorna il database aperto
 async function saveDb(){
   if(dbBusy)return;
+  if(odLinked())return odSaveDb(false);
   if(!hasData()){setDbMsg("Non c’è nulla da salvare: carica l’Excel o componi una giornata.",true);return;}
   if(fileHandle&&canFS()){
     if(!(await canWrite(fileHandle))){setDbMsg(`Permesso di scrittura su ${fileHandle.name} non concesso: usa “Salva come…”.`,true);return;}
@@ -2444,7 +2628,7 @@ async function saveDbAs(fromSave){
     dbState=prev; dbBusy=""; setDbMsg("Il motore SQLite non si è caricato: controlla la connessione e riprova.",true);
   }
 }
-async function openDbFile(file,handle){
+async function openDbFile(file,handle,onOk){
   const go=async()=>{
     dbBusy=`Apertura di ${file.name}…`; dbMsg=null; renderDbBar();
     try{
@@ -2465,8 +2649,9 @@ async function openDbFile(file,handle){
       dbBusy="";
       dbState={name:file.name,sig:dataSig(),at:r.salvato||""};
       fileHandle=handle||null; idbHandle(fileHandle);
-      dbMsg={err:false,text:`Aperto ${file.name}: ${r.nAli} alimenti, ${r.nDis} articoli di dispensa, ${r.nSaved===1?"1 giornata salvata":`${r.nSaved} giornate salvate`}.${mapping?" Applicata anche la mappatura salvata nel database.":""}`};
-      save(); renderAll();
+      if(onOk)onOk();
+      dbMsg={err:false,text:`Aperto ${onOk?"da OneDrive":file.name}: ${r.nAli} alimenti, ${r.nDis} articoli di dispensa, ${r.nSaved===1?"1 giornata salvata":`${r.nSaved} giornate salvate`}.${mapping?" Applicata anche la mappatura salvata nel database.":""}`};
+      save(); renderAll(); renderOdBar();
     }catch(err){
       dbBusy="";
       const m=err&&err.message;
@@ -2637,7 +2822,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="3.9", APP_DATE="2026-12-09T19:20";
+const APP_VERSION="4.0", APP_DATE="2026-12-10T10:00";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
@@ -2649,7 +2834,7 @@ const APP_VERSION="3.9", APP_DATE="2026-12-09T19:20";
 // apertura: la sessione corrente si legge dal database SQLite salvato nel browser
 buildMeals(); setupAdder();
 document.body.classList.add("booting");
-dbBusy="Apertura del database…"; renderAll(); renderDbBar();
+dbBusy="Apertura del database…"; renderAll(); renderDbBar(); renderOdBar();
 (async()=>{
   let migrated=false;
   try{
@@ -2672,6 +2857,15 @@ dbBusy="Apertura del database…"; renderAll(); renderDbBar();
     if(!autoErr){clearLegacy();dbMsg={err:false,text:"I dati salvati in precedenza in questo browser sono stati spostati nel database SQLite."};renderDbBar();}
   }
   if(ready)getZip().catch(()=>{});   // pronto per gli .zip
+  // OneDrive: ritorno dall'accesso Microsoft e controllo della versione su OneDrive
+  if(ready&&odSupported()){
+    const after=await odHandleRedirect();
+    if(after==="redirect")return;
+    renderOdBar();
+    if(after==="save")odSaveDb(false);
+    else if(after==="open")odOpen();
+    else odCheck();
+  }
 })();
 })();
 </script>
