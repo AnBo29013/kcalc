@@ -1,15 +1,27 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 10 dicembre 2026 · versione corrente 4.0
+Aggiornato al 10 dicembre 2026 · versione corrente 5.2
 
-KCalc è alla versione 4.0 (10 dicembre 2026): 31 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 5.2 (10 dicembre 2026): 43 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–4.0 (8–10 dicembre 2026)
+## Versioni 2.7–5.2 (8–10 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 5.2 | 10 dic, 13:20 | Tolta la casella "Calcola in g/kg sul peso": gli schemi si applicano sempre con i grammi al giorno della tabella (le colonne g/kg restano come riferimento). Uno schema applicato in g/kg nelle versioni precedenti viene riapplicato in grammi all'apertura. |
+| 5.1 | 10 dic, 13:15 | Fattore da uscita in bici: la riga Fattore diventa **Calcolato** (media dei coefficienti) e sotto c'è **Utilizzato**, dove indicare un fattore manuale che prende il posto del calcolato; se vuoto si usa il calcolato (senza dati, ×1). Il pulsante ×1 imposta il manuale a 1, "Usa il calcolato" lo toglie. Il campo Fattore separato non c'è più. Schema database 11. |
+| 5.0 | 10 dic, 13:05 | Nuova tabella **Fattore da uscita in bici** negli Schemi dietetici: durata (h:mm) e potenza media (W) con obiettivo ed effettivo; coefficiente = effettivo ÷ obiettivo e fattore = media dei coefficienti disponibili (tra ×0,5 e ×2), applicato subito allo schema in uso. Pulsante "Svuota uscita". Schema database 10. |
+| 4.9 | 10 dic, 12:50 | Obiettivi giornalieri: sotto la voce **Giornata** compaiono lo schema di partenza (con l'indicazione g/kg sul peso, se usata) e il fattore applicato, per esempio "Allenamento 3h · fattore ×0,8". |
+| 4.8 | 10 dic, 12:45 | Obiettivi giornalieri su quattro righe: **Giornata** (schema con fattore, non toccata dai limiti), **Limiti**, nuova riga **Finale** con i valori dopo i limiti e il ricalcolo dei carboidrati (valori cambiati evidenziati) e **Quota kcal** riferita al Finale. Le giornate si confrontano con il Finale. |
+| 4.7 | 10 dic, 12:20 | Obiettivi giornalieri: la riga **Giornata** è il risultato e non si modifica più a mano. Nuova riga **Limiti** per proteine e grassi, in grammi o in g/kg, con priorità sullo schema: i carboidrati si ricalcolano per mantenere le calorie totali (avviso se proteine e grassi da soli le superano). Pulsante "Togli i limiti". Schema database 9. |
+| 4.6 | 10 dic, 12:10 | Obiettivi giornalieri in tabella come gli schemi dietetici: una riga con CHO, PRO, FAT in g e in g/kg (entrambi modificabili, l'altro si aggiorna con il peso) e kcal, più la riga "Quota kcal". Tolto il selettore grammi totali / g/kg. Su smartphone le tabelle mostrano tutte le colonne con scorrimento orizzontale. |
+| 4.5 | 10 dic, 12:00 | Obiettivi giornalieri di carboidrati, proteine e grassi espressi in **grammi totali** o in **g/kg di peso** (selettore "Esprimi i macronutrienti in"), al posto delle percentuali; sotto ogni valore l'equivalente (g/kg o grammi) e la quota sulle calorie. Con i tre macronutrienti impostati le calorie si calcolano da sole. Gli obiettivi in % già salvati vengono convertiti in grammi. Schema database 8. |
+| 4.4 | 10 dic, 11:45 | Nuovo calcolo del fattore: obiettivo = Base + fattore × (schema scelto − Base), per carboidrati, proteine e grassi, in g/die o in g/kg sul peso. Sotto 1 avvicina lo schema a Base, sopra 1 lo allontana; su Base non ha effetto. |
+| 4.3 | 10 dic, 11:40 | Obiettivi giornalieri limitati a calorie, carboidrati, proteine e grassi: tolti i limiti di zuccheri, sale e fibre dai Parametri personali e dal riquadro Obiettivi personali del totale. |
+| 4.2 | 10 dic, 11:35 | Il fattore non modifica più la tabella degli schemi dietetici: si applica solo agli obiettivi giornalieri. Al posto delle scelte rapide resta il solo pulsante ×1, che riporta il fattore a 1. |
+| 4.1 | 10 dic, 11:15 | Schemi dietetici: **fattore** di riduzione o moltiplicazione (da ×0,5 a ×2, con scelte rapide ×0,8–×1,2) applicato a carboidrati, proteine e grassi nella stessa proporzione, in g/die o in g/kg; con uno schema in uso lo riapplica subito, con Annulla. Il nome dello schema riporta il fattore (es. "Base ×0,9"). Schema database 7. |
 | 4.0 | 10 dic, 10:00 | **Sincronizzazione con OneDrive** tramite Microsoft Graph: accesso con account Microsoft personale (OAuth 2.0 con PKCE, senza server), un solo database `App/KCalc/KCalc.sqlite` aggiornato da "Salva" su iPhone e computer. Controllo delle versioni con eTag: avviso se un altro dispositivo ha salvato dopo l'ultima apertura e richiesta di conferma prima di sovrascrivere. Funziona dalla versione su GitHub Pages. |
 | 3.9 | 9 dic, 19:20 | Totale della giornata: nei riquadri di carboidrati, proteine e grassi compare anche la quantità in **g/kg** di peso corporeo (dal peso dei Parametri personali; senza peso, un promemoria). |
 | 3.8 | 9 dic, 19:15 | Grafico dell'andamento nella giornata a **linee curve** (monotone, senza oscillazioni sotto lo zero) con quattro serie su un solo asse in kcal: calorie totali e calorie da carboidrati, proteine e grassi; legenda e dettaglio al passaggio con grammi e kcal di ciascun macronutriente. |
@@ -71,10 +83,15 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 6. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è l'11. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 11 | 5.1 | `profilo.fattore_manuale` (fattore indicato a mano; NULL = calcolato dall'uscita). |
+| 10 | 5.0 | `profilo.bici_durata_obiettivo_min`, `bici_durata_effettiva_min`, `bici_potenza_obiettivo_w`, `bici_potenza_effettiva_w` (uscita in bici per il calcolo del fattore). |
+| 9 | 4.7 | `profilo.limite_proteine_g` e `limite_grassi_g` (limiti con priorità sullo schema; i carboidrati si ricalcolano). |
+| 8 | 4.5 | `profilo.carboidrati_g`, `proteine_g`, `grassi_g` (obiettivi in grammi al giorno, al posto delle percentuali) e `obiettivi_per_kg` (1 = mostrati in g/kg). |
+| 7 | 4.1 | `profilo.fattore_schema` (fattore applicato allo schema dietetico; NULL = 1). |
 | 6 | 3.6 | `profilo.schema_dietetico` (base, all2, all3, all4; NULL = obiettivi personalizzati) e `profilo.schema_su_peso` (1 = grammi calcolati in g/kg sul peso). |
 | 5 | 3.5 | Tabella `profilo` (una riga): sesso, età, altezza, peso, calorie obiettivo, percentuali di proteine, carboidrati e grassi, massimo di zuccheri e sale, minimo di fibre. |
 | 4 | 2.2 | `dispensa.rimanenza` (grammi o ml rimasti; NULL = confezione intera), `voce.scalato` (grammi già scalati con Aggiorna Dispensa); la vista `v_dispensa` espone la rimanenza. |

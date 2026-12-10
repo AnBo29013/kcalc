@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **4.0** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **5.2** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -11,7 +11,7 @@ Versione corrente: **4.0** (10 dicembre 2026) · [Storico delle versioni](STORIC
 - **Sei pasti al giorno**: colazione, spuntino della mattina, pranzo, spuntino del pomeriggio, cena e spuntino serale, ciascuno con il proprio totale e il grafico a torta dei macronutrienti.
 - **Due giornate in parallelo**, generiche e senza date, che puoi salvare con un nome a scelta.
 - **Totale della giornata** con ripartizione per pasto e grafico a curve dell'andamento di calorie, carboidrati, proteine e grassi nei pasti; i macronutrienti sono indicati anche in g/kg di peso.
-- **Parametri personali e obiettivi**: con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC. Puoi impostare calorie, percentuali dei macronutrienti e limiti di zuccheri, sale e fibre; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno o in g/kg sul peso.
+- **Parametri personali e obiettivi**: con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC. Gli obiettivi di carboidrati, proteine e grassi vengono dallo schema scelto, con limiti facoltativi di proteine e grassi (in grammi o g/kg) che hanno la priorità: i carboidrati si ricalcolano per mantenere le calorie e il risultato compare nella riga Finale; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno, con un fattore applicato alla differenza rispetto allo schema Base (obiettivo = Base + fattore × (schema − Base)), senza modificare gli schemi. Il fattore si può ricavare da un'uscita in bici: media dei rapporti effettivo/obiettivo di durata e potenza media, oppure indicare a mano.
 - **Alimenti dalla dispensa o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento.
 - **Quantità in grammi o in unità di consumo** (porzione, fetta, tazza…), anche decimali.
 - **Gestione della dispensa**:
@@ -81,7 +81,7 @@ KCalc legge un file `.xlsx` con due fogli, collegati dal **barcode**. I fogli e 
   - Su iPhone, il salvataggio apre il menu Condividi, da cui scegli **Salva in File**.
   - Sugli altri browser il file viene scaricato.
 
-Lo schema del database (versione 6) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
+Lo schema del database (versione 11) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
 ## Sincronizzazione con OneDrive
 

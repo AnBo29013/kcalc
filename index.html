@@ -216,8 +216,12 @@ body.view-ana .only-day{display:none!important}
 .pf-in small{white-space:nowrap;font-size:12px}
 .pf-calc{margin:10px 0 0;font-size:14px}
 .pf-g{font-size:12px;color:var(--ink-2)}
+.pf input[readonly]{background:var(--surface-2);color:var(--ink-2)}
 .sch-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:14px}
 .sch-kg{display:inline-flex;gap:6px;align-items:center}
+.sch-f{display:inline-flex;gap:6px;align-items:center}
+.sch-f input{width:64px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right}
+
 .sch-grid{overflow-x:auto;position:relative}
 .sch-grid table{border-collapse:collapse;font-size:13.5px;min-width:560px;width:100%}
 .sch-grid th,.sch-grid td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -227,6 +231,24 @@ body.view-ana .only-day{display:none!important}
 .sch-grid th.l{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
 .sch-grid tr.on th,.sch-grid tr.on td{background:var(--surface-2)}
 .chip.ok{background:var(--surface-2);color:var(--accent);font-weight:600}
+.goal-grid{margin-bottom:4px}
+.bike{margin:4px 0 14px}
+.pf-h4{font-size:13.5px;margin:4px 0 6px;color:var(--ink);font-weight:600}
+.bike-grid table{min-width:0;width:auto}
+.bike-grid td input{width:72px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right}
+.bike .btn{margin:8px 8px 0 0}
+.bike-grid td .pf-in{justify-content:flex-end;gap:6px}
+.bike-grid td .pf-in .btn{margin:0}
+.bike-grid tr.calc th,.bike-grid tr.calc td{background:transparent;color:var(--ink-2)}
+.pf-note.err{color:var(--danger)}
+.goal-grid td input{width:64px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right}
+.goal-grid td input:disabled{opacity:.5}
+.goal-grid tr.lim th,.goal-grid tr.lim td{background:transparent}
+.goal-grid tr.base th,.goal-grid tr.base td{background:transparent}
+.goal-grid td.chg{color:var(--accent)}
+.goal-grid .row-d,.bike-grid .row-d{display:block;font-weight:400;font-size:11.5px;color:var(--ink-2);white-space:normal;max-width:190px}
+.goal-grid td.chg b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.goal-grid tr.share th,.goal-grid tr.share td{font-size:12.5px;color:var(--ink-2);font-weight:400;background:transparent}
 .pf-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .pf-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
 .prof.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
@@ -446,8 +468,9 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .breakdown th:nth-child(6),.breakdown td:nth-child(6){display:none}
   .totals{grid-template-columns:repeat(2,1fr)}
   .goals ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .sch-grid .kg{display:none}
   .sch-grid table{min-width:0}
+  .bike-grid td input{width:60px}
+  .bike-grid th,.bike-grid td{padding:6px 4px}
   .sch-grid th,.sch-grid td{padding:6px 5px}
   .goal{padding:8px 10px}
   .g-top{flex-direction:column;gap:2px}
@@ -660,7 +683,8 @@ function newDayObj(name){const o={name:name||"",meals:{}};MEALS.forEach(m=>o.mea
 days=[newDayObj(""),newDayObj("")]; day=days[0].meals;
 let dayMsg=null;
 let prof={};
-let schKg=false;  // schemi dietetici: grammi per kg di peso invece dei grammi al giorno       // parametri personali e obiettivi (tabella profilo del database)
+let schKg=false;
+let schF=1;       // fattore di riduzione o moltiplicazione degli schemi dietetici  // schemi dietetici: grammi per kg di peso invece dei grammi al giorno       // parametri personali e obiettivi (tabella profilo del database)
 let msort={};      // ordinamento delle griglie dei pasti: id pasto -> {k,dir}; assente = ordine di inserimento
 let dl=null;       // capability downloads
 
@@ -1531,14 +1555,30 @@ const PROF_BODY=[
   {k:"peso",l:"Peso",u:"kg",min:25,max:300}
 ];
 const PROF_GOALS=[
-  {k:"kcal",l:"Calorie giornaliere",u:"kcal",min:500,max:8000},
-  {k:"pc",l:"Carboidrati",u:"% kcal",min:1,max:90},
-  {k:"pp",l:"Proteine",u:"% kcal",min:1,max:90},
-  {k:"pf",l:"Grassi",u:"% kcal",min:1,max:90},
-  {k:"zMax",l:"Zuccheri, massimo",u:"g",min:0,max:500},
-  {k:"sMax",l:"Sale, massimo",u:"g",min:0,max:50},
-  {k:"fMin",l:"Fibre, minimo",u:"g",min:0,max:200}
+  {k:"kcal",l:"Calorie giornaliere",u:"kcal",min:500,max:8000}
 ];
+// obiettivi dei macronutrienti: grammi al giorno (gc, gp, gf), mostrati in totale o per kg di peso
+const MACRO_GOALS=[
+  {k:"gc",l:"Carboidrati",n:"carb",f:4},
+  {k:"gp",l:"Proteine",n:"prot",f:4},
+  {k:"gf",l:"Grassi",n:"fat",f:9}
+];
+const macrosAll=()=>MACRO_GOALS.every(m=>prof[m.k]!=null);
+// limiti di proteine e grassi (grammi al giorno): hanno priorità sullo schema
+const LIMITS=[{k:"lp",g:"gp",l:"Proteine",f:4},{k:"lf",g:"gf",l:"Grassi",f:9}];
+const hasLimits=()=>prof.lp!=null||prof.lf!=null;
+// obiettivo risultante: schema (o valori salvati) con i limiti applicati; i CHO si ricalcolano per rispettare le kcal
+function effGoals(){
+  const K0=macrosAll()?kcalOf(MACRO_GOALS.map(m=>prof[m.k])):(prof.kcal||null);
+  const p=prof.lp!=null?prof.lp:prof.gp, f=prof.lf!=null?prof.lf:prof.gf;
+  let c=prof.gc, over=false;
+  if(hasLimits()&&K0&&p!=null&&f!=null){const r=(K0-4*p-9*f)/4; over=r<0; c=Math.max(0,Math.round(r*10)/10);}
+  const all=c!=null&&p!=null&&f!=null;
+  return {c:c??null,p:p??null,f:f??null,K:all?kcalOf([c,p,f]):K0,K0,over,all};
+}
+// calorie obiettivo: dai tre macronutrienti, se impostati; altrimenti il valore inserito
+const goalKcal=()=>effGoals().K;
+
 const PROF_KEYS=["sesso",...PROF_BODY.map(f=>f.k),...PROF_GOALS.map(f=>f.k)];
 // schemi dietetici pronti: grammi al giorno e grammi per kg di peso corporeo
 const SCHEMI=[
@@ -1549,29 +1589,62 @@ const SCHEMI=[
 ];
 const kcalOf=([c,p,f])=>4*c+4*p+9*f;
 // grammi dello schema: fissi, oppure per kg di peso
-function schemaGrams(sc,byKg){return byKg&&prof.peso>0?sc.kg.map(x=>Math.round(x*prof.peso)):sc.g.slice();}
-function applySchema(sc,byKg){
-  const [c,p,f]=schemaGrams(sc,byKg), K=kcalOf([c,p,f]), r1=v=>Math.round(v*10)/10;
-  prof.kcal=K; prof.pc=r1(c*4/K*100); prof.pp=r1(p*4/K*100); prof.pf=r1(f*9/K*100);
-  prof.schema=sc.id; if(byKg&&prof.peso>0)prof.schemaKg=1; else delete prof.schemaKg;
+const F_MIN=0.5, F_MAX=2;
+function schemaGrams(sc,byKg){return (byKg&&prof.peso>0?sc.kg.map(x=>x*prof.peso):sc.g).map(x=>Math.round(x));}
+// obiettivi dallo schema: Base + fattore × (schema − Base); il fattore non cambia la tabella degli schemi
+function goalGrams(sc,byKg,f=schF){
+  const b=schemaGrams(SCHEMI[0],byKg), g=schemaGrams(sc,byKg);
+  return g.map((x,i)=>Math.max(0,Math.round(b[i]+f*(x-b[i]))));
 }
-const schemaName=()=>{const sc=SCHEMI.find(x=>x.id===prof.schema);return sc?sc.l+(prof.schemaKg?" (su peso)":""):"";};
+function applySchema(sc,byKg){
+  const [c,p,f]=goalGrams(sc,byKg), K=kcalOf([c,p,f]), r1=v=>Math.round(v*10)/10;
+  prof.kcal=K; prof.gc=c; prof.gp=p; prof.gf=f; delete prof.pc; delete prof.pp; delete prof.pf;
+  prof.schema=sc.id; if(byKg&&prof.peso>0)prof.schemaKg=1; else delete prof.schemaKg;
+  if(schF!==1)prof.schemaF=schF; else delete prof.schemaF;
+}
+const fmtF=f=>"×"+f.toLocaleString("it-IT",{maximumFractionDigits:2});
+// fattore da uscita in bici: media dei coefficienti effettivo/obiettivo di durata e potenza media
+const BIKE=[
+  {l:"Durata",u:"h:mm",o:"bdo",e:"bde",dur:true},
+  {l:"Potenza media",u:"W",o:"bpo",e:"bpe"}
+];
+function parseDur(t){
+  t=String(t||"").trim().toLowerCase().replace(/\s+/g,""); if(!t)return null;
+  let m=t.match(/^(\d{1,2})[:h.](\d{1,2})m?$/); if(m&&+m[2]<60)return +m[1]*60+ +m[2];
+  m=t.match(/^(\d{1,3})(m|min|')$/); if(m)return +m[1];
+  m=t.match(/^(\d+(?:,\d+)?)h?$/); if(m)return Math.round(num(m[1])*60);
+  return NaN;
+}
+const fmtDur=min=>`${Math.floor(min/60)}:${String(Math.round(min%60)).padStart(2,"0")}`;
+function bikeCoefs(){return BIKE.map(b=>prof[b.o]>0&&prof[b.e]>0?prof[b.e]/prof[b.o]:null);}
+function bikeFactor(){const c=bikeCoefs().filter(x=>x!=null);if(!c.length)return null;return Math.round(c.reduce((a,b)=>a+b,0)/c.length*100)/100;}
+const clampF=v=>Math.min(F_MAX,Math.max(F_MIN,v));
+// fattore utilizzato: manuale se indicato, altrimenti quello calcolato dall'uscita, altrimenti 1
+function effFactor(){const m=prof.fMan, b=bikeFactor();return clampF(m>0?m:b!=null?b:1);}
+const schemaName=()=>{const sc=SCHEMI.find(x=>x.id===prof.schema);return sc?sc.l+(sc!==SCHEMI[0]&&prof.schemaF&&prof.schemaF!==1?" "+fmtF(prof.schemaF):"")+(prof.schemaKg?" (su peso)":""):"";};
 // metabolismo basale secondo Mifflin-St Jeor (kcal/giorno)
 function bmr(){const {sesso,eta,alt,peso}=prof;if(!(sesso&&eta>0&&alt>0&&peso>0))return null;return 10*peso+6.25*alt-5*eta+(sesso==="M"?5:-161);}
 function bmi(){const {alt,peso}=prof;if(!(alt>0&&peso>0))return null;return peso/((alt/100)**2);}
 const bmiClass=v=>v<18.5?"sottopeso":v<25?"normopeso":v<30?"sovrappeso":"obesità";
 function profField(f){
-  const v=prof[f.k], fac={pp:4,pc:4,pf:9}[f.k];
-  const hint=fac&&prof.kcal&&v!=null?`<small class="pf-g">≈ ${fmt(prof.kcal*v/100/fac,0)} g</small>`:"";
-  return `<label class="pf"><span>${f.l}</span><span class="pf-in"><input type="text" inputmode="decimal" autocomplete="off" data-prof="${f.k}" value="${v!=null?qtyStr(v):""}" aria-label="${f.l} in ${f.u}"><small>${f.u}</small></span>${hint}</label>`;
+  const v=prof[f.k];
+  return `<label class="pf"><span>${f.l}</span><span class="pf-in"><input type="text" inputmode="decimal" autocomplete="off" data-prof="${f.k}" value="${v!=null?qtyStr(v):""}" aria-label="${f.l} in ${f.u}"><small>${f.u}</small></span></label>`;
 }
 function renderProfile(){
   const el=$("#profile"); if(!el)return;
   const pc=!!collapsed.__prof; el.classList.toggle("collapsed",pc);
-  const b=bmr(), i=bmi(), nGoals=PROF_GOALS.filter(f=>prof[f.k]!=null).length;
-  const sumPct=["pp","pc","pf"].every(k=>prof[k]!=null)?prof.pp+prof.pc+prof.pf:null;
+  const b=bmr(), i=bmi(), E=effGoals(), K=E.K, all=macrosAll(), gv={gc:E.c,gp:E.p,gf:E.f};
+  // riga Giornata: schema con il fattore, senza limiti; riga Finale: dopo limiti e ricalcolo
+  const g0={gc:prof.gc??null,gp:prof.gp??null,gf:prof.gf??null}, K0=E.K0;
+  const scU=SCHEMI.find(x=>x.id===prof.schema);
+  const baseDesc=scU?`${esc(scU.l)}${prof.schemaKg?" (g/kg sul peso)":""} · fattore ${fmtF(prof.schemaF>0?prof.schemaF:1)}`:"nessuno schema applicato";
+  const vRow=(lab,cls,v,KK,mark,desc)=>`<tr class="${cls}"><th scope="row" class="l">${lab}${desc?`<small class="row-d">${desc}</small>`:""}</th>
+        ${MACRO_GOALS.map(m=>`<td${mark&&mark(m)?' class="chg"':""}><b>${v[m.k]!=null?fmt(v[m.k],0):"–"}</b></td>`).join("")}
+        ${MACRO_GOALS.map(m=>`<td${mark&&mark(m)?' class="chg"':""}>${v[m.k]!=null&&prof.peso>0?fmt(v[m.k]/prof.peso,2):"–"}</td>`).join("")}
+        <td><b>${KK?fmt(KK,0):"–"}</b></td></tr>`;
+  const nGoals=(K?1:0)+[E.c,E.p,E.f].filter(x=>x!=null).length;
   const head=`<div class="ana-head">${secTitle("__prof","Parametri personali","profile")}</div>`;
-  if(pc){el.innerHTML=head+`<p class="p-sum">${nGoals?`${prof.schema?`Schema ${esc(schemaName())}, `:""}${nGoals===1?"1 obiettivo impostato":nGoals+" obiettivi impostati"}${prof.kcal?`, ${fmt(prof.kcal,0)} kcal al giorno`:""}.`:"Nessun obiettivo impostato."}</p>`;return;}
+  if(pc){el.innerHTML=head+`<p class="p-sum">${nGoals?`${prof.schema?`Schema ${esc(schemaName())}, `:""}${nGoals===1?"1 obiettivo impostato":nGoals+" obiettivi impostati"}${K?`, ${fmt(K,0)} kcal al giorno`:""}.`:"Nessun obiettivo impostato."}</p>`;return;}
   el.innerHTML=head+`
     <p class="p-sum">Restano nel database e servono al confronto con i totali della giornata. Lascia vuoto ciò che non vuoi usare.</p>
     <h3 class="pf-h">Dati fisici</h3>
@@ -1581,9 +1654,23 @@ function renderProfile(){
     </div>
     <p class="pf-calc">${b!=null?`Metabolismo basale <b>${fmt(b,0)} kcal</b> (Mifflin-St Jeor)`:"Metabolismo basale: indica sesso, età, altezza e peso"}${i!=null?` · IMC <b>${fmt(i,1)}</b> (${bmiClass(i)})`:""}</p>
     <h3 class="pf-h">Schemi dietetici</h3>
-    <div class="sch-bar">
-      <label class="sch-kg"><input type="checkbox" id="schKg"${prof.peso>0?"":" disabled"}${schKg&&prof.peso>0?" checked":""}> Calcola in g/kg sul peso${prof.peso>0?` (${fmt(prof.peso,1)} kg)`:": indica il peso"}</label>
-    </div>
+    ${(()=>{
+      const co=bikeCoefs(), bf=bikeFactor(), bfc=bf!=null?Math.min(F_MAX,Math.max(F_MIN,bf)):null;
+      return `<div class="bike"><h4 class="pf-h4">Fattore da uscita in bici</h4>
+      <div class="sch-grid bike-grid" role="region" aria-label="Fattore da uscita in bici" tabindex="0"><table>
+        <thead><tr><th scope="col" class="l">Voce</th><th scope="col">Obiettivo</th><th scope="col">Effettivo</th><th scope="col">Coeff.</th></tr></thead>
+        <tbody>${BIKE.map((b,ix)=>`<tr><th scope="row" class="l">${b.l}<small class="row-d">${b.u}</small></th>
+          ${[b.o,b.e].map(k=>`<td><input type="text" inputmode="${b.dur?"text":"numeric"}" autocomplete="off" data-bike="${k}" value="${prof[k]>0?(b.dur?fmtDur(prof[k]):qtyStr(prof[k])):""}" placeholder="${b.dur?"2:30":"200"}" aria-label="${b.l} ${k===b.o?"obiettivo":"effettiva"} in ${b.dur?"ore e minuti":"watt"}"></td>`).join("")}
+          <td>${co[ix]!=null?fmt(co[ix],2):"–"}</td></tr>`).join("")}</tbody>
+        <tfoot><tr class="calc"><th scope="row" class="l">Calcolato</th><td class="muted" colspan="2">media dei coefficienti</td><td>${bf!=null?fmtF(bfc):"–"}</td></tr>
+          <tr class="on"><th scope="row" class="l">Utilizzato<small class="row-d">${prof.fMan>0?"manuale":bf!=null?"= calcolato":"nessun dato: ×1"}</small></th>
+            <td colspan="2"><span class="pf-in"><small>×</small><input type="text" inputmode="decimal" autocomplete="off" id="fMan" value="${prof.fMan>0?qtyStr(prof.fMan):""}" placeholder="${bf!=null?qtyStr(bfc):"1"}" aria-label="Fattore manuale (vuoto: si usa il calcolato)"><button class="btn small${prof.fMan===1?" primary":""}" type="button" data-schf="1" aria-label="Fattore manuale ×1">×1</button></span></td>
+            <td><b>${fmtF(schF)}</b></td></tr></tfoot>
+      </table></div>
+      <p class="pf-note">Coefficiente = effettivo ÷ obiettivo; il fattore calcolato è la media dei coefficienti disponibili. In “Utilizzato” puoi scrivere un fattore manuale che prende il posto del calcolato; se lo lasci vuoto si usa il calcolato. Fattore tra ×0,5 e ×2; durata in ore e minuti, per esempio 2:30.</p>
+      ${bf!=null&&bf!==bfc?`<p class="pf-note err">La media è ${fmtF(bf)}: il fattore è limitato a ${fmtF(bfc)}.</p>`:""}
+      ${BIKE.some(b=>prof[b.o]||prof[b.e])?`<button class="btn small ghost" type="button" id="bikeClear">Svuota uscita</button>`:""}${prof.fMan>0?`<button class="btn small ghost" type="button" id="fManOff">Usa il calcolato</button>`:""}
+      </div>`;})()}
     <div class="sch-grid" role="region" aria-label="Schemi dietetici" tabindex="0"><table>
       <thead><tr><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
       <tbody>${SCHEMI.map(sc=>{
@@ -1591,14 +1678,26 @@ function renderProfile(){
         return `<tr${on?' class="on"':""}><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td>
           <td><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td></tr>`;
       }).join("")}</tbody></table></div>
-    <p class="pf-note">Applicare uno schema imposta calorie e ripartizione di carboidrati, proteine e grassi; zuccheri, sale e fibre restano come sono. ${schKg&&prof.peso>0?"Grammi calcolati come g/kg × peso.":"Grammi al giorno come da tabella."}</p>
+    <p class="pf-note">Applicare uno schema imposta calorie e ripartizione di carboidrati, proteine e grassi. Grammi al giorno come da tabella. Il fattore non cambia gli schemi: negli obiettivi giornalieri moltiplica la differenza tra lo schema scelto e Base, poi la somma a Base (obiettivo = Base + fattore × (schema − Base)). Sotto 1 avvicina lo schema a Base, sopra 1 lo allontana; su Base non ha effetto${schF!==1?`. Ora ${fmtF(schF)}`:""}. Con uno schema in uso gli obiettivi si aggiornano subito.</p>
     <h3 class="pf-h">Obiettivi giornalieri${prof.schema?` <span class="chip ok">${esc(schemaName())}</span>`:""}</h3>
-    <div class="pf-grid">${PROF_GOALS.map(profField).join("")}</div>
+    <div class="sch-grid goal-grid" role="region" aria-label="Obiettivi giornalieri" tabindex="0"><table>
+      <thead><tr><th scope="col" class="l">Obiettivo</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col">CHO g/kg</th><th scope="col">PRO g/kg</th><th scope="col">FAT g/kg</th><th scope="col">kcal</th></tr></thead>
+      <tbody>${vRow("Giornata","base",g0,K0,null,baseDesc)}
+        <tr class="lim"><th scope="row" class="l">Limiti</th>
+        <td class="muted">${hasLimits()?"ricalcolati":"–"}</td>
+        ${LIMITS.map(m=>`<td><input type="text" inputmode="decimal" autocomplete="off" data-lim="${m.k}" value="${prof[m.k]!=null?qtyStr(prof[m.k]):""}" placeholder="–" aria-label="Limite di ${m.l.toLowerCase()} in grammi al giorno"></td>`).join("")}
+        <td class="muted">–</td>
+        ${LIMITS.map(m=>`<td><input type="text" inputmode="decimal" autocomplete="off" data-lim="${m.k}" data-kg="1" value="${prof[m.k]!=null&&prof.peso>0?qtyStr(Math.round(prof[m.k]/prof.peso*100)/100):""}"${prof.peso>0?` placeholder="–"`:` disabled placeholder="–"`} aria-label="Limite di ${m.l.toLowerCase()} in grammi per kg di peso"></td>`).join("")}
+        <td>${all?`<span class="muted">da schema</span>`:`<input type="text" inputmode="decimal" autocomplete="off" data-prof="kcal" value="${prof.kcal!=null?qtyStr(prof.kcal):""}" placeholder="–" aria-label="Calorie giornaliere">`}</td></tr>
+        ${vRow("Finale","on",gv,K,m=>hasLimits()&&gv[m.k]!=null&&g0[m.k]!=null&&Math.round(gv[m.k])!==Math.round(g0[m.k]))}
+        <tr class="share"><th scope="row" class="l">Quota kcal</th>${MACRO_GOALS.map(m=>`<td class="muted">${gv[m.k]!=null&&K?fmt(gv[m.k]*m.f/K*100,0)+"%":"–"}</td>`).join("")}<td class="muted" colspan="3">${prof.peso>0?`peso ${fmt(prof.peso,1)} kg`:"g/kg: indica il peso"}</td><td></td></tr>
+      </tbody></table></div>
     <div class="pf-tools">
-      ${b!=null?`<button class="btn small" type="button" id="useBmr">Calorie = metabolismo basale (${fmt(b,0)} kcal)</button>`:""}
-      ${sumPct!=null&&Math.abs(sumPct-100)>0.5?`<span class="chip soon" role="status">Carboidrati + proteine + grassi = ${fmt(sumPct,0)}%, non 100%</span>`:""}
+      ${b!=null&&!all?`<button class="btn small" type="button" id="useBmr">Calorie = metabolismo basale (${fmt(b,0)} kcal)</button>`:""}
+      ${hasLimits()?`<button class="btn small" type="button" id="limOff">Togli i limiti</button>`:""}
+      ${E.over?`<span class="chip exp" role="status">Proteine e grassi superano da soli le ${fmt(E.K0,0)} kcal: carboidrati a 0</span>`:""}
     </div>
-    <p class="pf-note">Riferimenti LARN per l’adulto: carboidrati 45–60%, proteine 12–18%, grassi 20–35% delle kcal; zuccheri sotto il 15% delle kcal; fibre almeno 25 g; sale non oltre 5 g. Carboidrati, proteine e grassi in grammi si ricavano dalle calorie giornaliere.</p>`;
+    <p class="pf-note">“Giornata” viene dallo schema applicato con il fattore e non cambia con i limiti. Nella riga “Limiti” puoi fissare proteine e grassi, in grammi o in g/kg (l’altro valore si aggiorna con il peso): hanno la priorità e i carboidrati si ricalcolano per mantenere le calorie totali (4, 4 e 9 kcal per grammo). “Finale” è l’obiettivo usato nelle giornate: i valori cambiati dai limiti sono evidenziati; la quota kcal si riferisce a questa riga. Riferimenti LARN per l’adulto: carboidrati 45–60%, proteine 12–18%, grassi 20–35% delle kcal; la quota attuale è nella riga “Quota kcal”.</p>`;
   el.querySelectorAll("[data-prof]").forEach(c=>c.onchange=()=>{
     const k=c.dataset.prof;
     if(k==="sesso"){if(c.value)prof.sesso=c.value;else delete prof.sesso;}
@@ -1608,11 +1707,52 @@ function renderProfile(){
       else if(v>=f.min&&v<=f.max)prof[k]=f.int?Math.round(v):Math.round(v*10)/10;
       else{c.value=prof[k]!=null?qtyStr(prof[k]):"";setDbMsg(`${f.l}: valore fuori intervallo (${f.min}–${f.max} ${f.u}).`,true);return;}
     }
-    if(["kcal","pp","pc","pf"].includes(k)){delete prof.schema;delete prof.schemaKg;}   // modificati a mano: schema personalizzato
+    if(k==="kcal"){delete prof.schema;delete prof.schemaKg;}   // modificati a mano: schema personalizzato
     save(); renderProfile(); renderDay();
     const nc=$(`#profile [data-prof="${k}"]`); if(nc)nc.focus();
   });
-  const kc=$("#schKg"); if(kc)kc.onchange=()=>{schKg=kc.checked;renderProfile();$("#schKg").focus();};
+  // macronutrienti: in grammi totali o in g/kg, salvati sempre in grammi al giorno
+  // limiti di proteine e grassi: in grammi o in g/kg, salvati in grammi al giorno
+  el.querySelectorAll("[data-lim]").forEach(c=>c.onchange=()=>{
+    const k=c.dataset.lim, m=LIMITS.find(x=>x.k===k), raw=c.value.trim(), v=num(raw), kg=!!c.dataset.kg&&prof.peso>0;
+    if(raw==="")delete prof[k];
+    else if(v>=0&&v<=(kg?20:1500))prof[k]=Math.round((kg?v*prof.peso:v)*10)/10;
+    else{setDbMsg(`${m.l}: valore fuori intervallo (0–${kg?"20 g/kg":"1500 g"}).`,true);renderProfile();return;}
+    save(); renderProfile(); renderDay();
+    const nc=$(`#profile [data-lim="${k}"]${kg?'[data-kg="1"]':":not([data-kg])"}`); if(nc)nc.focus({preventScroll:true});
+  });
+  const lo=$("#limOff"); if(lo)lo.onclick=()=>{const b2={...prof};delete prof.lp;delete prof.lf;save();renderProfile();renderDay();showUndo("Limiti tolti.",()=>{prof=b2;save();renderProfile();renderDay();});};
+  // fattore: aggiorna la tabella e, se uno schema è in uso, lo riapplica
+  const setF=(v,focusSel)=>{
+    if(!(v>=F_MIN&&v<=F_MAX)){setDbMsg(`Fattore fuori intervallo (${qtyStr(F_MIN)}–${qtyStr(F_MAX)}).`,true);renderProfile();return;}
+    v=Math.round(v*100)/100; if(v===schF){renderProfile();return;}
+    const sc=SCHEMI.find(x=>x.id===prof.schema), before={...prof}, prevF=schF;
+    schF=v;
+    if(sc){applySchema(sc,false);save();renderDay();
+      showUndo(`Schema “${sc.l}” con fattore ${fmtF(v)}: ${fmt(prof.kcal,0)} kcal.`,()=>{prof=before;schF=prevF;save();renderProfile();renderDay();});}
+    renderProfile(); const n=$(focusSel); if(n)n.focus({preventScroll:true});
+  };
+  // fattore manuale: prende il posto del calcolato; vuoto = calcolato
+  const fi=$("#fMan"); if(fi)fi.onchange=()=>{
+    const raw=fi.value.trim(), v=num(raw);
+    if(raw==="")delete prof.fMan;
+    else if(v>=F_MIN&&v<=F_MAX)prof.fMan=Math.round(v*100)/100;
+    else{setDbMsg(`Fattore fuori intervallo (${qtyStr(F_MIN)}–${qtyStr(F_MAX)}).`,true);renderProfile();return;}
+    save(); setF(effFactor(),"#fMan");
+  };
+  // uscita in bici: obiettivo ed effettivo; il fattore diventa la media dei coefficienti effettivo/obiettivo
+  el.querySelectorAll("[data-bike]").forEach(c=>c.onchange=()=>{
+    const k=c.dataset.bike, b=BIKE.find(x=>x.o===k||x.e===k), raw=c.value.trim();
+    const v=b.dur?parseDur(raw):(raw===""?null:num(raw));
+    if(raw===""||v==null)delete prof[k];
+    else if(v>0&&v<=(b.dur?24*60:2500))prof[k]=b.dur?v:Math.round(v);
+    else{setDbMsg(b.dur?"Durata non valida: scrivi ore e minuti, per esempio 2:30.":"Potenza non valida: scrivi i watt, per esempio 180.",true);renderProfile();return;}
+    save();
+    setF(effFactor(),`#profile [data-bike="${k}"]`);
+  });
+  const fo=$("#fManOff"); if(fo)fo.onclick=()=>{delete prof.fMan;save();setF(effFactor(),"#fMan");};
+  const bc=$("#bikeClear"); if(bc)bc.onclick=()=>{BIKE.forEach(b=>{delete prof[b.o];delete prof[b.e];});save();setF(effFactor(),"#bikeClear");};
+  el.querySelectorAll("[data-schf]").forEach(bt=>bt.onclick=()=>{prof.fMan=+bt.dataset.schf;save();setF(effFactor(),`[data-schf="${bt.dataset.schf}"]`);});
   el.querySelectorAll("[data-schema]").forEach(bt=>bt.onclick=()=>{
     const sc=SCHEMI.find(x=>x.id===bt.dataset.schema); if(!sc)return;
     const before={...prof}; applySchema(sc,schKg); save(); renderProfile(); renderDay();
@@ -1623,12 +1763,9 @@ function renderProfile(){
 }
 // confronto dei totali della giornata con gli obiettivi
 function goalRows(t){
-  const g=[], K=prof.kcal;
+  const g=[], E=effGoals(), K=E.K, gv={gc:E.c,gp:E.p,gf:E.f};
   if(K)g.push({l:"Calorie",v:t.kcal,goal:K,u:"kcal",d:0,kind:"tgt"});
-  [["pc","Carboidrati","carb",4],["pp","Proteine","prot",4],["pf","Grassi","fat",9]].forEach(([k,l,n,f])=>{if(K&&prof[k])g.push({l,v:t[n],goal:K*prof[k]/100/f,u:"g",d:0,kind:"tgt",note:`${fmt(prof[k],0)}% kcal`});});
-  if(prof.zMax!=null)g.push({l:"Zuccheri",v:t.zucc,goal:prof.zMax,u:"g",d:1,kind:"max"});
-  if(prof.sMax!=null)g.push({l:"Sale",v:t.sale,goal:prof.sMax,u:"g",d:1,kind:"max"});
-  if(prof.fMin!=null)g.push({l:"Fibre",v:t.fibre,goal:prof.fMin,u:"g",d:1,kind:"min"});
+  MACRO_GOALS.forEach(m=>{const x=gv[m.k];if(x!=null&&x>0)g.push({l:m.l,v:t[m.n],goal:x,u:"g",d:0,kind:"tgt",note:prof.peso>0?`${fmt(x/prof.peso,1)} g/kg`:""});});
   return g;
 }
 function goalsHtml(t){
@@ -1984,7 +2121,7 @@ function setDayMsg(text,err){dayMsg={text,err:!!err};renderDay();}
 /* ---------- database SQLite (sql.js) ---------- */
 const SQLJS_BASE="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=6;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=11;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -2024,7 +2161,14 @@ CREATE TABLE profilo(                       -- parametri personali e obiettivi g
   kcal_obiettivo REAL, proteine_pct REAL, carboidrati_pct REAL, grassi_pct REAL,
   zuccheri_max_g REAL, sale_max_g REAL, fibre_min_g REAL,
   schema_dietetico TEXT,                    -- base, all2, all3, all4; NULL = obiettivi personalizzati
-  schema_su_peso INTEGER);                  -- 1 = grammi calcolati come g/kg × peso
+  schema_su_peso INTEGER,                   -- 1 = grammi calcolati come g/kg × peso
+  fattore_schema REAL,                      -- fattore applicato allo schema; NULL = 1
+  carboidrati_g REAL, proteine_g REAL, grassi_g REAL,   -- obiettivi in grammi al giorno
+  obiettivi_per_kg INTEGER,                 -- non più usato
+  limite_proteine_g REAL, limite_grassi_g REAL,    -- limiti con priorità sullo schema; i CHO si ricalcolano
+  bici_durata_obiettivo_min REAL, bici_durata_effettiva_min REAL,     -- uscita in bici per il fattore
+  bici_potenza_obiettivo_w REAL, bici_potenza_effettiva_w REAL,
+  fattore_manuale REAL);                    -- fattore indicato a mano; NULL = calcolato dall'uscita
 CREATE TABLE pasto(id TEXT PRIMARY KEY, nome TEXT NOT NULL, ordine INTEGER NOT NULL UNIQUE);
 CREATE TABLE alimento(
   id INTEGER PRIMARY KEY,
@@ -2124,7 +2268,7 @@ function buildDatabase(SQL){
      ["sessione",JSON.stringify({cur,filt,collapsed,addMeal,view,pv,msort})],["file",JSON.stringify(dbState)]].forEach(r=>meta.run(r));
     meta.free();
     const P=k=>prof[k]!=null?prof[k]:null;
-    db.run("INSERT INTO profilo VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?,?)",["sesso","eta","alt","peso","kcal","pp","pc","pf","zMax","sMax","fMin","schema","schemaKg"].map(P));
+    db.run("INSERT INTO profilo VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",["sesso","eta","alt","peso","kcal","pp","pc","pf","zMax","sMax","fMin","schema","schemaKg","schemaF","gc","gp","gf","goalKg","lp","lf","bdo","bde","bpo","bpe","fMan"].map(P));
     const pst=db.prepare("INSERT INTO pasto VALUES (?,?,?)"); MEALS.forEach((m,i)=>pst.run([m.id,m.name,i+1])); pst.free();
     const aId=new Map();
     const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(17).fill("?").join(",")})`);
@@ -2225,7 +2369,7 @@ function readDatabase(SQL,bytes){
     const js=k=>{try{return JSON.parse(meta[k]||"null");}catch(e){return null;}};
     // profilo: assente nei database precedenti allo schema 5
     let pr={};
-    try{const r=q("SELECT * FROM profilo WHERE id=1")[0];if(r){const m={sesso:"sesso",eta:"eta",alt:"altezza_cm",peso:"peso_kg",kcal:"kcal_obiettivo",pp:"proteine_pct",pc:"carboidrati_pct",pf:"grassi_pct",zMax:"zuccheri_max_g",sMax:"sale_max_g",fMin:"fibre_min_g",schema:"schema_dietetico",schemaKg:"schema_su_peso"};
+    try{const r=q("SELECT * FROM profilo WHERE id=1")[0];if(r){const m={sesso:"sesso",eta:"eta",alt:"altezza_cm",peso:"peso_kg",kcal:"kcal_obiettivo",pp:"proteine_pct",pc:"carboidrati_pct",pf:"grassi_pct",zMax:"zuccheri_max_g",sMax:"sale_max_g",fMin:"fibre_min_g",schema:"schema_dietetico",schemaKg:"schema_su_peso",schemaF:"fattore_schema",gc:"carboidrati_g",gp:"proteine_g",gf:"grassi_g",goalKg:"obiettivi_per_kg",lp:"limite_proteine_g",lf:"limite_grassi_g",bdo:"bici_durata_obiettivo_min",bde:"bici_durata_effettiva_min",bpo:"bici_potenza_obiettivo_w",bpe:"bici_potenza_effettiva_w",fMan:"fattore_manuale"};
       Object.entries(m).forEach(([k,c])=>{if(r[c]!=null&&r[c]!=="")pr[k]=k==="sesso"||k==="schema"?String(r[c]):+r[c];});}}catch(e){}
     return {prof:pr,cat,pan,newSnaps,slots,arch,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
       nAli:cat.length,nDis:pan.length,nSaved:arch.length};
@@ -2233,7 +2377,11 @@ function readDatabase(SQL,bytes){
 }
 // porta nella sessione il contenuto di un database letto
 function applyDb(r){
-  prof=r.prof&&typeof r.prof==="object"?r.prof:{}; schKg=!!prof.schemaKg;
+  prof=r.prof&&typeof r.prof==="object"?r.prof:{}; delete prof.goalKg; delete prof.zMax; delete prof.sMax; delete prof.fMin;
+  // obiettivi salvati in % delle calorie (versioni precedenti): diventano grammi al giorno
+  if(prof.kcal&&prof.gc==null&&prof.gp==null&&prof.gf==null)[["pc","gc",4],["pp","gp",4],["pf","gf",9]].forEach(([a,b2,f])=>{if(prof[a]!=null)prof[b2]=Math.round(prof.kcal*prof[a]/100/f);});
+  delete prof.pc; delete prof.pp; delete prof.pf; schKg=false; schF=effFactor();
+  if(prof.schemaKg){delete prof.schemaKg;const sc0=SCHEMI.find(x=>x.id===prof.schema);if(sc0)applySchema(sc0,false);}
   catalog=r.cat; foods=r.pan; snaps=r.newSnaps;
   info=Object.assign({file:"",anaSheet:"",disSheet:"",anaCount:r.nAli,disCount:r.nDis,unmatched:[]},r.info||{});
   mapping=validMapping(r.map)?r.map:null;
@@ -2822,7 +2970,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="4.0", APP_DATE="2026-12-10T10:00";
+const APP_VERSION="5.2", APP_DATE="2026-12-10T13:20";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
