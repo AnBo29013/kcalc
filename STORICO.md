@@ -1,15 +1,24 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 10 dicembre 2026 · versione corrente 5.2
+Aggiornato al 10 dicembre 2026 · versione corrente 6.1
 
-KCalc è alla versione 5.2 (10 dicembre 2026): 43 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 6.1 (10 dicembre 2026): 52 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–5.2 (8–10 dicembre 2026)
+## Versioni 2.7–6.1 (8–10 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 6.1 | 10 dic, 19:15 | Correzione della 6.0: nella testata della scheda Allenamento si inseriscono **durata** (h:mm) e **potenza media** (W) dell'allenamento; il riepilogo calcola i carboidrati del pasto Pre-In **per ora** (g/h) invece che per kg, con la nota del calcolo (CHO Pre-In ÷ durata in ore). Schema database 15. |
+| 6.0 | 10 dic, 19:00 | Riepilogo della scheda Allenamento: carboidrati del pasto Pre-In per kg di peso (g/kg), con la nota del calcolo (CHO Pre-In in g ÷ peso dei Parametri personali). Senza peso indica dove inserirlo. |
+| 5.9 | 10 dic, 18:45 | Nuova dispensa **Integratori**: si carica da un terzo foglio facoltativo del file Excel, con la stessa struttura della Dispensa e collegato all'anagrafica alimenti tramite il barcode (abbinamento di fogli e colonne ricordato come gli altri). In Anagrafiche ha una sezione propria con griglia, ricerca, filtri, conteggio, In uso, rimanenza, UdC ed Elimina; nel riquadro di aggiunta è una nuova fonte "Integratori" accanto a Dispensa e Anagrafica, con i filtri Stato d'uso e Dispensa di appartenenza. Aggiorna Dispensa scala anche gli integratori usati nella giornata. Schema database 14. |
+| 5.8 | 10 dic, 18:15 | Scheda Allenamento riorganizzata come le giornate: due pasti, Pre-In e Post, composti con gli alimenti della dispensa tramite il riquadro di aggiunta, con totali, grafici, ordinamento ed esportazione. In cima un riepilogo kcal/CHO/PRO/FAT dei due pasti. Il totale di ciascun pasto resta selezionabile come alimento nelle giornate (“Allenamento Pre-In”, “Allenamento Post”, 1 porzione). Database allo schema 13: l'allenamento è la giornata con scheda 3 e i pasti tr_pre e tr_post; la tabella dei valori scritti a mano non c'è più. |
+| 5.7 | 10 dic, 17:45 | La sezione Allenamento non è più un pasto: diventa una terza scheda accanto a Giornata 1 e Giornata 2, con le righe Pre-In e Post di entrambe le giornate. I valori restano legati alla loro giornata e si aggiungono ai pasti dalla ricerca come prima. |
+| 5.6 | 10 dic, 17:30 | Testata della pagina principale: sotto il titolo la sorgente dei dati (file Excel, database o OneDrive) con data e ora dell'ultimo caricamento, e un avviso quando esiste una versione più recente (database su OneDrive salvato da un altro dispositivo, o file aperto modificato altrove), con il pulsante per riaprirla. Il controllo si ripete quando torni sull'app. |
+| 5.5 | 10 dic, 17:15 | Corretto: la sezione Allenamento non si comprimeva. Ora si chiude e si riapre dal titolo come i pasti, e lo stato resta salvato. |
+| 5.4 | 10 dic, 17:10 | Sezione Allenamento: al posto dei pulsanti "Aggiungi a…" ogni riga ha **Azzera**, che svuota CHO, PRO, FAT e kcal della riga (con Annulla). Le righe si aggiungono ai pasti dalla ricerca; le voci già aggiunte restano. |
+| 5.3 | 10 dic, 17:15 | Nuova sezione **Allenamento** dopo i pasti, con le righe **Pre-In** e **Post** in cui scrivere a mano CHO, PRO, FAT e kcal (kcal calcolate da CHO, PRO e FAT se lasciate vuote). Ogni riga si aggiunge a un pasto come alimento (porzione), dal pulsante "Aggiungi a…" o dalla ricerca; la sezione non conta nei totali finché la riga non è aggiunta. Valori salvati per giornata. Schema database 12. Corretto l'allargamento delle schede dei pasti su iPhone. |
 | 5.2 | 10 dic, 13:20 | Tolta la casella "Calcola in g/kg sul peso": gli schemi si applicano sempre con i grammi al giorno della tabella (le colonne g/kg restano come riferimento). Uno schema applicato in g/kg nelle versioni precedenti viene riapplicato in grammi all'apertura. |
 | 5.1 | 10 dic, 13:15 | Fattore da uscita in bici: la riga Fattore diventa **Calcolato** (media dei coefficienti) e sotto c'è **Utilizzato**, dove indicare un fattore manuale che prende il posto del calcolato; se vuoto si usa il calcolato (senza dati, ×1). Il pulsante ×1 imposta il manuale a 1, "Usa il calcolato" lo toglie. Il campo Fattore separato non c'è più. Schema database 11. |
 | 5.0 | 10 dic, 13:05 | Nuova tabella **Fattore da uscita in bici** negli Schemi dietetici: durata (h:mm) e potenza media (W) con obiettivo ed effettivo; coefficiente = effettivo ÷ obiettivo e fattore = media dei coefficienti disponibili (tra ×0,5 e ×2), applicato subito allo schema in uso. Pulsante "Svuota uscita". Schema database 10. |
@@ -83,10 +92,14 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è l'11. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 15. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 15 | 6.1 | `giornata.durata_min` e `giornata.potenza_w`: durata e potenza media dell'allenamento (giornata con scheda 3). |
+| 14 | 5.9 | `dispensa.integratore` (1 = dispensa Integratori, 0 = dispensa alimenti); la vista `v_dispensa` ha la colonna `sezione`. |
+| 13 | 5.8 | `giornata.scheda` ammette 3 = allenamento; nuovi pasti `tr_pre` e `tr_post` (Allenamento Pre-In e Post); tolta la tabella `allenamento` (i valori scritti a mano dei database precedenti non vengono letti). |
+| 12 | 5.3 | Tabella `allenamento` (giornata, riga pre/post, carboidrati, proteine, grassi, kcal): valori dell'allenamento per giornata. |
 | 11 | 5.1 | `profilo.fattore_manuale` (fattore indicato a mano; NULL = calcolato dall'uscita). |
 | 10 | 5.0 | `profilo.bici_durata_obiettivo_min`, `bici_durata_effettiva_min`, `bici_potenza_obiettivo_w`, `bici_potenza_effettiva_w` (uscita in bici per il calcolo del fattore). |
 | 9 | 4.7 | `profilo.limite_proteine_g` e `limite_grassi_g` (limiti con priorità sullo schema; i carboidrati si ricalcolano). |
