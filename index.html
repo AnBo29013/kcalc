@@ -173,6 +173,8 @@ button{cursor:pointer}
 .m-sort{display:none}
 .items td.more{display:none}
 .items td.desc,.items th.desc{text-align:left;white-space:normal;min-width:170px}
+.items tr.del-it td,.items tr.del-it td.desc{color:var(--sem-red)}
+.items tr.del-it input:disabled,.items tr.del-it select:disabled{color:var(--sem-red);-webkit-text-fill-color:var(--sem-red);opacity:1}
 .items td.desc small{display:block;color:var(--ink-2);font-size:12px}
 .items input.qty{width:68px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right}
 .items select{padding:4px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);max-width:140px}
@@ -195,7 +197,11 @@ button{cursor:pointer}
 .tab .t-kcal span{display:block}
 @media (min-width:821px){.tab .t-kcal span{display:inline;margin-left:4px}}
 .meal-sum{font-size:13px;color:var(--ink-2)}
-.meals-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.meals-head{font-size:22px;margin:4px 0 12px}
+.filters.collapsed #filtersBody,.filters.collapsed #adder,.filters.collapsed #addInfo{display:none!important}
+.filters.collapsed #addTitle{margin-bottom:0}
+.filters.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.meals-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .meals-bar h2{font-size:24px}
 .meals-bar div{display:flex;gap:8px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -204,8 +210,17 @@ button{cursor:pointer}
 .pantry{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:26px}
 /* pagina Anagrafiche: database, file Excel, dispensa */
 .ana-page{display:none}
+#profile,#physBox{display:none}
+body.view-tr #profile,body.view-tr #physBox{display:block}
+#physBox h2{font-family:Fraunces,Georgia,serif;font-size:20px;margin:0 0 10px}
 body.view-ana .ana-page{display:block}
-body.view-ana #tabs,body.view-ana #day,body.view-ana #filters,body.view-ana .meals-bar,body.view-ana #meals{display:none}
+body.view-ana .dati-page,body.view-dati #anaPage{display:none}
+body.view-dati .dati-page{display:block}
+.nav-seg{display:inline-flex;gap:0;border:1px solid var(--accent);border-radius:10px;overflow:hidden}
+.nav-seg .nav-btn{border:0;border-radius:0;background:var(--surface);color:var(--accent);margin:0}
+.nav-seg .nav-btn+.nav-btn{border-left:1px solid var(--accent)}
+.nav-seg .nav-btn[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+body.view-ana #tabs,body.view-ana #day,body.view-ana #mealsTitle,body.view-ana #filters,body.view-ana .meals-bar,body.view-ana #meals{display:none}
 .only-ana{display:none!important}
 body.view-ana .only-ana{display:inline-flex!important}
 body.view-ana .only-day{display:none!important}
@@ -219,6 +234,7 @@ body.view-ana .only-day{display:none!important}
 .pf input,.pf select{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 .pf-in input{text-align:right}
 .pf-in small{white-space:nowrap;font-size:12px}
+.pf-sep{border:0;border-top:3px solid var(--ink-2);opacity:.45;margin:22px 0 16px}
 .pf-calc{margin:10px 0 0;font-size:14px}
 .pf-g{font-size:12px;color:var(--ink-2)}
 .pf input[readonly]{background:var(--surface-2);color:var(--ink-2)}
@@ -313,6 +329,16 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .p-ctrl input[type=search],.p-ctrl select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
 .p-ctrl input[type=search]{width:260px;max-width:100%}
 .p-count{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.padd-bar{margin:0 0 10px}
+.padd{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--surface-2)}
+.padd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
+.padd .fld{display:flex;flex-direction:column;min-width:0}
+.padd .fld>span{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.padd .fld input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:38px;font-family:inherit}
+.padd .req::after{content:" *";color:var(--danger)}
+.padd-prev{margin:10px 0 8px;font-size:14px;color:var(--ink-2)}
+.padd-prev.ok{color:var(--ink)}
+.padd-act{display:flex;gap:8px;flex-wrap:wrap}
 .p-countbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}
 .p-countbar .p-count{margin:0;flex:1 1 280px}
 .p-grid td.cnt{font-weight:700}
@@ -485,6 +511,8 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .top h1{font-size:30px}
   .actions{width:100%}
   .actions>*{flex:1 1 auto;text-align:center}
+  .nav-seg{display:flex}
+  .nav-seg .nav-btn{flex:1 1 0;justify-content:center;padding-left:6px;padding-right:6px}
 }
 @media (max-width:640px){
   .wrap{padding:16px 16px 90px}
@@ -535,19 +563,21 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
       <p class="src-line" id="srcLine" role="status"></p>
     </div>
     <div class="actions">
-      <button class="btn only-day" id="daySave" type="button" title="Salva i dati correnti nel database aperto">Salva<span class="badge" hidden>da salvare</span></button>
-      <button class="btn primary only-day" id="anaBtn" type="button">Anagrafiche</button>
-      <button class="btn primary only-ana" id="backBtn" type="button">Torna alle giornate</button>
+      <button class="btn" id="daySave" type="button" title="Salva i dati correnti nel database aperto">Salva<span class="badge" hidden>da salvare</span></button>
+      <nav class="nav-seg" aria-label="Sezioni">
+        <button class="btn nav-btn" id="backBtn" type="button">Giornate</button>
+        <button class="btn nav-btn" id="anaBtn" type="button">Anagrafiche</button>
+        <button class="btn nav-btn" id="datiBtn" type="button">Dati</button>
+      </nav>
     </div>
   </header>
 
-  <!-- pagina Anagrafiche -->
-  <div class="ana-page" id="anaPage">
-    <h2 class="ana-title" id="anaTitle" tabindex="-1">Anagrafiche</h2>
-    <p class="ana-intro">Database SQLite, file Excel di anagrafica, dispensa e integratori, consultazione e modifica di dispensa e integratori.</p>
+  <!-- pagina Dati: database, OneDrive, file Excel -->
+  <div class="ana-page dati-page" id="datiPage">
+    <h2 class="ana-title" id="datiTitle" tabindex="-1">Dati</h2>
+    <p class="ana-intro">Database SQLite, sincronizzazione con OneDrive e caricamento del file Excel di anagrafica, dispensa e integratori.</p>
     <section class="dbbar" id="dbbar" aria-label="Database SQLite"></section>
     <section class="dbbar odbar" id="odbar" aria-label="OneDrive"></section>
-    <section class="ana-box prof" id="profile" aria-label="Parametri personali"></section>
     <section class="ana-box" aria-labelledby="xlsTitle">
       <div class="ana-head">
         <h2 id="xlsTitle">File Excel</h2>
@@ -558,6 +588,12 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
       <div class="source" id="source"></div>
       <section class="mapping" id="mapping" hidden></section>
     </section>
+  </div>
+
+  <!-- pagina Anagrafiche: dispensa, integratori, cancellati -->
+  <div class="ana-page" id="anaPage">
+    <h2 class="ana-title" id="anaTitle" tabindex="-1">Anagrafiche</h2>
+    <p class="ana-intro">Consultazione e modifica di dispensa e integratori; alimenti cancellati.</p>
     <section class="pantry" id="pantry" aria-label="Dispensa"></section>
     <section class="pantry" id="integ" aria-label="Integratori"></section>
     <section class="pantry" id="trash" aria-label="Alimenti cancellati"></section>
@@ -565,9 +601,12 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Giornate"></div>
   <section class="day" id="day" role="tabpanel"></section>
+  <section class="ana-box prof phys" id="physBox" aria-labelledby="physTitle"></section>
   <section class="train-page" id="trainPage" role="tabpanel" aria-labelledby="tab-tr"></section>
+  <section class="ana-box prof" id="profile" aria-label="Obiettivi Nutrizionali"></section>
+  <h2 class="meals-head" id="mealsTitle">Pasti</h2>
   <section class="filters" id="filters" aria-labelledby="addTitle">
-    <h2 id="addTitle">Aggiungi alimenti ai pasti</h2>
+    <h2 id="addTitle"><button class="toggle" type="button" id="addToggle" aria-expanded="true" aria-controls="filtersBody adder addInfo"><span class="chev" aria-hidden="true"></span>Aggiungi alimenti ai pasti</button></h2>
     <div id="filtersBody"></div>
     <div class="adder" id="adder">
       <div class="combo">
@@ -581,7 +620,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
     </div>
     <div class="add-info" id="addInfo" aria-live="polite"></div>
   </section>
-  <div class="meals-bar"><h2 id="mealsTitle">Pasti</h2><div><button class="btn small" id="expandAll" type="button">Espandi tutti</button><button class="btn small" id="collapseAll" type="button">Comprimi tutti</button></div></div>
+  <div class="meals-bar"><div><button class="btn small" id="expandAll" type="button">Espandi tutti</button><button class="btn small" id="collapseAll" type="button">Comprimi tutti</button></div></div>
   <div class="meals" id="meals"></div>
   <div class="bar" id="bar" hidden></div>
   <footer class="app-foot" id="appFoot"></footer>
@@ -716,7 +755,9 @@ let archive=[];     // giornate salvate con nome
 let mapping=null;   // abbinamento delle colonne Excel, salvato nel database
 let addMeal="colazione";   // pasto a cui aggiungere, ricordato nella sessione
 let view="day";            // "day" = giornate, "dis" = consultazione della dispensa
-const PV0={q:"",scad:"all",uso:"all",loc:"",marca:"",sort:"scad",dir:"asc",count:false};
+const PV0={q:"",scad:"all",uso:"all",loc:"",marca:"",rem:"all",sort:"scad",dir:"asc",count:false};
+const remZero=f=>f.rem!=null&&f.rem<=0;   // confezione finita: rimanenza 0
+const pvActive=P=>!!(P.q.trim()||P.scad!=="all"||P.uso!=="all"||P.loc||P.marca||P.rem!=="all");
 let pv={...PV0};
 let pvi={...PV0};   // ricerca e filtri della vista integratori   // ricerca e filtri della vista dispensa
 let adderPick=null;        // preimposta il riquadro di aggiunta con un articolo
@@ -798,6 +839,9 @@ function yes(v){
   if(typeof v==="number")return v!==0;
   return /^(si|s|x|y|yes|true|vero|1|ok|in uso|in corso|aperto|aperta)$/.test(norm(v));
 }
+// articolo eliminato dalla dispensa (o cancellato definitivamente): nei pasti in rosso, con “DELETED” e quantità 0
+const isDelF=f=>!!f&&(f.deleted||f.gone||/ DELETED$/.test(f.desc||""));
+const nameOf=f=>f.deleted&&!/ DELETED$/.test(f.desc)?f.desc+" DELETED":f.desc;
 function chips(f){if(f.deleted)return `<span class="chip exp">eliminato dalla dispensa</span>`;if(f.src==="snap")return `<span class="chip soon">${f.orig==="dis"?"non più in dispensa":"non più in anagrafica"}</span>`;return f.src==="ana"?`<span class="chip ok">da anagrafica</span>`:f.int?`<span class="chip ok">integratore</span> ${expChip(f.scad)}`:`${expChip(f.scad)} ${tagChips(f)}`;}
 function tagChips(f){
   const uso=info.hasUso?(f.inUso?`<span class="chip use"><span class="sem red" aria-hidden="true"></span>in uso</span> `:`<span class="chip use"><span class="sem green" aria-hidden="true"></span>non in uso</span> `):"";
@@ -1079,8 +1123,8 @@ function renderFilters(){
   const none=!liveAll().length&&!catalog.length;
   ["#addIn","#addQty","#addMode","#addMeal","#addBtn"].forEach(x=>{$(x).disabled=none;});
   $("#addMeal").value=addMeal;
-  if(none){el.innerHTML=`<p class="f-count">Non ci sono ancora alimenti: carica il file Excel o apri il database da <button class="btn small" type="button" data-go="ana">Anagrafiche</button></p>`;
-    el.querySelector('[data-go="ana"]').onclick=openAna;return;}
+  if(none){el.innerHTML=`<p class="f-count">Non ci sono ancora alimenti: carica il file Excel o apri il database da <button class="btn small" type="button" data-go="dati">Dati</button></p>`;
+    el.querySelector('[data-go="dati"]').onclick=openDati;return;}
   const SL=srcLive(), what=filt.src==="int"?"integratori":"articoli della dispensa";
   const cnt=new Map(); SL.forEach(f=>cnt.set(f.loc||"",(cnt.get(f.loc||"")||0)+1));
   const locs=[...cnt.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
@@ -1179,21 +1223,26 @@ function doImport(){
   const res=buildPantry(pending.ana,pending.dis,I);
   if(!res.catalog.length){msg.textContent="L’anagrafica non contiene righe con la descrizione compilata. Controlla le colonne abbinate.";return;}
   storeMapping(currentMapping());
+  // gli articoli aggiunti a mano in dispensa restano, aggiornati con i dati dell’anagrafica (se il barcode c’è ancora)
+  const catBy=new Map(res.catalog.map(a=>[a.key,a]));
+  const kept=foods.filter(f=>f.manual&&catBy.has(f.key)).map(f=>{const a=catBy.get(f.key);
+    return {...f,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,marca:a.marca,tipo:a.tipo,nativeU:a.uCons,nativeG:a.gCons,uCons:f.override?f.uCons:a.uCons,gCons:f.override?f.gCons:a.gCons};});
+  const allNew=res.items.concat(kept);
   // ricollega le voci già inserite: stesso barcode e scadenza, altrimenti stesso barcode
   allDayObjs().forEach(D=>mKeys(D).forEach(mk=>{
     D.meals[mk]=D.meals[mk].map(it=>{
       const old=foodById(it.fid); if(!old)return null;
-      const nf=matchFood(old,res.items,res.catalog);
+      const nf=old.manual?(kept.find(k=>k.id===old.id)||matchFood(old,res.items,res.catalog)):matchFood(old,res.items,res.catalog);
       if(!nf)return old.src==="snap"?it:null;
       return it.mode==="u"&&!(nf.gCons>0)?{fid:nf.id,qty:grams(it,old),mode:"g"}:{...it,fid:nf.id};
     }).filter(Boolean);
   }));
   // gli articoli eliminati restano nei Cancellati anche dopo un nuovo import (stesso barcode e scadenza)
-  const delAt=new Map(); foods.filter(f=>f.deleted).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!delAt.has(k))delAt.set(k,[]);delAt.get(k).push(f.delAt||new Date().toISOString());});
+  const delAt=new Map(); foods.filter(f=>f.deleted&&!f.manual).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!delAt.has(k))delAt.set(k,[]);delAt.get(k).push(f.delAt||new Date().toISOString());});
   res.items.forEach(f=>{const l=delAt.get(f.key+"|"+(f.scad||""));if(l&&l.length){f.deleted=true;f.delAt=l.shift();}});
-  const remAt=new Map(); foods.filter(f=>!f.deleted&&f.rem!=null).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!remAt.has(k))remAt.set(k,[]);remAt.get(k).push(f.rem);});
+  const remAt=new Map(); foods.filter(f=>!f.deleted&&f.rem!=null&&!f.manual).forEach(f=>{const k=f.key+"|"+(f.scad||"");if(!remAt.has(k))remAt.set(k,[]);remAt.get(k).push(f.rem);});
   res.items.forEach(f=>{if(f.deleted)return;const l=remAt.get(f.key+"|"+(f.scad||""));if(l&&l.length)f.rem=l.shift();});
-  foods=res.items; catalog=res.catalog;
+  foods=allNew; labelPantry(foods); catalog=res.catalog;
   lastLoad={src:"Excel",name:pending.file,at:new Date().toISOString()};
   info={file:pending.file,anaSheet:pending.ana.name,disSheet:pending.dis.name,intSheet:I?I.name:"",intCount:res.intRows,unmatchedInt:res.unmatchedInt,anaCount:res.anaCount,disCount:res.disRows,unmatched:res.unmatched,noBc:res.noBc,hasUso:res.hasUso,hasLoc:res.hasLoc,hasTipo:res.hasTipo,hasMarca:res.hasMarca};
   checkFilt();
@@ -1211,24 +1260,34 @@ function renderTabs(){
     const sel=view==="tr";
     const t=sum(TMEALS.map(m=>sum(trDay.meals[m.id].map(itemNutr)))), n=TMEALS.reduce((a,m)=>a+trDay.meals[m.id].length,0);
     return `<button class="tab tab-tr" role="tab" type="button" id="tab-tr" data-tab="tr" aria-selected="${sel}" aria-controls="trainPage" tabindex="${sel?0:-1}">
-      <span class="t-name">Allenamento</span><span class="t-date">Pre-In e Post</span>
+      <span class="t-name">Allenamento e Parametri</span><span class="t-date">Pre-In e Post</span>
       <span class="t-kcal">${n?`${fmt(t.kcal,0)} kcal <span>C ${fmt(t.carb,0)} g, P ${fmt(t.prot,0)} g, G ${fmt(t.fat,0)} g</span>`:`<span>nessun alimento</span>`}</span></button>`;})();
   $("#day").setAttribute("aria-labelledby","tab-"+cur);
-  $("#mealsTitle").textContent=view==="tr"?"Pasti dell’allenamento":`Pasti della giornata ${cur+1}`;
+  $("#mealsTitle").textContent=view==="tr"?"Integrazione allenamento":`Pasti della giornata ${cur+1}`;
 }
 function setView(v){
-  view=v==="ana"||v==="tr"?v:"day";
+  view=v==="ana"||v==="tr"||v==="dati"?v:"day";
+  if(view==="day"||view==="tr")lastDayView=view;
   day=view==="tr"?trDay.meals:days[cur].meals;
-  document.body.classList.toggle("view-ana",view==="ana");
+  document.body.classList.toggle("view-ana",view==="ana"||view==="dati");
+  document.body.classList.toggle("view-dati",view==="dati");
+  const cp=view==="ana"?"anaBtn":view==="dati"?"datiBtn":"backBtn";
+  ["backBtn","anaBtn","datiBtn"].forEach(id=>{const b=document.getElementById(id);if(!b)return;if(id===cp)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   document.body.classList.toggle("view-tr",view==="tr");
   if(typeof syncMealSel==="function")syncMealSel();
   const ai=$("#addInfo"); if(ai)ai.innerHTML="";
   if(view==="ana")renderPantry();
 }
+let lastDayView="day";
 function openAna(){
   if(view==="ana")return;
   hideBar(); setView("ana"); save();
   window.scrollTo(0,0); $("#anaTitle").focus({preventScroll:true});
+}
+function openDati(){
+  if(view==="dati")return;
+  hideBar(); setView("dati"); save();
+  window.scrollTo(0,0); $("#datiTitle").focus({preventScroll:true});
 }
 function switchDay(n){
   const wasDis=view!=="day";
@@ -1399,7 +1458,7 @@ function mealTable(m){
   const row=(a,q,u,n)=>[a,q,u,dec(n.g,1),dec(n.kcal,0),dec(n.carb,1),dec(n.prot,1),dec(n.fat,1),dec(n.zucc,1),dec(n.sale,2),dec(n.fibre,1)];
   const rows=mealOrder(m.id).map(i=>{
     const it=items[i], f=foodById(it.fid);
-    return row(f?f.desc:"Articolo non più presente",dec(it.qty,3),it.mode==="u"&&f&&f.gCons>0?`${f.uCons||"unità"} (${dec(f.gCons,1)} g)`:"grammi",itemNutr(it));
+    return row(f?nameOf(f):"Articolo non più presente",dec(it.qty,3),it.mode==="u"&&f&&f.gCons>0?`${f.uCons||"unità"} (${dec(f.gCons,1)} g)`:"grammi",itemNutr(it));
   });
   return {head,rows,tot:row("Totale "+m.name.toLowerCase(),"","",mealTot(m.id))};
 }
@@ -1482,7 +1541,7 @@ function buildDayPdf(JsPDF,D,title,withTr){
   const itemRows=L=>L.map(it=>{
     const f=foodById(it.fid), n=itemNutr(it), tr=isTrainFood(f);
     const u=it.mode==="u"&&f&&f.gCons>0?(tr?"porzione":`${f.uCons||"unità"} (${n1(f.gCons,1)} g)`):"grammi";
-    return [f?(f.desc||f.label):"Articolo non più presente",qtyStr(it.qty),u,tr?"-":n1(n.g,0),...nv(n),n1(n.zucc,1),n1(n.sale,2),n1(n.fibre,1)];
+    return [f?(nameOf(f)||f.label):"Articolo non più presente",qtyStr(it.qty),u,tr?"-":n1(n.g,0),...nv(n),n1(n.zucc,1),n1(n.sale,2),n1(n.fibre,1)];
   });
   const IH=["Alimento","Quantità","Unità","g",...NH,"Zucch. g","Sale g","Fibre g"];
   const ICOL={1:{cellWidth:14},2:{halign:"left",cellWidth:26},3:{cellWidth:11}};
@@ -1492,7 +1551,7 @@ function buildDayPdf(JsPDF,D,title,withTr){
       if(!L.length){empty.push(name);return;}
       const t=sum(L.map(itemNutr));
       h3(`${name} - ${n1(t.kcal,0)} kcal`);
-      table(IH,itemRows(L),["Totale","","","",...nv(t),n1(t.zucc,1),n1(t.sale,2),n1(t.fibre,1)],{fs:8,cols:ICOL});
+      table(IH,itemRows(L),["Totale","","","",...nv(t),n1(t.zucc,1),n1(t.sale,2),n1(t.fibre,1)],{fs:8,cols:ICOL,cell:d=>{if(d.section==="body"&&/ DELETED$/.test(d.row.raw[0]))d.cell.styles.textColor=[198,40,40];}});
     });
     if(empty.length)para(`Senza alimenti: ${empty.join(", ")}.`);
   };
@@ -1503,7 +1562,7 @@ function buildDayPdf(JsPDF,D,title,withTr){
   para(`Creato il ${now.toLocaleDateString("it-IT")} alle ${now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})} con KCalc ${APP_VERSION}.`,8.5);
   const sc=SCHEMI.find(x=>x.id===prof.schema);
   const pl=[prof.peso>0?`peso ${n1(prof.peso,1)} kg`:"",sc?`schema ${sc.l}, fattore ${n1(effFactor(),2)}`:""].filter(Boolean);
-  if(pl.length)para(`Parametri personali: ${pl.join(" · ")}.`,8.5);
+  if(pl.length)para(`Dati fisici e obiettivi: ${pl.join(" · ")}.`,8.5);
   // totale e obiettivi
   const per=MEALS.map(m=>({name:m.name,L:D.meals[m.id]||[]})), tot=sum(per.map(x=>sum(x.L.map(itemNutr)))), G=effGoals();
   h2("Totale e obiettivi");
@@ -1516,7 +1575,7 @@ function buildDayPdf(JsPDF,D,title,withTr){
   }
   if(prof.peso>0)rows.push(["g/kg di peso","",n1(tot.carb/prof.peso,2),n1(tot.prot/prof.peso,2),n1(tot.fat/prof.peso,2)]);
   table(["",...NH],rows,null,{fs:9,cell:d=>{if(d.section==="body"&&d.row.index===0)d.cell.styles.fontStyle="bold";}});
-  if(!hasG)para("Nessun obiettivo impostato nei Parametri personali.");
+  if(!hasG)para("Nessun obiettivo impostato negli Obiettivi Nutrizionali.");
   para(`Inoltre: zuccheri ${n1(tot.zucc,1)} g, grassi saturi ${n1(tot.satur,1)} g, fibre ${n1(tot.fibre,1)} g, sale ${n1(tot.sale,2)} g; ${n1(tot.g,0)} g di alimenti.`);
   h3("Ripartizione per pasto");
   table(["Pasto",...NH,"% kcal"],per.map(x=>{const t=sum(x.L.map(itemNutr));return [x.name,...nv(t),tot.kcal>0?n1(t.kcal/tot.kcal*100,0)+" %":"-"];}),["Totale",...nv(tot),tot.kcal>0?"100 %":"-"],{fs:9});
@@ -1554,11 +1613,12 @@ function renderMeal(m){
         const it=items[i], f=foodById(it.fid), n=itemNutr(it);
         if(!f)return `<tr><td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi voce" title="Rimuovi dal pasto">×</button></td><td class="desc" colspan="12">Articolo non più presente in dispensa</td></tr>`;
         const key=m.id+":"+i;
-        return `<tr${mOpen.has(key)?' class="open"':""}>
+        const dl=isDelF(f), cl=[mOpen.has(key)?"open":"",dl?"del-it":""].filter(Boolean).join(" ");
+        return `<tr${cl?` class="${cl}"`:""}>
           <td class="rm"><button class="del" data-del="${i}" aria-label="Rimuovi ${esc(f.desc)} dal pasto" title="Rimuovi dal pasto">×</button></td>
-          <td class="desc">${esc(f.desc)}</td>
-          <td class="q"><input class="qty" type="text" inputmode="decimal" autocomplete="off" value="${qtyStr(it.qty)}" data-qty="${i}" aria-label="Quantità ${esc(f.desc)}"></td>
-          <td class="u"><select data-mode="${i}" aria-label="Unità">${unitOptions(f,it.mode)}</select></td>
+          <td class="desc">${esc(nameOf(f))}</td>
+          <td class="q"><input class="qty" type="text" inputmode="decimal" autocomplete="off" value="${qtyStr(it.qty)}" data-qty="${i}" aria-label="Quantità ${esc(f.desc)}"${dl?" disabled":""}></td>
+          <td class="u"><select data-mode="${i}" aria-label="Unità"${dl?" disabled":""}>${unitOptions(f,it.mode)}</select></td>
           ${nutrCells({...n,g:Math.round(n.g*10)/10},true)}${moreBtn(key,f.desc)}</tr>`;
       }).join("")}</tbody>
       <tfoot><tr${mOpen.has(m.id+":tot")?' class="open"':""}><td class="rm"></td><td class="desc">Totale pasto</td><td class="blank"></td><td class="blank"></td>${nutrCells(t,false)}${moreBtn(m.id+":tot","totale pasto")}</tr></tfoot>
@@ -1736,7 +1796,9 @@ function setupAdder(){
       :`${esc(f.desc)} aggiunto a ${esc(where)}.`;
   };
   $("#addBtn").onclick=add;
+  $("#addToggle").onclick=()=>{collapsed.__add=!collapsed.__add;save();syncAddBox();};
   adderPick=f=>{
+    if(collapsed.__add){collapsed.__add=false;syncAddBox();}
     // l'articolo deve essere selezionabile: si passa alla dispensa e, se serve, si tolgono i filtri che lo escludono
     filt.src=f.int?"int":"dis"; if(!passes(f)){filt.uso="all";filt.locs=[];}
     switchDay(cur); renderFilters();
@@ -1801,7 +1863,7 @@ function applySchema(sc,byKg){
   if(schF!==1)prof.schemaF=schF; else delete prof.schemaF;
 }
 const fmtF=f=>"×"+f.toLocaleString("it-IT",{maximumFractionDigits:2});
-// fattore da uscita in bici: media dei coefficienti effettivo/obiettivo di durata e potenza media
+// fattore correttivo allenamento: media dei coefficienti effettivo (box Allenamento) / obiettivo di durata e potenza media
 const BIKE=[
   {l:"Durata",u:"h:mm",o:"bdo",e:"bde",dur:true},
   {l:"Potenza media",u:"W",o:"bpo",e:"bpe"}
@@ -1814,7 +1876,10 @@ function parseDur(t){
   return NaN;
 }
 const fmtDur=min=>`${Math.floor(min/60)}:${String(Math.round(min%60)).padStart(2,"0")}`;
-function bikeCoefs(){return BIKE.map(b=>prof[b.o]>0&&prof[b.e]>0?prof[b.e]/prof[b.o]:null);}
+// effettivo: durata e potenza media del box Allenamento
+const bikeEff=b=>b.dur?trDay.dur:trDay.pw;
+function bikeCoefs(){return BIKE.map(b=>prof[b.o]>0&&bikeEff(b)>0?bikeEff(b)/prof[b.o]:null);}
+let setFExt=null;   // riapplica il fattore (definita in renderProfile)
 function bikeFactor(){const c=bikeCoefs().filter(x=>x!=null);if(!c.length)return null;return Math.round(c.reduce((a,b)=>a+b,0)/c.length*100)/100;}
 const clampF=v=>Math.min(F_MAX,Math.max(F_MIN,v));
 // fattore utilizzato: manuale se indicato, altrimenti quello calcolato dall'uscita, altrimenti 1
@@ -1841,35 +1906,40 @@ function renderProfile(){
         ${MACRO_GOALS.map(m=>`<td${mark&&mark(m)?' class="chg"':""}>${v[m.k]!=null&&prof.peso>0?fmt(v[m.k]/prof.peso,2):"–"}</td>`).join("")}
         <td><b>${KK?fmt(KK,0):"–"}</b></td></tr>`;
   const nGoals=(K?1:0)+[E.c,E.p,E.f].filter(x=>x!=null).length;
-  const head=`<div class="ana-head">${secTitle("__prof","Parametri personali","profile")}</div>`;
-  if(pc){el.innerHTML=head+`<p class="p-sum">${nGoals?`${prof.schema?`Schema ${esc(schemaName())}, `:""}${nGoals===1?"1 obiettivo impostato":nGoals+" obiettivi impostati"}${K?`, ${fmt(K,0)} kcal al giorno`:""}.`:"Nessun obiettivo impostato."}</p>`;return;}
-  el.innerHTML=head+`
-    <p class="p-sum">Restano nel database e servono al confronto con i totali della giornata. Lascia vuoto ciò che non vuoi usare.</p>
-    <h3 class="pf-h">Dati fisici</h3>
+  const pb=$("#physBox");
+  if(pb)pb.innerHTML=`<h2 id="physTitle">Dati fisici</h2>
     <div class="pf-grid">
       <label class="pf"><span>Sesso</span><select data-prof="sesso" aria-label="Sesso"><option value="">–</option><option value="F"${prof.sesso==="F"?" selected":""}>Femmina</option><option value="M"${prof.sesso==="M"?" selected":""}>Maschio</option></select></label>
       ${PROF_BODY.map(profField).join("")}
     </div>
     <p class="pf-calc">${b!=null?`Metabolismo basale <b>${fmt(b,0)} kcal</b> (Mifflin-St Jeor)`:"Metabolismo basale: indica sesso, età, altezza e peso"}${i!=null?` · IMC <b>${fmt(i,1)}</b> (${bmiClass(i)})`:""}</p>
-    <h3 class="pf-h">Schemi dietetici</h3>
+`;
+  const head=`<div class="ana-head">${secTitle("__prof","Obiettivi Nutrizionali","profile")}</div>`;
+  if(pc){el.innerHTML=head+`<p class="p-sum">${nGoals?`${prof.schema?`Schema ${esc(schemaName())}, `:""}${nGoals===1?"1 obiettivo impostato":nGoals+" obiettivi impostati"}${K?`, ${fmt(K,0)} kcal al giorno`:""}.`:"Nessun obiettivo impostato."}</p>`;return;}
+  el.innerHTML=head+`
+    <p class="p-sum">Restano nel database e servono al confronto con i totali della giornata. Lascia vuoto ciò che non vuoi usare.</p>
     ${(()=>{
       const co=bikeCoefs(), bf=bikeFactor(), bfc=bf!=null?Math.min(F_MAX,Math.max(F_MIN,bf)):null;
-      return `<div class="bike"><h4 class="pf-h4">Fattore da uscita in bici</h4>
-      <div class="sch-grid bike-grid" role="region" aria-label="Fattore da uscita in bici" tabindex="0"><table>
-        <thead><tr><th scope="col" class="l">Voce</th><th scope="col">Obiettivo</th><th scope="col">Effettivo</th><th scope="col">Coeff.</th></tr></thead>
-        <tbody>${BIKE.map((b,ix)=>`<tr><th scope="row" class="l">${b.l}<small class="row-d">${b.u}</small></th>
-          ${[b.o,b.e].map(k=>`<td><input type="text" inputmode="${b.dur?"text":"numeric"}" autocomplete="off" data-bike="${k}" value="${prof[k]>0?(b.dur?fmtDur(prof[k]):qtyStr(prof[k])):""}" placeholder="${b.dur?"2:30":"200"}" aria-label="${b.l} ${k===b.o?"obiettivo":"effettiva"} in ${b.dur?"ore e minuti":"watt"}"></td>`).join("")}
-          <td>${co[ix]!=null?fmt(co[ix],2):"–"}</td></tr>`).join("")}</tbody>
-        <tfoot><tr class="calc"><th scope="row" class="l">Calcolato</th><td class="muted" colspan="2">media dei coefficienti</td><td>${bf!=null?fmtF(bfc):"–"}</td></tr>
+      const cell=(b,v)=>v>0?(b.dur?fmtDur(v):qtyStr(v)):"–";
+      return `<div class="bike"><h4 class="pf-h4">Fattore correttivo allenamento</h4>
+      <div class="sch-grid bike-grid" role="region" aria-label="Fattore correttivo allenamento" tabindex="0"><table>
+        <thead><tr><th scope="col" class="l">Voce</th>${BIKE.map(b=>`<th scope="col">${b.l}<small class="row-d">${b.u}</small></th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><th scope="row" class="l">Obiettivo</th>${BIKE.map(b=>`<td><input type="text" inputmode="${b.dur?"text":"numeric"}" autocomplete="off" data-bike="${b.o}" value="${prof[b.o]>0?(b.dur?fmtDur(prof[b.o]):qtyStr(prof[b.o])):""}" placeholder="${b.dur?"2:30":"200"}" aria-label="${b.l} obiettivo in ${b.dur?"ore e minuti":"watt"}"></td>`).join("")}</tr>
+          <tr><th scope="row" class="l">Effettivo<small class="row-d">dal box Allenamento</small></th>${BIKE.map(b=>`<td class="eff">${cell(b,bikeEff(b))}</td>`).join("")}</tr>
+          <tr><th scope="row" class="l">Coefficiente<small class="row-d">effettivo ÷ obiettivo</small></th>${co.map(c=>`<td>${c!=null?fmt(c,2):"–"}</td>`).join("")}</tr>
+        </tbody>
+        <tfoot><tr class="calc"><th scope="row" class="l">Calcolato<small class="row-d">media dei coefficienti</small></th><td colspan="2"><b>${bf!=null?fmtF(bfc):"–"}</b></td></tr>
           <tr class="on"><th scope="row" class="l">Utilizzato<small class="row-d">${prof.fMan>0?"manuale":bf!=null?"= calcolato":"nessun dato: ×1"}</small></th>
-            <td colspan="2"><span class="pf-in"><small>×</small><input type="text" inputmode="decimal" autocomplete="off" id="fMan" value="${prof.fMan>0?qtyStr(prof.fMan):""}" placeholder="${bf!=null?qtyStr(bfc):"1"}" aria-label="Fattore manuale (vuoto: si usa il calcolato)"><button class="btn small${prof.fMan===1?" primary":""}" type="button" data-schf="1" aria-label="Fattore manuale ×1">×1</button></span></td>
-            <td><b>${fmtF(schF)}</b></td></tr></tfoot>
+            <td colspan="2"><span class="pf-in"><small>×</small><input type="text" inputmode="decimal" autocomplete="off" id="fMan" value="${prof.fMan>0?qtyStr(prof.fMan):""}" placeholder="${bf!=null?qtyStr(bfc):"1"}" aria-label="Fattore manuale (vuoto: si usa il calcolato)"><button class="btn small${prof.fMan===1?" primary":""}" type="button" data-schf="1" aria-label="Fattore manuale ×1">×1</button> <b class="f-used">${fmtF(schF)}</b></span></td></tr></tfoot>
       </table></div>
-      <p class="pf-note">Coefficiente = effettivo ÷ obiettivo; il fattore calcolato è la media dei coefficienti disponibili. In “Utilizzato” puoi scrivere un fattore manuale che prende il posto del calcolato; se lo lasci vuoto si usa il calcolato. Fattore tra ×0,5 e ×2; durata in ore e minuti, per esempio 2:30.</p>
+      <p class="pf-note">Obiettivo: durata e potenza media previste. Effettivo: quelle scritte nel box Allenamento. Coefficiente = effettivo ÷ obiettivo; il fattore calcolato è la media dei coefficienti disponibili. In “Utilizzato” puoi scrivere un fattore manuale che prende il posto del calcolato; se lo lasci vuoto si usa il calcolato. Fattore tra ×0,5 e ×2.</p>
       ${bf!=null&&bf!==bfc?`<p class="pf-note err">La media è ${fmtF(bf)}: il fattore è limitato a ${fmtF(bfc)}.</p>`:""}
-      ${BIKE.some(b=>prof[b.o]||prof[b.e])?`<button class="btn small ghost" type="button" id="bikeClear">Svuota uscita</button>`:""}${prof.fMan>0?`<button class="btn small ghost" type="button" id="fManOff">Usa il calcolato</button>`:""}
+      ${BIKE.some(b=>prof[b.o])?`<button class="btn small ghost" type="button" id="bikeClear">Svuota obiettivi</button>`:""}${prof.fMan>0?`<button class="btn small ghost" type="button" id="fManOff">Usa il calcolato</button>`:""}
       </div>`;})()}
-    <div class="sch-grid" role="region" aria-label="Schemi dietetici" tabindex="0"><table>
+    <hr class="pf-sep">
+    <h4 class="pf-h4">Target Nutrizionali</h4>
+    <div class="sch-grid" role="region" aria-label="Target Nutrizionali" tabindex="0"><table>
       <thead><tr><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
       <tbody>${SCHEMI.map(sc=>{
         const g=schemaGrams(sc,schKg), on=prof.schema===sc.id;
@@ -1896,7 +1966,7 @@ function renderProfile(){
       ${E.over?`<span class="chip exp" role="status">Proteine e grassi superano da soli le ${fmt(E.K0,0)} kcal: carboidrati a 0</span>`:""}
     </div>
     <p class="pf-note">“Giornata” viene dallo schema applicato con il fattore e non cambia con i limiti. Nella riga “Limiti” puoi fissare proteine e grassi, in grammi o in g/kg (l’altro valore si aggiorna con il peso): hanno la priorità e i carboidrati si ricalcolano per mantenere le calorie totali (4, 4 e 9 kcal per grammo). “Finale” è l’obiettivo usato nelle giornate: i valori cambiati dai limiti sono evidenziati; la quota kcal si riferisce a questa riga. Riferimenti LARN per l’adulto: carboidrati 45–60%, proteine 12–18%, grassi 20–35% delle kcal; la quota attuale è nella riga “Quota kcal”.</p>`;
-  el.querySelectorAll("[data-prof]").forEach(c=>c.onchange=()=>{
+  document.querySelectorAll("#physBox [data-prof],#profile [data-prof]").forEach(c=>c.onchange=()=>{
     const k=c.dataset.prof;
     if(k==="sesso"){if(c.value)prof.sesso=c.value;else delete prof.sesso;}
     else{
@@ -1907,7 +1977,7 @@ function renderProfile(){
     }
     if(k==="kcal"){delete prof.schema;delete prof.schemaKg;}   // modificati a mano: schema personalizzato
     save(); renderProfile(); renderDay();
-    const nc=$(`#profile [data-prof="${k}"]`); if(nc)nc.focus();
+    const nc=$(`[data-prof="${k}"]`); if(nc)nc.focus();
   });
   // macronutrienti: in grammi totali o in g/kg, salvati sempre in grammi al giorno
   // limiti di proteine e grassi: in grammi o in g/kg, salvati in grammi al giorno
@@ -1930,6 +2000,7 @@ function renderProfile(){
       showUndo(`Schema “${sc.l}” con fattore ${fmtF(v)}: ${fmt(prof.kcal,0)} kcal.`,()=>{prof=before;schF=prevF;save();renderProfile();renderDay();});}
     renderProfile(); const n=$(focusSel); if(n)n.focus({preventScroll:true});
   };
+  setFExt=setF;
   // fattore manuale: prende il posto del calcolato; vuoto = calcolato
   const fi=$("#fMan"); if(fi)fi.onchange=()=>{
     const raw=fi.value.trim(), v=num(raw);
@@ -1940,7 +2011,7 @@ function renderProfile(){
   };
   // uscita in bici: obiettivo ed effettivo; il fattore diventa la media dei coefficienti effettivo/obiettivo
   el.querySelectorAll("[data-bike]").forEach(c=>c.onchange=()=>{
-    const k=c.dataset.bike, b=BIKE.find(x=>x.o===k||x.e===k), raw=c.value.trim();
+    const k=c.dataset.bike, b=BIKE.find(x=>x.o===k), raw=c.value.trim();
     const v=b.dur?parseDur(raw):(raw===""?null:num(raw));
     if(raw===""||v==null)delete prof[k];
     else if(v>0&&v<=(b.dur?24*60:2500))prof[k]=b.dur?v:Math.round(v);
@@ -1949,7 +2020,7 @@ function renderProfile(){
     setF(effFactor(),`#profile [data-bike="${k}"]`);
   });
   const fo=$("#fManOff"); if(fo)fo.onclick=()=>{delete prof.fMan;save();setF(effFactor(),"#fMan");};
-  const bc=$("#bikeClear"); if(bc)bc.onclick=()=>{BIKE.forEach(b=>{delete prof[b.o];delete prof[b.e];});save();setF(effFactor(),"#bikeClear");};
+  const bc=$("#bikeClear"); if(bc)bc.onclick=()=>{BIKE.forEach(b=>{delete prof[b.o];});save();setF(effFactor(),"#fMan");};
   el.querySelectorAll("[data-schf]").forEach(bt=>bt.onclick=()=>{prof.fMan=+bt.dataset.schf;save();setF(effFactor(),`[data-schf="${bt.dataset.schf}"]`);});
   el.querySelectorAll("[data-schema]").forEach(bt=>bt.onclick=()=>{
     const sc=SCHEMI.find(x=>x.id===bt.dataset.schema); if(!sc)return;
@@ -1996,11 +2067,7 @@ function renderTrain(){
       <label class="pf"><span>Durata</span><span class="pf-in"><input type="text" autocomplete="off" data-trin="dur" value="${trDay.dur>0?fmtDur(trDay.dur):""}" placeholder="2:30" aria-label="Durata dell’allenamento in ore e minuti"><small>h:mm</small></span></label>
       <label class="pf"><span>Potenza media</span><span class="pf-in"><input type="text" inputmode="numeric" autocomplete="off" data-trin="pw" value="${trDay.pw>0?trDay.pw:""}" placeholder="200" aria-label="Potenza media in watt"><small>W</small></span></label>
     </div>
-    <p class="tr-note">Componi i pasti Pre-In e Post con gli alimenti della dispensa e gli integratori. Il totale di ciascuno si aggiunge a un pasto delle giornate dalla ricerca (scrivi “allenamento”, “pre” o “post”) come una porzione, con i valori del momento.</p>
-    <div class="sch-grid tr-grid" role="region" aria-label="Totali dell’allenamento" tabindex="0"><table>
-      <thead><tr><th scope="col" class="l">Pasto</th><th scope="col">kcal</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th></tr></thead>
-      <tbody>${rows.map(r=>line(r.m.name+(r.n?"":" <span class=\"tr-empty\">vuoto</span>"),r.t)).join("")}${line("Totale",T,"tr-tot")}</tbody>
-    </table></div>${(()=>{
+${(()=>{
       const cho=rows[0].t.carb, d=trDay.dur;
       if(!(d>0))return `<p class="tr-kg"><span class="tr-kg-v">CHO Pre-In: – g/h</span><span class="tr-kg-n">Per il calcolo indica la durata dell’allenamento.</span></p>`;
       const h=d/60, v=cho/h;
@@ -2011,10 +2078,15 @@ function renderTrain(){
     if(k==="dur"){const m=parseDur(raw);if(raw==="")delete trDay.dur;else if(m>0&&m<=24*60)trDay.dur=m;else{i.value=trDay.dur>0?fmtDur(trDay.dur):"";i.setCustomValidity("Scrivi la durata come ore:minuti, per esempio 2:30.");i.reportValidity();i.setCustomValidity("");return;}}
     else{const v=num(raw);if(raw==="")delete trDay.pw;else if(v>0&&v<=2500)trDay.pw=Math.round(v);else{i.value=trDay.pw>0?String(trDay.pw):"";return;}}
     save(); renderTrain(); renderTabs();
+    if(setFExt)setFExt(effFactor(),`#trainPage [data-trin="${k}"]`); else renderProfile();
     const n=$(`#trainPage [data-trin="${k}"]`); if(n)n.focus({preventScroll:true});
   });
 }
-function renderAll(){renderProfile();renderSource();curMeals().forEach(renderMeal);renderDay();renderTrain();setView(view);}
+function syncAddBox(){
+  const c=!!collapsed.__add, f=$("#filters"), t=$("#addToggle"); if(!f||!t)return;
+  f.classList.toggle("collapsed",c); t.setAttribute("aria-expanded",String(!c));
+}
+function renderAll(){syncAddBox();renderProfile();renderSource();curMeals().forEach(renderMeal);renderDay();renderTrain();setView(view);}
 
 /* ---------- consultazione della dispensa ---------- */
 function pantryMatch(f,pv){
@@ -2025,6 +2097,7 @@ function pantryMatch(f,pv){
   if(pv.scad==="d15"&&!(dl>=0&&dl<=15))return false;
   if(pv.uso==="yes"&&!f.inUso)return false;
   if(pv.uso==="no"&&f.inUso)return false;
+  if(pv.rem==="zero"&&!remZero(f))return false;
   if(pv.loc&&(f.loc||"")!==(pv.loc==="__none"?"":pv.loc))return false;
   if(pv.marca&&(f.marca||"")!==(pv.marca==="__none"?"":pv.marca))return false;
   const words=norm(pv.q).split(" ").filter(Boolean);
@@ -2041,13 +2114,70 @@ const PGS={
   int:{el:"#integ",key:"__integ",id:"integ",title:"Integratori",px:"pi",L:()=>liveInt(),P:()=>pvi,empty:"Nessun integratore: indica il foglio Integratori quando carichi il file Excel."}
 };
 function renderPantry(){renderPG(PGS.dis);renderPG(PGS.int);renderTrash();}
+const addPOpen={};   // modulo “Aggiungi alimento” aperto per sezione
+function pantryAddForm(G){
+  if(!addPOpen[G.id])return `<div class="padd-bar"><button class="btn small" type="button" id="${G.px}AddOpen" aria-expanded="false">+ Aggiungi alimento</button></div>`;
+  const locs=[...new Set(liveAll().map(f=>f.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
+  return `<form class="padd" id="${G.px}AddForm" novalidate aria-label="Aggiungi alimento: ${esc(G.title)}">
+    <div class="padd-grid">
+      <label class="fld"><span class="req">Codice a barre</span><input type="text" inputmode="numeric" autocomplete="off" id="${G.px}AddBc" placeholder="es. 8076809513753"></label>
+      <label class="fld"><span>Data di scadenza</span><input type="date" id="${G.px}AddScad"></label>
+      <label class="fld"><span class="req">Numero di UdV</span><input type="number" min="1" max="99" step="1" id="${G.px}AddN" value="1"></label>
+      <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="${G.px}AddU" placeholder="dall’anagrafica"></label>
+      <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="${G.px}AddG" placeholder="dall’anagrafica"></label>
+      <label class="fld"><span>Dispensa di appartenenza</span><input type="text" autocomplete="off" id="${G.px}AddLoc" list="${G.px}AddLocs" placeholder="facoltativa"><datalist id="${G.px}AddLocs">${locs.map(l=>`<option value="${esc(l)}">`).join("")}</datalist></label>
+    </div>
+    <p class="padd-prev" id="${G.px}AddPrev" aria-live="polite">Scrivi il codice a barre: l’alimento deve essere presente nell’anagrafica.</p>
+    <div class="padd-act">
+      <button class="btn small primary" type="submit">Aggiungi a ${G.id==="integ"?"Integratori":"Dispensa"}</button>
+      <button class="btn small ghost" type="button" id="${G.px}AddClose">Chiudi</button>
+    </div>
+  </form>`;
+}
+function wirePantryAdd(G){
+  const op=$("#"+G.px+"AddOpen");
+  if(op){op.onclick=()=>{addPOpen[G.id]=true;renderPG(G);const b=$("#"+G.px+"AddBc");if(b)b.focus();};return;}
+  const F=$("#"+G.px+"AddForm"); if(!F)return;
+  const bc=$("#"+G.px+"AddBc"), u=$("#"+G.px+"AddU"), g=$("#"+G.px+"AddG"), prev=$("#"+G.px+"AddPrev");
+  const find=()=>{const k=bcKey(bc.value);return k?catalog.find(a=>a.key===k)||null:null;};
+  const show=()=>{
+    const a=find();
+    if(!bc.value.trim()){prev.className="padd-prev";prev.textContent="Scrivi il codice a barre: l’alimento deve essere presente nell’anagrafica.";u.placeholder=g.placeholder="dall’anagrafica";return;}
+    if(!a){prev.className="padd-prev msg-err";prev.textContent="Codice a barre non presente nell’anagrafica alimenti.";u.placeholder=g.placeholder="dall’anagrafica";return;}
+    prev.className="padd-prev ok";
+    prev.innerHTML=`<strong>${esc(a.desc)}</strong>${a.marca?` · ${esc(a.marca)}`:""}${a.uVend?` · UdV ${esc(a.uVend)}`:""} · UdC ${esc(a.uCons||"grammi")}${a.gCons>0?` (${qtyStr(a.gCons)} g)`:""}`;
+    u.placeholder=a.uCons||"nessuna"; g.placeholder=a.gCons>0?qtyStr(a.gCons):"–";
+  };
+  bc.addEventListener("input",show);
+  $("#"+G.px+"AddClose").onclick=()=>{addPOpen[G.id]=false;renderPG(G);const b=$("#"+G.px+"AddOpen");if(b)b.focus();};
+  F.onsubmit=e=>{
+    e.preventDefault();
+    const a=find(), n=Math.round(num($("#"+G.px+"AddN").value)), sc=$("#"+G.px+"AddScad").value, ou=u.value.trim(), og=num(g.value), loc=$("#"+G.px+"AddLoc").value.trim();
+    const bad=(el,t)=>{prev.className="padd-prev msg-err";prev.textContent=t;el.focus();};
+    if(!a)return bad(bc,bc.value.trim()?"Codice a barre non presente nell’anagrafica alimenti.":"Scrivi il codice a barre.");
+    if(!(n>=1&&n<=99))return bad($("#"+G.px+"AddN"),"Il numero di unità di vendita va da 1 a 99.");
+    if(g.value.trim()&&!(og>0))return bad(g,"I grammi per unità di consumo devono essere un numero maggiore di 0.");
+    const scad=sc?parseDate(sc):"";
+    const override=!!(ou||og>0), stamp=Date.now().toString(36), made=[];
+    for(let i=0;i<n;i++)made.push({id:(G.id==="integ"?"im":"pm")+stamp+"_"+i+"_"+a.key,src:"dis",...(G.id==="integ"?{int:true}:{}),
+      key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad,marca:a.marca,tipo:a.tipo,
+      uCons:ou||a.uCons,gCons:og>0?og:a.gCons,override,nativeU:a.uCons,nativeG:a.gCons,inUso:false,loc,manual:true});
+    foods.push(...made); labelPantry(foods);
+    addPOpen[G.id]=true; afterPantryEdit(null);
+    const what=`${n===1?"1 confezione":`${n} confezioni`} di “${a.desc}”${scad?` (scad. ${showDate(scad)})`:""}`;
+    showUndo(`${what} aggiunt${n===1?"a":"e"} a ${G.title}.`,()=>{foods=foods.filter(f=>!made.includes(f));afterPantryEdit(null);});
+    const b=$("#"+G.px+"AddBc"); if(b)b.focus();
+  };
+}
 function renderPG(G){
   const el=$(G.el), pc=!!collapsed[G.key], P=G.P(), L=G.L;
   el.classList.toggle("collapsed",pc);
-  if(!L().length){el.innerHTML=`${secTitle(G.key,G.title,G.id)}<p class="p-sum">${G.empty}</p>`;return;}
+  if(!L().length){el.innerHTML=`${secTitle(G.key,G.title,G.id)}<p class="p-sum">${G.empty}</p>${!pc&&catalog.length?pantryAddForm(G):""}`;if(!pc&&catalog.length)wirePantryAdd(G);return;}
   const nExp=L().filter(f=>daysLeft(f.scad)<0).length, nSoon=L().filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=SOON_DAYS;}).length;
   const nUso=L().filter(f=>f.inUso).length;
   const nIn=d=>L().filter(f=>{const k=daysLeft(f.scad);return k>=0&&k<=d;}).length;
+  const nZero=L().filter(remZero).length;
+  if(!["all","zero"].includes(P.rem))P.rem="all";
   if(!["all","exp","soon","d7","d15"].includes(P.scad))P.scad="all";
   const locs=[...new Set(L().map(f=>f.loc||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
   if(P.loc&&!locs.includes(P.loc==="__none"?"":P.loc))P.loc="";
@@ -2060,23 +2190,29 @@ function renderPG(G){
   if(pc){el.innerHTML=secTitle(G.key,G.title,G.id)+sumHtml;return;}   // compressa: solo il riepilogo
   el.innerHTML=`${secTitle(G.key,G.title,G.id)}
     ${sumHtml}
+    ${catalog.length?pantryAddForm(G):""}
     <div class="p-ctrl">
       <label class="fld"><span>Cerca</span><input type="search" id="${G.px}Q" value="${esc(P.q)}" placeholder="Nome, marca, tipo o barcode" autocomplete="off" enterkeyhint="search"></label>
       <fieldset class="seg"><legend>Scadenza</legend>${seg(G.px+"Scad",P.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["d7",`Entro 7 giorni (${nIn(7)})`],["d15",`Entro 15 giorni (${nIn(15)})`]])}</fieldset>
       ${info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend>${seg(G.px+"Uso",P.uso,[["all","Tutti"],["yes",`<span class="sem red" aria-hidden="true"></span>In uso`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso`]])}</fieldset>`:""}
+      <fieldset class="seg"><legend>Rimanenza</legend>${seg(G.px+"Rem",P.rem,[["all","Tutti"],["zero",`Rimanenza 0 (${nZero})`]])}</fieldset>
       ${info.hasLoc?`<label class="fld"><span>Dispensa di appartenenza</span><select id="${G.px}Loc"><option value="">Tutte</option>${locs.map(l=>`<option value="${l?esc(l):"__none"}"${P.loc===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
       ${marche.some(Boolean)?`<label class="fld"><span>Marca</span><select id="${G.px}Marca"><option value="">Tutte</option>${marche.map(l=>`<option value="${l?esc(l):"__none"}"${P.marca===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
     </div>
     <div class="p-countbar">
       <p class="p-count" id="${G.px}Count" aria-live="polite"></p>
+      <button class="btn small" type="button" id="${G.px}Clear"${pvActive(P)?"":" disabled"}>Pulisci filtri</button>
       <button class="btn small${P.count?"":" primary"}" type="button" id="${G.px}CountBtn">${P.count?"Mostra righe singole":"Conteggia Alimenti"}</button>
     </div>
     <div id="${G.px}List"></div>`;
   $("#"+G.px+"CountBtn").onclick=()=>{P.count=!P.count;save();renderPG(G);$("#"+G.px+"CountBtn").focus();};
-  const upd=()=>{save();renderPGList(G);};
+  wirePantryAdd(G);
+  const upd=()=>{save();renderPGList(G);const c=$("#"+G.px+"Clear");if(c)c.disabled=!pvActive(P);};
+  $("#"+G.px+"Clear").onclick=()=>{Object.assign(P,{q:"",scad:"all",uso:"all",loc:"",marca:"",rem:"all"});save();renderPG(G);const q=$("#"+G.px+"Q");if(q)q.focus();};
   $("#"+G.px+"Q").addEventListener("input",e=>{P.q=e.target.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Scad"]`).forEach(r=>r.onchange=()=>{P.scad=r.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Uso"]`).forEach(r=>r.onchange=()=>{P.uso=r.value;upd();});
+  el.querySelectorAll(`input[name="${G.px}Rem"]`).forEach(r=>r.onchange=()=>{P.rem=r.value;upd();});
   const ls=$("#"+G.px+"Loc"); if(ls)ls.onchange=()=>{P.loc=ls.value;upd();};
   const ms=$("#"+G.px+"Marca"); if(ms)ms.onchange=()=>{P.marca=ms.value;upd();};
   $("#"+G.px+"List").addEventListener("click",e=>{
@@ -2144,13 +2280,22 @@ function setUdcGrams(f,g){
 // elimina un articolo dalla dispensa; le voci dei pasti che lo usano restano, con i valori conservati
 // articoli della riga: uno solo, o tutto il gruppo dopo il conteggio
 function groupOf(el){const tr=el.closest("tr[data-ids]");if(!tr)return [];const ids=tr.dataset.ids.split(" ");return foods.filter(f=>ids.includes(f.id));}
+function zeroDeleted(f){
+  let k=0;
+  allDayObjs().forEach(D=>mKeys(D).forEach(mk=>D.meals[mk].forEach(it=>{if(it.fid===f.id){if(it.qty>0)it.qtyDel=it.qty;it.qty=0;k++;}})));
+  return k;
+}
+function restoreDeleted(f){
+  allDayObjs().forEach(D=>mKeys(D).forEach(mk=>D.meals[mk].forEach(it=>{if(it.fid===f.id&&it.qtyDel>0){it.qty=it.qtyDel;delete it.qtyDel;}})));
+}
 function deletePantryItem(f,n){
   const what=`${n>1?"una confezione di ":""}“${f.desc}”${f.scad?` (scad. ${showDate(f.scad)})`:""}`;
-  askConfirm(`Eliminare ${what} dalla dispensa?${n>1?` Ne resteranno ${n-1}.`:""} Passa nei Cancellati e non sarà più selezionabile nei pasti.`,"Elimina",()=>{
+  askConfirm(`Eliminare ${what} dalla dispensa?${n>1?` Ne resteranno ${n-1}.`:""} Passa nei Cancellati e non sarà più selezionabile nei pasti; nei pasti che lo usano resta in rosso con “DELETED” e quantità 0.`,"Elimina",()=>{
     f.deleted=true; f.delAt=new Date().toISOString();
+    const used=zeroDeleted(f);
     afterPantryEdit(null); renderDay();
-    showUndo(n>1?`Una confezione di “${f.desc}” spostata nei Cancellati.`:`${what} spostato nei Cancellati.`,()=>{
-      delete f.deleted; delete f.delAt; afterPantryEdit(null); renderDay();
+    showUndo((n>1?`Una confezione di “${f.desc}” spostata nei Cancellati.`:`${what} spostato nei Cancellati.`)+(used?` ${used===1?"1 voce dei pasti azzerata":`${used} voci dei pasti azzerate`}.`:""),()=>{
+      delete f.deleted; delete f.delAt; restoreDeleted(f); afterPantryEdit(null); renderDay();
     });
   });
 }
@@ -2177,7 +2322,7 @@ function renderTrash(){
     </tr>`).join("")}</tbody></table></div>`;
   el.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{
     const f=foods.find(x=>x.id===b.dataset.restore); if(!f)return;
-    delete f.deleted; delete f.delAt; afterPantryEdit(null); renderDay();
+    delete f.deleted; delete f.delAt; restoreDeleted(f); afterPantryEdit(null); renderDay();
   });
   $("#purgeBtn").onclick=purgeDeleted;
 }
@@ -2190,7 +2335,7 @@ function purgeDeleted(){
     const snapOf=new Map();
     refs.forEach(([it,f])=>{
       let sn=snapOf.get(f.id);
-      if(!sn){sn={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",label:f.desc};delete sn.deleted;delete sn.delAt;snapOf.set(f.id,sn);snaps.push(sn);made.push(sn);}
+      if(!sn){const d=nameOf(f);sn={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",desc:d,label:d,gone:true};delete sn.deleted;delete sn.delAt;snapOf.set(f.id,sn);snaps.push(sn);made.push(sn);}
       it.fid=sn.id;
     });
     foods=foods.filter(f=>!f.deleted);
@@ -2363,7 +2508,7 @@ function loadPdf(){
   return pdfP;
 }
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=15;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=16;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -2429,7 +2574,8 @@ CREATE TABLE dispensa(
   collocazione TEXT,
   eliminato TEXT,                         -- data e ora di eliminazione; NULL = in dispensa
   rimanenza REAL CHECK(rimanenza>=0),     -- grammi o ml rimasti; NULL = confezione intera
-  integratore INTEGER NOT NULL DEFAULT 0 CHECK(integratore IN (0,1)));   -- 1 = dispensa Integratori
+  integratore INTEGER NOT NULL DEFAULT 0 CHECK(integratore IN (0,1)),    -- 1 = dispensa Integratori
+  manuale INTEGER NOT NULL DEFAULT 0 CHECK(manuale IN (0,1)));            -- 1 = aggiunto a mano (resta ai nuovi import da Excel)
 CREATE INDEX ix_dispensa_alimento ON dispensa(alimento_id);
 CREATE INDEX ix_dispensa_scadenza ON dispensa(scadenza);
 CREATE TABLE giornata(
@@ -2524,11 +2670,11 @@ function buildDatabase(SQL){
     });
     ast.free();
     const dId=new Map();
-    const dst=db.prepare("INSERT INTO dispensa (id,alimento_id,scadenza,unita_consumo,grammi_unita,sostitutiva,in_uso,collocazione,eliminato,rimanenza,integratore) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+    const dst=db.prepare("INSERT INTO dispensa (id,alimento_id,scadenza,unita_consumo,grammi_unita,sostitutiva,in_uso,collocazione,eliminato,rimanenza,integratore,manuale) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
     foods.forEach(f=>{
       const a=aId.get(f.key); if(!a)return;
       const id=dId.size+1; dId.set(f.id,id);
-      dst.run([id,a,nz(f.scad),f.override&&f.uCons!==f.nativeU?nz(f.uCons):null,f.override&&f.gCons!==f.nativeG&&f.gCons>0?f.gCons:null,f.override?1:0,f.inUso?1:0,nz(f.loc),f.deleted?(f.delAt||new Date().toISOString()):null,f.rem!=null?Math.max(0,+f.rem):null,f.int?1:0]);
+      dst.run([id,a,nz(f.scad),f.override&&f.uCons!==f.nativeU?nz(f.uCons):null,f.override&&f.gCons!==f.nativeG&&f.gCons>0?f.gCons:null,f.override?1:0,f.inUso?1:0,nz(f.loc),f.deleted?(f.delAt||new Date().toISOString()):null,f.rem!=null?Math.max(0,+f.rem):null,f.int?1:0,f.manual?1:0]);
     });
     dst.free();
     const vst=db.prepare(`INSERT INTO voce (giornata_id,pasto_id,ordine,origine,alimento_id,dispensa_id,quantita,modo,chiave,barcode,descrizione,marca,tipo,scadenza,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")},scalato) VALUES (${Array(26).fill("?").join(",")})`);
@@ -2581,7 +2727,7 @@ function readDatabase(SQL,bytes){
       return {id:"d"+r.id,src:"dis",key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad:r.scadenza||"",marca:a.marca,tipo:a.tipo,
         uCons:r.unita_consumo||a.uCons,gCons:+r.grammi_unita>0?+r.grammi_unita:a.gCons,override:r.sostitutiva===1,
         nativeU:a.uCons,nativeG:a.gCons,inUso:r.in_uso===1,loc:r.collocazione||"",
-        ...(r.eliminato?{deleted:true,delAt:r.eliminato}:{}),...(r.rimanenza!=null?{rem:+r.rimanenza}:{}),...(r.integratore===1?{int:true}:{})};
+        ...(r.eliminato?{deleted:true,delAt:r.eliminato}:{}),...(r.rimanenza!=null?{rem:+r.rimanenza}:{}),...(r.integratore===1?{int:true}:{}),...(r.manuale===1?{manual:true}:{})};
     }).filter(Boolean);
     labelPantry(pan);
     const panById=new Map(pan.map(f=>[f.id,f]));
@@ -2635,6 +2781,8 @@ function applyDb(r){
   info=Object.assign({file:"",anaSheet:"",disSheet:"",anaCount:r.nAli,disCount:r.nDis,unmatched:[]},r.info||{});
   mapping=validMapping(r.map)?r.map:null;
   days=[r.slots[0]||newDayObj(""),r.slots[1]||newDayObj("")]; archive=r.arch; trDay=r.trd||newTrDay();
+  // effettivo del fattore: dalla 7.2 viene dal box Allenamento; i valori scritti prima nei parametri passano lì
+  if(!(trDay.dur>0)&&prof.bde>0)trDay.dur=prof.bde; if(!(trDay.pw>0)&&prof.bpe>0)trDay.pw=prof.bpe;
   const ss=r.sess||{};
   cur=ss.cur===1?1:0; day=days[cur].meals; dayMsg=null; archSelIdx=-1;
   if(ss.collapsed&&typeof ss.collapsed==="object")collapsed=ss.collapsed;
@@ -2642,7 +2790,7 @@ function applyDb(r){
   lastLoad=ss.lastLoad&&typeof ss.lastLoad==="object"?ss.lastLoad:null;
   if(MEALS.some(m=>m.id===ss.addMeal))addMeal=ss.addMeal;
   if(TMEALS.some(m=>m.id===ss.addMealTr))addMealTr=ss.addMealTr;
-  view=ss.view==="ana"||ss.view==="dis"?"ana":ss.view==="tr"?"tr":"day";
+  view=ss.view==="ana"||ss.view==="dis"?"ana":ss.view==="tr"||ss.view==="dati"?ss.view:"day";
   day=view==="tr"?trDay.meals:days[cur].meals;
   if(ss.pv&&typeof ss.pv==="object")pv=Object.assign({...PV0},ss.pv);
   pvi=ss.pvi&&typeof ss.pvi==="object"?Object.assign({...PV0},ss.pvi):{...PV0};
@@ -2722,7 +2870,7 @@ function renderSrcLine(){
   if(src)parts.push(`<span>Dati: ${src}</span>`);
   if(lastLoad&&lastLoad.at)parts.push(`<span>caricati il ${esc(w(lastLoad.at))}</span>`);
 
-  if(!src)parts.push(`<span>Nessun dato caricato: apri il database o carica il file Excel da “Anagrafiche”.</span>`);
+  if(!src)parts.push(`<span>Nessun dato caricato: apri il database o carica il file Excel da “Dati”.</span>`);
   let odN=null; try{odN=odNewer;}catch(e){}   // il modulo OneDrive può non essere ancora inizializzato
   const newer=odN?{t:`Su OneDrive c’è una versione più recente, salvata il ${w(odN.at)}.`,b:`<button class="btn small" type="button" id="srcOpenOd">Apri da OneDrive</button>`}
     :fileNewer?{t:`Il file ${dbState.name} è stato modificato il ${w(fileNewer)}, dopo l’apertura qui.`,b:`<button class="btn small" type="button" id="srcOpenFile">Riapri il file</button>`}:null;
@@ -2783,7 +2931,7 @@ function renderDbBar(){
     $("#daySave").disabled=!!dbBusy;
     $("#daySave").title=odLinked()?"Salva i dati correnti su OneDrive":dbState.name?`Salva i dati correnti in ${dbState.name}`:"Nessun database aperto: scegli dove salvarlo";}
   // nella pagina delle giornate l'esito del salvataggio compare nella barra in basso
-  if(dbMsg!==dbNoted){dbNoted=dbMsg;if(dbMsg&&view==="day"&&typeof showBar==="function"){
+  if(dbMsg!==dbNoted){dbNoted=dbMsg;if(dbMsg&&view!=="dati"&&typeof showBar==="function"){
     showBar(`<span${dbMsg.err?' class="msg-err"':""}>${esc(dbMsg.text)}</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},dbMsg.err?12000:6000);
   }}
   el.querySelector("#dbSaveAs").onclick=()=>saveDbAs(false);
@@ -3148,13 +3296,20 @@ $("#expandAll").onclick=()=>{curMeals().forEach(m=>collapsed[m.id]=false);save()
 $("#collapseAll").onclick=()=>{curMeals().forEach(m=>collapsed[m.id]=true);save();curMeals().forEach(renderMeal);};
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="tr")openTrain();else switchDay(+b.dataset.tab);});
 $("#anaBtn").onclick=openAna;
+$("#datiBtn").onclick=openDati;
+$("#profile").addEventListener("click",e=>{
+  const t=e.target.closest("[data-sec]"); if(!t)return;
+  collapsed.__prof=!collapsed.__prof; save(); renderProfile();
+  const nb=$('#profile [data-sec="__prof"]'); if(nb)nb.focus();
+});
 $("#anaPage").addEventListener("click",e=>{
   const t=e.target.closest("[data-sec]"); if(!t)return;
   const k=t.dataset.sec; collapsed[k]=!collapsed[k]; save(); if(k==="__prof")renderProfile(); else renderPantry();
   const nb=$(`#anaPage [data-sec="${k}"]`); if(nb)nb.focus();
 });
 $("#daySave").onclick=saveDb;
-$("#backBtn").onclick=()=>{switchDay(cur);window.scrollTo(0,0);$("#tab-"+cur).focus({preventScroll:true});};
+// “Giornate” riporta alla scheda lasciata (giornata o allenamento)
+$("#backBtn").onclick=()=>{if(lastDayView==="tr"){if(view!=="tr"){openTrain();window.scrollTo(0,0);}$("#tab-tr").focus({preventScroll:true});return;}switchDay(cur);window.scrollTo(0,0);$("#tab-"+cur).focus({preventScroll:true});};
 $("#tabs").addEventListener("keydown",e=>{
   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
   e.preventDefault();
@@ -3258,7 +3413,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="6.3", APP_DATE="2026-12-10T21:00";
+const APP_VERSION="7.4", APP_DATE="2026-12-11T15:30";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

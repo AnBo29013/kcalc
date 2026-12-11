@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **6.3** (10 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **7.4** (11 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -12,13 +12,16 @@ Versione corrente: **6.3** (10 dicembre 2026) · [Storico delle versioni](STORIC
 - **Allenamento**: scheda propria accanto alle due giornate, organizzata come una giornata con due pasti, Pre-In e Post, composti con gli alimenti della dispensa; il totale di ciascuno si aggiunge ai pasti delle giornate come alimento dalla ricerca ("Allenamento Pre-In", "Allenamento Post"); in testata si inseriscono durata e potenza media dell'allenamento e il riepilogo riporta i carboidrati del Pre-In in g/h, con la nota del calcolo.
 - **Due giornate in parallelo**, generiche e senza date, che puoi salvare con un nome a scelta.
 - **Totale della giornata** con ripartizione per pasto e grafico a curve dell'andamento di calorie, carboidrati, proteine e grassi nei pasti; i macronutrienti sono indicati anche in g/kg di peso.
-- **Parametri personali e obiettivi**: con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC. Gli obiettivi di carboidrati, proteine e grassi vengono dallo schema scelto, con limiti facoltativi di proteine e grassi (in grammi o g/kg) che hanno la priorità: i carboidrati si ricalcolano per mantenere le calorie e il risultato compare nella riga Finale; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno, con un fattore applicato alla differenza rispetto allo schema Base (obiettivo = Base + fattore × (schema − Base)), senza modificare gli schemi. Il fattore si può ricavare da un'uscita in bici: media dei rapporti effettivo/obiettivo di durata e potenza media, oppure indicare a mano.
+- **Dati fisici e Obiettivi Nutrizionali** (scheda Allenamento e Parametri, in due box separati): con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC. Gli obiettivi di carboidrati, proteine e grassi vengono dallo schema scelto, con limiti facoltativi di proteine e grassi (in grammi o g/kg) che hanno la priorità: i carboidrati si ricalcolano per mantenere le calorie e il risultato compare nella riga Finale; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno, con un fattore applicato alla differenza rispetto allo schema Base (obiettivo = Base + fattore × (schema − Base)), senza modificare gli schemi. Il fattore correttivo allenamento è la media dei rapporti effettivo/obiettivo di durata e potenza media, con l'effettivo preso dal box Allenamento; si può anche indicare a mano.
 - **Alimenti dalla dispensa, dagli integratori o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento.
 - **Quantità in grammi o in unità di consumo** (porzione, fetta, tazza…), anche decimali.
 - **Gestione della dispensa**:
   - griglia ordinabile con scadenze evidenziate e conteggio delle confezioni (Num, Tot);
   - rimanenza in grammi, che **Aggiorna Dispensa** scala in base a quanto consumato nella giornata;
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.
+  - le voci dei pasti che usano un articolo eliminato restano in rosso, con DELETED e quantità 0.
+  - filtro Rimanenza 0 per le confezioni finite e pulsante Pulisci filtri;
+  - aggiunta manuale di confezioni con codice a barre, scadenza, numero di unità di vendita e, se serve, unità di consumo e dispensa di appartenenza; restano anche ricaricando il file Excel.
 - **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, caricata da un foglio Integratori del file Excel; nella ricerca è una fonte a parte.
 - **Report PDF** della giornata della scheda aperta: totale e obiettivi, ripartizione per pasto, pasti con gli alimenti e, con il flag "con Allenamento" (attivo di default), l'allenamento. La libreria jsPDF si carica da cdnjs solo quando crei il report.
 - **Sincronizzazione con OneDrive**: un solo database su OneDrive, aggiornato da iPhone e dal computer, con avviso se un altro dispositivo ha salvato nel frattempo.
@@ -81,12 +84,12 @@ KCalc legge un file `.xlsx` con due fogli, più un terzo facoltativo per gli int
 ## Salvataggio dei dati
 
 - **Sessione automatica**: il lavoro in corso è salvato nel browser (IndexedDB) a ogni modifica e si ritrova alla riapertura.
-- **Database su file `KCalc.sqlite`**: contiene anagrafica, dispensa, giornate salvate, parametri personali e preferenze. Lo apri e lo salvi dalla pagina **Anagrafiche**. Puoi tenerlo, per esempio, su OneDrive.
+- **Database su file `KCalc.sqlite`**: contiene anagrafica, dispensa, giornate salvate, parametri personali e preferenze. Lo apri e lo salvi dalla pagina **Dati**. Puoi tenerlo, per esempio, su OneDrive.
   - Su computer, con Chrome o Edge, **Salva** riscrive direttamente il file aperto e **Salva come** ne crea uno nuovo.
   - Su iPhone, il salvataggio apre il menu Condividi, da cui scegli **Salva in File**.
   - Sugli altri browser il file viene scaricato.
 
-Lo schema del database (versione 15) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
+Lo schema del database (versione 16) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
 ## Sincronizzazione con OneDrive
 
@@ -94,7 +97,7 @@ Da GitHub Pages KCalc può leggere e scrivere il database direttamente nel tuo O
 
 1. Registra l'app una volta in [Microsoft Entra](https://entra.microsoft.com) con il tuo account Microsoft personale: **Registrazioni app → Nuova registrazione**, nome `KCalc`, tipi di account **Solo account Microsoft personali**.
 2. Aggiungi l'URI di reindirizzamento di tipo **Applicazione a pagina singola (SPA)** con l'indirizzo esatto del sito, per esempio `https://<utente>.github.io/<repository>/`.
-3. In KCalc, pagina **Anagrafiche → OneDrive**, incolla l'**ID applicazione (client)** e premi **Collega OneDrive**. Ripeti l'accesso su ogni dispositivo.
+3. In KCalc, pagina **Dati → OneDrive**, incolla l'**ID applicazione (client)** e premi **Collega OneDrive**. Ripeti l'accesso su ogni dispositivo.
 
 Con OneDrive collegato, **Salva** aggiorna il file su OneDrive. Prima di scrivere KCalc controlla che nessun altro dispositivo abbia salvato dopo l'ultima apertura; in quel caso avvisa e chiede conferma. All'apertura, e ogni volta che torni sull'app, la testata segnala se su OneDrive c'è una versione più recente; mostra anche la sorgente dei dati e l'ora dell'ultimo caricamento.
 

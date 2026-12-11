@@ -1,15 +1,26 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 10 dicembre 2026 · versione corrente 6.3
+Aggiornato all'11 dicembre 2026 · versione corrente 7.4
 
-KCalc è alla versione 6.3 (10 dicembre 2026): 54 versioni numerate in quattro giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 7.4 (11 dicembre 2026): 65 versioni numerate in cinque giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–6.3 (8–10 dicembre 2026)
+## Versioni 2.7–7.4 (8–11 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 7.4 | 11 dic, 15:30 | Riga di separazione più marcata tra fattore correttivo e schemi; “Schemi dietetici” rinominato **Target Nutrizionali**. Il titolo dei pasti passa sopra il box “Aggiungi alimenti ai pasti” (nella scheda Allenamento e Parametri diventa **Integrazione allenamento**; nelle giornate resta “Pasti della giornata N”). Il box **Aggiungi alimenti ai pasti** è comprimibile; lo stato resta dopo la ricarica e si riapre da solo quando scegli “Aggiungi” da Anagrafiche. |
+| 7.3 | 11 dic, 15:15 | Obiettivi Nutrizionali: riga di separazione tra il fattore correttivo allenamento e gli schemi; il titolo “Schemi dietetici” passa subito prima della griglia degli schemi, con lo stesso stile di “Fattore correttivo allenamento”. |
+| 7.2 | 11 dic, 15:05 | Box “Parametri personali” rinominato **Obiettivi Nutrizionali**; “Fattore da uscita in bici” rinominato **Fattore correttivo allenamento**, con righe e colonne invertite (colonne Durata e Potenza media; righe Obiettivo, Effettivo, Coefficiente, Calcolato, Utilizzato). L'**effettivo** non si scrive più qui: viene dalla durata e dalla potenza media del box Allenamento, e cambiandole il fattore e lo schema in uso si aggiornano. I valori effettivi scritti in precedenza passano al box Allenamento se lì sono vuoti. |
+| 7.1 | 11 dic, 14:45 | Scheda rinominata **Allenamento e Parametri**, ora ordinata in tre box: **Dati fisici** (sesso, età, altezza, peso, metabolismo basale e IMC) in un box separato; **Allenamento** con solo durata e potenza media (e il calcolo dei CHO Pre-In in g/h), senza il riepilogo dei pasti; **Parametri personali** (fattore da uscita in bici, schemi, obiettivi e limiti). Seguono i pasti Pre-In e Post. |
+| 7.0 | 11 dic, 14:25 | **Salva** sempre visibile in testata, accanto al selettore Giornate · Anagrafiche · Dati, anche nelle pagine Anagrafiche e Dati; l'esito del salvataggio compare nella barra in basso. |
+| 6.9 | 11 dic, 14:15 | Navigazione in testata: un selettore con **Giornate · Anagrafiche · Dati**, sempre visibile e selezionabile, con la voce corrente evidenziata (al posto di “Torna alle giornate” e dei pulsanti che sparivano). “Giornate” riporta alla scheda lasciata, giornata o allenamento. |
+| 6.8 | 11 dic, 13:55 | Nuova pagina **Dati**, con il pulsante accanto ad Anagrafiche: vi passano le sezioni Database SQLite, OneDrive e File Excel (caricamento e abbinamento di fogli e colonne). Anagrafiche resta con Dispensa, Integratori e Cancellati. Da ciascuna delle due pagine si passa direttamente all'altra; i rimandi “carica il file Excel o apri il database” portano a Dati. |
+| 6.7 | 11 dic, 13:40 | La sezione **Parametri personali** (dati fisici, fattore da uscita in bici, schemi dietetici, obiettivi e limiti) passa da Anagrafiche all'inizio della scheda **Allenamento**, sopra il riepilogo; resta comprimibile e i suoi messaggi compaiono nella barra in basso. |
+| 6.6 | 11 dic, 13:30 | Aggiunta di alimenti in **Dispensa** (e in Integratori) senza passare dal file Excel: “+ Aggiungi alimento” apre un modulo con codice a barre (cercato nell'anagrafica, con anteprima di nome, marca, UdV e UdC), data di scadenza, numero di unità di vendita (una confezione per ciascuna), unità di consumo e grammi per UdC facoltativi e dispensa di appartenenza facoltativa. Annullabile. Gli articoli aggiunti a mano restano anche quando ricarichi il file Excel. Schema database 16. |
+| 6.5 | 11 dic, 13:05 | Sezioni Dispensa e Integratori: nuovo filtro **Rimanenza** (Tutti / Rimanenza 0, con il conteggio) per trovare le confezioni finite, e pulsante **Pulisci filtri** che azzera ricerca, scadenza, stato d'uso, rimanenza, dispensa di appartenenza e marca (attivo solo con filtri impostati). |
+| 6.4 | 11 dic, 12:50 | Eliminazione dalla dispensa: le voci dei pasti (giornate, giornate salvate e allenamento) che usano l'articolo restano, ma in **rosso**, con **DELETED** dopo la descrizione e **quantità 0**, non modificabile. Annulla o Ripristina dai Cancellati rimettono la quantità precedente (nella stessa sessione). Dopo la cancellazione definitiva la voce resta marcata. Anche nell'esportazione del pasto e nel report PDF. |
 | 6.3 | 10 dic, 21:00 | Report PDF: la giornata è quella della scheda da cui lo crei (Giornata 1 o 2), senza finestra di scelta; accanto al pulsante “Report PDF” c’è il flag “con Allenamento”, attivo per impostazione predefinita. |
 | 6.2 | 10 dic, 20:45 | **Report PDF** della giornata alimentare: pulsante “Report PDF…” nel totale della giornata, con scelta della giornata (Giornata 1, Giornata 2 o una giornata salvata) e dell’allenamento. Il PDF (A4) riporta totale e obiettivi (consumato, obiettivo, differenza, % e g/kg), ripartizione per pasto, i pasti con gli alimenti (quantità, unità, grammi, kcal, CHO, PRO, FAT, zuccheri, sale, fibre) e l’allenamento (durata, potenza, CHO Pre-In g/h con il calcolo, pasti Pre-In e Post). |
 | 6.1 | 10 dic, 19:15 | Correzione della 6.0: nella testata della scheda Allenamento si inseriscono **durata** (h:mm) e **potenza media** (W) dell'allenamento; il riepilogo calcola i carboidrati del pasto Pre-In **per ora** (g/h) invece che per kg, con la nota del calcolo (CHO Pre-In ÷ durata in ore). Schema database 15. |
@@ -94,10 +105,11 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 15. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 16. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 16 | 6.6 | `dispensa.manuale`: 1 = articolo aggiunto a mano dal modulo della dispensa, conservato ai nuovi import da Excel. |
 | 15 | 6.1 | `giornata.durata_min` e `giornata.potenza_w`: durata e potenza media dell'allenamento (giornata con scheda 3). |
 | 14 | 5.9 | `dispensa.integratore` (1 = dispensa Integratori, 0 = dispensa alimenti); la vista `v_dispensa` ha la colonna `sezione`. |
 | 13 | 5.8 | `giornata.scheda` ammette 3 = allenamento; nuovi pasti `tr_pre` e `tr_post` (Allenamento Pre-In e Post); tolta la tabella `allenamento` (i valori scritti a mano dei database precedenti non vengono letti). |
