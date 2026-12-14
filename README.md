@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **7.4** (11 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **7.7** (14 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 <img src="icon-512.png" alt="Icona di KCalc: bilancia pesapersone azzurra con i tasti di una calcolatrice" width="96">
 
@@ -22,6 +22,7 @@ Versione corrente: **7.4** (11 dicembre 2026) · [Storico delle versioni](STORIC
   - le voci dei pasti che usano un articolo eliminato restano in rosso, con DELETED e quantità 0.
   - filtro Rimanenza 0 per le confezioni finite e pulsante Pulisci filtri;
   - aggiunta manuale di confezioni con codice a barre, scadenza, numero di unità di vendita e, se serve, unità di consumo e dispensa di appartenenza; restano anche ricaricando il file Excel.
+- **Anagrafica alimenti**: box in Anagrafiche per consultare, aggiungere, modificare ed eliminare gli alimenti (valori per 100 g, unità di vendita e di consumo); le modifiche valgono anche per dispensa, integratori e pasti e prevalgono sul file Excel ai nuovi caricamenti.
 - **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, caricata da un foglio Integratori del file Excel; nella ricerca è una fonte a parte.
 - **Report PDF** della giornata della scheda aperta: totale e obiettivi, ripartizione per pasto, pasti con gli alimenti e, con il flag "con Allenamento" (attivo di default), l'allenamento. La libreria jsPDF si carica da cdnjs solo quando crei il report.
 - **Sincronizzazione con OneDrive**: un solo database su OneDrive, aggiornato da iPhone e dal computer, con avviso se un altro dispositivo ha salvato nel frattempo.
@@ -89,7 +90,7 @@ KCalc legge un file `.xlsx` con due fogli, più un terzo facoltativo per gli int
   - Su iPhone, il salvataggio apre il menu Condividi, da cui scegli **Salva in File**.
   - Sugli altri browser il file viene scaricato.
 
-Lo schema del database (versione 16) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
+Lo schema del database (versione 17) ha le tabelle `meta`, `profilo`, `pasto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
 ## Sincronizzazione con OneDrive
 

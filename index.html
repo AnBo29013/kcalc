@@ -330,6 +330,14 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .p-ctrl input[type=search]{width:260px;max-width:100%}
 .p-count{font-size:13px;color:var(--ink-2);margin:0 0 10px}
 .padd-bar{margin:0 0 10px}
+.cat-sub{font-size:13px;color:var(--ink-2);margin:14px 0 8px;font-weight:600}
+.cat-form{margin-top:4px}
+.cat-form .padd-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.catbox .p-grid th small{color:var(--ink-2);font-weight:400;margin-left:4px}
+.catbox .p-grid tr.cat-on>*{background:var(--accent-soft,#e5f0ea)}
+.catbox .p-grid td.r,.catbox .p-grid th.r{text-align:right}
+.catbox .p-grid tbody th{font-weight:600}
+.catbox .p-grid{position:relative}
 .padd{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--surface-2)}
 .padd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
 .padd .fld{display:flex;flex-direction:column;min-width:0}
@@ -596,6 +604,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
     <p class="ana-intro">Consultazione e modifica di dispensa e integratori; alimenti cancellati.</p>
     <section class="pantry" id="pantry" aria-label="Dispensa"></section>
     <section class="pantry" id="integ" aria-label="Integratori"></section>
+    <section class="pantry catbox" id="catbox" aria-label="Anagrafica alimenti"></section>
     <section class="pantry" id="trash" aria-label="Alimenti cancellati"></section>
   </div>
 
@@ -1223,6 +1232,13 @@ function doImport(){
   const res=buildPantry(pending.ana,pending.dis,I);
   if(!res.catalog.length){msg.textContent="L’anagrafica non contiene righe con la descrizione compilata. Controlla le colonne abbinate.";return;}
   storeMapping(currentMapping());
+  // le voci dell'anagrafica aggiunte o modificate a mano prevalgono su quelle del file
+  const manCat=catalog.filter(a=>a.manual);
+  if(manCat.length){
+    const mk=new Map(manCat.map(a=>[a.key,a]));
+    res.catalog=res.catalog.filter(a=>!mk.has(a.key)).concat(manCat.map(a=>({...a,n:{...a.n}}))); labelCatalog(res.catalog);
+    res.items.forEach(f=>{const a=mk.get(f.key);if(a)applyCat(f,a);});
+  }
   // gli articoli aggiunti a mano in dispensa restano, aggiornati con i dati dell’anagrafica (se il barcode c’è ancora)
   const catBy=new Map(res.catalog.map(a=>[a.key,a]));
   const kept=foods.filter(f=>f.manual&&catBy.has(f.key)).map(f=>{const a=catBy.get(f.key);
@@ -2113,7 +2129,142 @@ const PGS={
   dis:{el:"#pantry",key:"__pantry",id:"pantry",title:"Dispensa",px:"pv",L:()=>live(),P:()=>pv,empty:"La dispensa è vuota: carica il file Excel o apri un database."},
   int:{el:"#integ",key:"__integ",id:"integ",title:"Integratori",px:"pi",L:()=>liveInt(),P:()=>pvi,empty:"Nessun integratore: indica il foglio Integratori quando carichi il file Excel."}
 };
-function renderPantry(){renderPG(PGS.dis);renderPG(PGS.int);renderTrash();}
+function renderPantry(){renderPG(PGS.dis);renderPG(PGS.int);renderCat();renderTrash();}
+
+/* ---------- anagrafica alimenti: consultazione e modifica ---------- */
+let catQ="", catTipo="", catEdit=null, catLimit=60;
+const CAT_N=[["kcal","kcal"],["carb","CHO g"],["zucc","di cui zuccheri g"],["prot","PRO g"],["fat","FAT g"],["satur","di cui saturi g"],["fibre","Fibre g"],["sale","Sale g"]];
+// aggiorna una confezione (dispensa o integratori) con i dati dell'anagrafica
+function applyCat(f,a){
+  Object.assign(f,{bc:a.bc,desc:a.desc,marca:a.marca,tipo:a.tipo,uVend:a.uVend,n:{...a.n},nativeU:a.uCons,nativeG:a.gCons});
+  if(!f.override){f.uCons=a.uCons;f.gCons=a.gCons;}
+}
+function catUse(a){
+  const pan=foods.filter(f=>f.key===a.key).length;
+  let meals=0; allDayObjs().forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>{if(it.fid===a.id)meals++;})));
+  return {pan,meals};
+}
+function catForm(a){
+  const v=(k,d)=>a&&a[k]!=null&&a[k]!==""?esc(String(a[k])):(d||"");
+  const nv=k=>a&&a.n&&a.n[k]?qtyStr(a.n[k]):"";
+  const used=a?catUse(a):{pan:0,meals:0}, lockBc=!!a&&(used.pan>0||used.meals>0);
+  return `<form class="padd cat-form" id="catForm" novalidate aria-label="${a?"Modifica":"Nuovo"} alimento">
+    <h3 class="pf-h4">${a?`Modifica “${esc(a.desc)}”`:"Nuovo alimento"}</h3>
+    <div class="padd-grid">
+      <label class="fld"><span>Codice a barre</span><input type="text" inputmode="numeric" autocomplete="off" id="catBc" value="${v("bc")}"${lockBc?` readonly title="In uso: per cambiare il codice crea un nuovo alimento"`:""}></label>
+      <label class="fld"><span class="req">Descrizione</span><input type="text" autocomplete="off" id="catDesc" value="${v("desc")}"></label>
+      <label class="fld"><span>Marca</span><input type="text" autocomplete="off" id="catMarca" value="${v("marca")}"></label>
+      <label class="fld"><span>Tipo</span><input type="text" autocomplete="off" id="catTipoIn" list="catTipi" value="${v("tipo")}"><datalist id="catTipi">${[...new Set(catalog.map(x=>x.tipo).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"it")).map(t=>`<option value="${esc(t)}">`).join("")}</datalist></label>
+      <label class="fld"><span>Unità di vendita</span><input type="text" autocomplete="off" id="catUV" value="${v("uVend")}" placeholder="es. Confezione 500 g"></label>
+      <label class="fld"><span>Grammi per UdV</span><input type="text" inputmode="decimal" autocomplete="off" id="catGV" value="${(()=>{const u=a?fullQty(a):null;return u?qtyStr(u.q):"";})()}" placeholder="es. 500"></label>
+      <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="catUC" value="${v("uCons")}" placeholder="es. Porzione"></label>
+      <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="catGC" value="${a&&a.gCons>0?qtyStr(a.gCons):""}"></label>
+    </div>
+    <h4 class="cat-sub">Valori per 100 g / 100 ml</h4>
+    <div class="padd-grid">${CAT_N.map(([k,l])=>`<label class="fld"><span>${l}</span><input type="text" inputmode="decimal" autocomplete="off" data-catn="${k}" value="${nv(k)}" placeholder="0"></label>`).join("")}</div>
+    ${a&&used.pan?`<p class="padd-prev">Usato in ${used.pan===1?"1 confezione":`${used.pan} confezioni`} di dispensa o integratori: le modifiche valgono anche per quelle${used.meals?` e per le voci dei pasti`:""}.</p>`:""}
+    <p class="padd-prev msg-err" id="catErr" aria-live="polite"></p>
+    <div class="padd-act">
+      <button class="btn small primary" type="submit">${a?"Salva modifiche":"Aggiungi all’anagrafica"}</button>
+      <button class="btn small ghost" type="button" id="catCancel">Annulla</button>
+    </div>
+  </form>`;
+}
+function renderCat(){
+  const el=$("#catbox"); if(!el)return;
+  const pc=!!collapsed.__cat, head=secTitle("__cat","Anagrafica alimenti","catbox");
+  el.classList.toggle("collapsed",pc);
+  const sumHtml=`<p class="p-sum">${catalog.length?`<strong>${catalog.length}</strong> alimenti in anagrafica.`:"Anagrafica vuota: carica il file Excel da Dati oppure aggiungi un alimento."}</p>`;
+  if(pc){el.innerHTML=head+sumHtml;return;}
+  const tipi=[...new Set(catalog.map(x=>x.tipo).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"it"));
+  if(catTipo&&!tipi.includes(catTipo))catTipo="";
+  const q=norm(catQ.trim());
+  const list=catalog.filter(a=>(!catTipo||a.tipo===catTipo)&&(!q||norm([a.desc,a.marca,a.tipo,a.bc].join(" ")).includes(q)));
+  const edA=catEdit&&catEdit!=="new"?catalog.find(a=>a.key===catEdit):null;
+  if(catEdit&&catEdit!=="new"&&!edA)catEdit=null;
+  el.innerHTML=`${head}${sumHtml}
+    ${catEdit?catForm(edA):`<div class="padd-bar"><button class="btn small" type="button" id="catNew">+ Nuovo alimento</button></div>`}
+    <div class="p-ctrl">
+      <label class="fld"><span>Cerca</span><input type="search" id="catQ" value="${esc(catQ)}" placeholder="Descrizione, marca, tipo o codice" autocomplete="off"></label>
+      ${tipi.length?`<label class="fld"><span>Tipo</span><select id="catTipo"><option value="">Tutti</option>${tipi.map(t=>`<option${t===catTipo?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`:""}
+    </div>
+    <p class="p-count">${list.length===catalog.length?`${list.length} alimenti`:`${list.length} di ${catalog.length} alimenti`}</p>
+    ${list.length?`<div class="p-grid" role="region" aria-label="Anagrafica alimenti" tabindex="0"><table>
+      <thead><tr><th scope="col">Alimento</th><th scope="col">Tipo</th><th scope="col">Codice a barre</th><th scope="col" class="r">kcal</th><th scope="col" class="r">CHO</th><th scope="col" class="r">PRO</th><th scope="col" class="r">FAT</th><th scope="col" class="r" title="Grammi (o ml) per unità di vendita">g per UdV</th><th scope="col" class="r" title="Grammi per unità di consumo">g per UdC</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
+      <tbody>${list.slice(0,catLimit).map(a=>`<tr${catEdit===a.key?' class="cat-on"':""}>
+        <th scope="row">${esc(a.desc)}${a.marca?` <small>${esc(a.marca)}</small>`:""}${a.manual?` <span class="chip">modificato</span>`:""}</th>
+        <td>${esc(a.tipo||"–")}</td><td>${esc(a.bc||"–")}</td>
+        <td class="r">${fmt(a.n.kcal,0)}</td><td class="r">${fmt(a.n.carb,1)}</td><td class="r">${fmt(a.n.prot,1)}</td><td class="r">${fmt(a.n.fat,1)}</td>
+        <td class="r"${a.uVend?` title="${esc(a.uVend)}"`:""}>${(()=>{const u=fullQty(a);return u?`${qtyStr(u.q)}${u.u==="ml"?" ml":""}`:"–";})()}</td>
+        <td class="r"${a.uCons?` title="${esc(a.uCons)}"`:""}>${a.gCons>0?qtyStr(a.gCons):"–"}</td>
+        <td class="acts"><button class="btn small" type="button" data-catedit="${esc(a.key)}" aria-label="Modifica ${esc(a.desc)}">Modifica</button> <button class="btn small danger" type="button" data-catdel="${esc(a.key)}" aria-label="Elimina ${esc(a.desc)} dall’anagrafica">Elimina</button></td></tr>`).join("")}</tbody>
+    </table></div>${list.length>catLimit?`<div class="padd-bar"><button class="btn small" type="button" id="catMore">Mostra altri ${Math.min(60,list.length-catLimit)} (${list.length-catLimit} rimanenti)</button></div>`:""}`:`<p class="p-sum">Nessun alimento corrisponde alla ricerca.</p>`}`;
+  const qi=$("#catQ"); qi.oninput=()=>{catQ=qi.value;catLimit=60;const pos=qi.selectionStart;renderCat();const n=$("#catQ");n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
+  const ts=$("#catTipo"); if(ts)ts.onchange=()=>{catTipo=ts.value;catLimit=60;renderCat();$("#catTipo").focus();};
+  const mo=$("#catMore"); if(mo)mo.onclick=()=>{catLimit+=60;renderCat();};
+  const nb=$("#catNew"); if(nb)nb.onclick=()=>{catEdit="new";renderCat();$("#catBc").focus();};
+  el.querySelectorAll("[data-catedit]").forEach(b=>b.onclick=()=>{catEdit=b.dataset.catedit;renderCat();const d=$("#catDesc");if(d){d.focus();d.scrollIntoView({block:"center"});}});
+  el.querySelectorAll("[data-catdel]").forEach(b=>b.onclick=()=>catDelete(b.dataset.catdel));
+  const F=$("#catForm"); if(F){
+    $("#catCancel").onclick=()=>{const k=catEdit;catEdit=null;renderCat();const b=k&&k!=="new"?$(`[data-catedit="${CSS.escape(k)}"]`):$("#catNew");if(b)b.focus();};
+    F.onsubmit=e=>{e.preventDefault();catSave(edA);};
+  }
+}
+function catSave(a){
+  const err=$("#catErr"), bad=(id,t)=>{err.textContent=t;const n=$(id)||document.querySelector(id);if(n)n.focus();};
+  const bcRaw=$("#catBc").value.trim(), desc=$("#catDesc").value.trim(), marca=$("#catMarca").value.trim();
+  if(!desc)return bad("#catDesc","Scrivi la descrizione.");
+  const gc=$("#catGC").value.trim(), g=num(gc);
+  if(gc&&!(g>0))return bad("#catGC","I grammi per unità di consumo devono essere un numero maggiore di 0.");
+  const n={};
+  for(const [k,l] of CAT_N){
+    const i=document.querySelector(`[data-catn="${k}"]`), raw=i.value.trim(), x=raw===""?0:num(raw);
+    if(!(x>=0)||(k!=="kcal"&&x>100)||(k==="kcal"&&x>900))return bad(`[data-catn="${k}"]`,`Valore non valido per ${l}: ${k==="kcal"?"da 0 a 900":"da 0 a 100"}.`);
+    n[k]=Math.round(x*100)/100;
+  }
+  // grammi per unità di vendita: si scrivono nel testo dell'unità di vendita (es. “Confezione 500 g”)
+  let uv=$("#catUV").value.trim(); const gvRaw=$("#catGV").value.trim(), gv=num(gvRaw);
+  if(gvRaw&&!(gv>0))return bad("#catGV","I grammi per unità di vendita devono essere un numero maggiore di 0.");
+  if(gv>0){const cur=fullQty({uVend:uv});if(!cur||Math.abs(cur.q-gv)>1e-9)uv=(uv.replace(/\s*\d+(?:[.,]\d+)?\s*(?:kg|g|gr|ml|cl|l)\b.*$/i,"").trim()||"Confezione")+" "+qtyStr(gv)+" g";}
+  const key=bcKey(bcRaw)||("#"+norm(desc)+"|"+norm(marca));
+  const vals={bc:bcRaw?bcDisplay(bcRaw):"",desc,marca,tipo:$("#catTipoIn").value.trim(),uVend:uv,uCons:$("#catUC").value.trim(),gCons:g>0?g:0,n};
+  if(!a){
+    if(catalog.some(x=>x.key===key))return bad("#catBc",bcRaw?"Esiste già un alimento con questo codice a barre.":"Esiste già un alimento senza codice con la stessa descrizione e marca.");
+    const na={id:"a_"+key,src:"ana",key,...vals,scad:"",override:false,nativeU:vals.uCons,nativeG:vals.gCons,inUso:false,loc:"",manual:true};
+    catalog.push(na); labelCatalog(catalog); catEdit=null; catQ=""; 
+    afterCatEdit(); showUndo(`“${desc}” aggiunto all’anagrafica.`,()=>{catalog=catalog.filter(x=>x!==na);labelCatalog(catalog);afterCatEdit();});
+    return;
+  }
+  if(key!==a.key){
+    const u=catUse(a);
+    if(u.pan||u.meals)return bad("#catBc","Alimento in uso: il codice a barre non si può cambiare.");
+    if(catalog.some(x=>x!==a&&x.key===key))return bad("#catBc","Esiste già un alimento con questo codice a barre.");
+  }
+  const prev=JSON.parse(JSON.stringify(a)), prevF=foods.filter(f=>f.key===a.key).map(f=>[f,JSON.parse(JSON.stringify(f))]);
+  Object.assign(a,vals,{key,id:"a_"+key,nativeU:vals.uCons,nativeG:vals.gCons,manual:true});
+  foods.forEach(f=>{if(f.key===prev.key){f.key=key;applyCat(f,a);}});
+  labelCatalog(catalog); labelPantry(foods); catEdit=null;
+  afterCatEdit();
+  showUndo(`“${desc}” aggiornato${prevF.length?`, con ${prevF.length===1?"1 confezione":`${prevF.length} confezioni`}`:""}.`,()=>{
+    Object.keys(a).forEach(k=>delete a[k]); Object.assign(a,prev);
+    prevF.forEach(([f,o])=>{Object.keys(f).forEach(k=>delete f[k]);Object.assign(f,o);});
+    labelCatalog(catalog); labelPantry(foods); afterCatEdit();
+  });
+}
+function catDelete(key){
+  const a=catalog.find(x=>x.key===key); if(!a)return;
+  const u=catUse(a);
+  if(u.pan||u.meals){
+    showBar(`<span class="msg-err">“${esc(a.desc)}” non si può eliminare: è usato in ${[u.pan?`${u.pan===1?"1 confezione":`${u.pan} confezioni`} di dispensa o integratori (anche nei Cancellati)`:"",u.meals?`${u.meals===1?"1 voce":`${u.meals} voci`} dei pasti`:""].filter(Boolean).join(" e ")}.</span><button class="btn small" type="button" data-c="x">Chiudi</button>`,"status",b=>{b.querySelector('[data-c="x"]').onclick=hideBar;},9000);
+    return;
+  }
+  askConfirm(`Eliminare “${a.desc}” dall’anagrafica alimenti?`,"Elimina",()=>{
+    const i=catalog.indexOf(a); catalog.splice(i,1); if(catEdit===key)catEdit=null;
+    afterCatEdit();
+    showUndo(`“${a.desc}” eliminato dall’anagrafica.`,()=>{catalog.splice(i,0,a);labelCatalog(catalog);afterCatEdit();});
+  });
+}
+function afterCatEdit(){save();renderPantry();renderSource();renderFilters();curMeals().forEach(renderMeal);renderDay();}
 const addPOpen={};   // modulo “Aggiungi alimento” aperto per sezione
 function pantryAddForm(G){
   if(!addPOpen[G.id])return `<div class="padd-bar"><button class="btn small" type="button" id="${G.px}AddOpen" aria-expanded="false">+ Aggiungi alimento</button></div>`;
@@ -2508,7 +2659,7 @@ function loadPdf(){
   return pdfP;
 }
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=16;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=17;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -2563,7 +2714,8 @@ CREATE TABLE alimento(
   barcode TEXT, descrizione TEXT NOT NULL, marca TEXT, tipo TEXT,
   unita_vendita TEXT, unita_consumo TEXT, grammi_unita REAL,
   kcal_100g REAL, proteine_100g REAL, carboidrati_100g REAL, zuccheri_100g REAL,
-  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL);
+  grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL,
+  manuale INTEGER NOT NULL DEFAULT 0 CHECK(manuale IN (0,1)));   -- 1 = aggiunto o modificato a mano (prevale sul file Excel)
 CREATE TABLE dispensa(
   id INTEGER PRIMARY KEY,
   alimento_id INTEGER NOT NULL REFERENCES alimento(id) ON DELETE CASCADE,
@@ -2662,11 +2814,11 @@ function buildDatabase(SQL){
     db.run("INSERT INTO profilo VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",["sesso","eta","alt","peso","kcal","pp","pc","pf","zMax","sMax","fMin","schema","schemaKg","schemaF","gc","gp","gf","goalKg","lp","lf","bdo","bde","bpo","bpe","fMan"].map(P));
     const pst=db.prepare("INSERT INTO pasto VALUES (?,?,?)"); MEALS.forEach((m,i)=>pst.run([m.id,m.name,i+1])); TMEALS.forEach((m,i)=>pst.run([m.id,"Allenamento "+m.name,MEALS.length+i+1])); pst.free();
     const aId=new Map();
-    const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")}) VALUES (${Array(17).fill("?").join(",")})`);
+    const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")},manuale) VALUES (${Array(18).fill("?").join(",")})`);
     catalog.forEach(f=>{
       if(aId.has(f.key))return;
       const id=aId.size+1; aId.set(f.key,id);
-      ast.run([id,f.key,nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,...NKEYS.map(k=>+f.n[k]||0)]);
+      ast.run([id,f.key,nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,...NKEYS.map(k=>+f.n[k]||0),f.manual?1:0]);
     });
     ast.free();
     const dId=new Map();
@@ -2718,7 +2870,7 @@ function readDatabase(SQL,bytes){
     const aRows=q("SELECT * FROM alimento"), aById=new Map();
     const cat=aRows.map(r=>{
       const f={id:"a_"+r.chiave,src:"ana",key:r.chiave,bc:r.barcode||"",desc:r.descrizione,uVend:r.unita_vendita||"",n:nOf(r),scad:"",
-        marca:r.marca||"",tipo:r.tipo||"",uCons:r.unita_consumo||"",gCons:+r.grammi_unita||0,override:false,nativeU:r.unita_consumo||"",nativeG:+r.grammi_unita||0,inUso:false,loc:""};
+        marca:r.marca||"",tipo:r.tipo||"",uCons:r.unita_consumo||"",gCons:+r.grammi_unita||0,override:false,nativeU:r.unita_consumo||"",nativeG:+r.grammi_unita||0,inUso:false,loc:"",...(r.manuale===1?{manual:true}:{})};
       aById.set(r.id,f); return f;
     });
     labelCatalog(cat);
@@ -3413,7 +3565,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="7.4", APP_DATE="2026-12-11T15:30";
+const APP_VERSION="7.7", APP_DATE="2026-12-14T16:35";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

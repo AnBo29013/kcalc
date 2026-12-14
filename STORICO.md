@@ -1,15 +1,18 @@
 # KCalc – Storico delle versioni
 
-Aggiornato all'11 dicembre 2026 · versione corrente 7.4
+Aggiornato al 14 dicembre 2026 · versione corrente 7.7
 
-KCalc è alla versione 7.4 (11 dicembre 2026): 65 versioni numerate in cinque giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 7.7 (14 dicembre 2026): 68 versioni numerate in sei giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–7.4 (8–11 dicembre 2026)
+## Versioni 2.7–7.7 (8–14 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 7.7 | 14 dic, 16:35 | Anagrafica alimenti: le colonne mostrano i **grammi per unità di vendita** e i **grammi per unità di consumo** (il nome dell'unità compare passando sopra al valore). Nel modulo di modifica c'è il campo **Grammi per UdV**, che aggiorna la quantità nel testo dell'unità di vendita (es. “Busta 750 g”). |
+| 7.6 | 14 dic, 16:25 | Anagrafica alimenti: tolta l'indicazione della presenza in dispensa (colonna e riepilogo); la tabella mostra le colonne **Unità di vendita** e **Unità di consumo** (con i grammi). |
+| 7.5 | 14 dic, 16:15 | Nuovo box **Anagrafica alimenti** in Anagrafiche: elenco con ricerca (descrizione, marca, tipo, codice) e filtro per tipo, valori per 100 g, unità di consumo e numero di confezioni in dispensa; **Nuovo alimento**, **Modifica** (le modifiche valgono anche per le confezioni di dispensa e integratori e per le voci dei pasti) ed **Elimina** (solo se l'alimento non è usato in dispensa, integratori, Cancellati o pasti), tutte annullabili. Le voci aggiunte o modificate a mano prevalgono sul file Excel ai nuovi caricamenti. Schema database 17. |
 | 7.4 | 11 dic, 15:30 | Riga di separazione più marcata tra fattore correttivo e schemi; “Schemi dietetici” rinominato **Target Nutrizionali**. Il titolo dei pasti passa sopra il box “Aggiungi alimenti ai pasti” (nella scheda Allenamento e Parametri diventa **Integrazione allenamento**; nelle giornate resta “Pasti della giornata N”). Il box **Aggiungi alimenti ai pasti** è comprimibile; lo stato resta dopo la ricarica e si riapre da solo quando scegli “Aggiungi” da Anagrafiche. |
 | 7.3 | 11 dic, 15:15 | Obiettivi Nutrizionali: riga di separazione tra il fattore correttivo allenamento e gli schemi; il titolo “Schemi dietetici” passa subito prima della griglia degli schemi, con lo stesso stile di “Fattore correttivo allenamento”. |
 | 7.2 | 11 dic, 15:05 | Box “Parametri personali” rinominato **Obiettivi Nutrizionali**; “Fattore da uscita in bici” rinominato **Fattore correttivo allenamento**, con righe e colonne invertite (colonne Durata e Potenza media; righe Obiettivo, Effettivo, Coefficiente, Calcolato, Utilizzato). L'**effettivo** non si scrive più qui: viene dalla durata e dalla potenza media del box Allenamento, e cambiandole il fattore e lo schema in uso si aggiornano. I valori effettivi scritti in precedenza passano al box Allenamento se lì sono vuoti. |
@@ -105,10 +108,11 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 16. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 17. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 17 | 7.5 | `alimento.manuale`: 1 = alimento aggiunto o modificato a mano nell'anagrafica, prevale sul file Excel ai nuovi caricamenti. |
 | 16 | 6.6 | `dispensa.manuale`: 1 = articolo aggiunto a mano dal modulo della dispensa, conservato ai nuovi import da Excel. |
 | 15 | 6.1 | `giornata.durata_min` e `giornata.potenza_w`: durata e potenza media dell'allenamento (giornata con scheda 3). |
 | 14 | 5.9 | `dispensa.integratore` (1 = dispensa Integratori, 0 = dispensa alimenti); la vista `v_dispensa` ha la colonna `sezione`. |
