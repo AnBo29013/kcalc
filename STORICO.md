@@ -1,15 +1,27 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 14 dicembre 2026 · versione corrente 7.7
+Aggiornato al 14 dicembre 2026 · versione corrente 8.0.1
 
-KCalc è alla versione 7.7 (14 dicembre 2026): 68 versioni numerate in sei giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 8.0.1 (14 dicembre 2026): 70 versioni numerate in sei giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
-## Versioni 2.7–7.7 (8–14 dicembre 2026)
+## Numerazione delle versioni
+
+Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINORE.PATCH:
+
+- **Patch** (es. 7.7.1): correzioni e modifiche che non toccano il database e non aggiungono sezioni o box.
+- **Minore** (es. 7.8.0): nuovi box o sezioni, senza modifiche al database.
+- **Maggiore** (es. 8.0.0): modifiche al database (nuovo schema) o riorganizzazione dell'interfaccia.
+
+Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
+
+## Versioni 2.7–8.0.1 (8–14 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 8.0.1 | 14 dic, 17:05 | Correzione: i suggerimenti di **marca**, **linea prodotto** e **tipo** nel modulo dell'anagrafica (e della dispensa di appartenenza nel modulo di aggiunta in dispensa) non comparivano su tutti i browser. Sostituiti con un elenco proprio: si apre al tocco del campo, si filtra mentre scrivi, si sceglie con clic, tocco o frecce e Invio; la linea mostra solo quelle della marca indicata, con un avviso se la marca non ne ha ancora. |
+| 8.0.0 | 14 dic, 16:50 | Prima versione con la numerazione MAGGIORE.MINORE.PATCH; maggiore perché cambia il database. Anagrafica alimenti: nuovo campo **Linea prodotto**, legato alla marca con relazione 1:N (una marca, N linee). Nel modulo la marca propone quelle esistenti e la linea propone solo le linee della marca indicata; una linea senza marca non è accettata e la grafia di marche e linee già presenti viene riusata. La linea compare accanto alla marca nell'elenco ed è cercabile. Nel file Excel può essere abbinata una colonna facoltativa “Linea prodotto”. Schema database 18: tabelle `marca` e `linea_prodotto` e colonne `alimento.marca_id` e `alimento.linea_id`. |
 | 7.7 | 14 dic, 16:35 | Anagrafica alimenti: le colonne mostrano i **grammi per unità di vendita** e i **grammi per unità di consumo** (il nome dell'unità compare passando sopra al valore). Nel modulo di modifica c'è il campo **Grammi per UdV**, che aggiorna la quantità nel testo dell'unità di vendita (es. “Busta 750 g”). |
 | 7.6 | 14 dic, 16:25 | Anagrafica alimenti: tolta l'indicazione della presenza in dispensa (colonna e riepilogo); la tabella mostra le colonne **Unità di vendita** e **Unità di consumo** (con i grammi). |
 | 7.5 | 14 dic, 16:15 | Nuovo box **Anagrafica alimenti** in Anagrafiche: elenco con ricerca (descrizione, marca, tipo, codice) e filtro per tipo, valori per 100 g, unità di consumo e numero di confezioni in dispensa; **Nuovo alimento**, **Modifica** (le modifiche valgono anche per le confezioni di dispensa e integratori e per le voci dei pasti) ed **Elimina** (solo se l'alimento non è usato in dispensa, integratori, Cancellati o pasti), tutte annullabili. Le voci aggiunte o modificate a mano prevalgono sul file Excel ai nuovi caricamenti. Schema database 17. |
@@ -108,10 +120,11 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 17. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 18. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 18 | 8.0.0 | Nuove tabelle `marca` (nome univoco) e `linea_prodotto` (N linee per marca, univoche per marca); in `alimento` le colonne `marca_id` e `linea_id` (la colonna testuale `marca` resta per compatibilità); `v_dispensa` espone `linea_prodotto`. |
 | 17 | 7.5 | `alimento.manuale`: 1 = alimento aggiunto o modificato a mano nell'anagrafica, prevale sul file Excel ai nuovi caricamenti. |
 | 16 | 6.6 | `dispensa.manuale`: 1 = articolo aggiunto a mano dal modulo della dispensa, conservato ai nuovi import da Excel. |
 | 15 | 6.1 | `giornata.durata_min` e `giornata.potenza_w`: durata e potenza media dell'allenamento (giornata con scheda 3). |
