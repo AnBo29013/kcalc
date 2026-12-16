@@ -1,8 +1,8 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 16 dicembre 2026 · versione corrente 9.0.0
+Aggiornato al 16 dicembre 2026 · versione corrente 10.0.0
 
-KCalc è alla versione 9.0.0 (16 dicembre 2026): 73 versioni numerate in sette giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 10.0.0 (16 dicembre 2026): 74 versioni numerate in sette giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
@@ -16,10 +16,11 @@ Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINOR
 
 Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
 
-## Versioni 2.7–9.0.0 (8–16 dicembre 2026)
+## Versioni 2.7–10.0.0 (8–16 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 10.0.0 | 16 dic, 12:50 | **Maggiore** (riorganizzazione dell'interfaccia; database invariato, schema 19). Il **Totale della giornata** si sposta in fondo alla pagina, dopo i pasti e separato dallo Spuntino serale da uno spazio; Espandi tutti / Comprimi tutti agiscono anche sul suo box. In **Target Nutrizionali** i pulsanti Applica passano nella prima colonna della griglia. I box **Dati fisici** e **Allenamento** diventano comprimibili, con un riepilogo su una riga da chiusi (dati fisici: sesso, età, altezza, peso, FTP, metabolismo basale, IMC, W/kg; allenamento: durata, potenza media, CHO Pre-In g/h, blocchi della struttura). |
 | 9.0.0 | 16 dic, 12:25 | **Maggiore** (database allo schema 19). **Totale della giornata compatto**: nei box degli obiettivi solo la differenza con il segno (+/−); zuccheri, saturi, fibre e sale in una tabella accanto al box dei Grassi; su iPhone Calorie a tutta larghezza. **Grafico per pasto e tabella dei pasti a tutta larghezza**, con barre verticali affiancate dietro alle linee che mostrano la quota % delle kcal del pasto da carboidrati, proteine e grassi (asse a destra). Tolte le descrizioni sotto le azioni e la didascalia del grafico. **Espandi tutti / Comprimi tutti** sulla riga del titolo dei pasti; agiscono anche sul box Aggiungi alimenti ai pasti. Scheda rinominata **Allenamento ed Obiettivi**. **FTP** nei Dati fisici (W) con il rapporto W/kg (`profilo.ftp_w`). **Struttura dell'allenamento schedulato** nel box Allenamento: blocchi con durata e intensità (frazione dell'FTP in decimali come 0.95 o 0,95, %, W, rampe, zone Z1–Z7, “rec”), ripetizioni anche annidate, commenti con #; riepilogo, errori e tabella dei blocchi; riga nel report PDF (`giornata.struttura_allenamento`). Pulsante **Carica file .FIT**: da un allenamento strutturato ricava i passi, da un'attività registrata i giri con la potenza media; pulsante **Pulisci** per svuotare la struttura. Durata e potenza media ricavate sono **solo un suggerimento**: i parametri per gli obiettivi restano manuali, con il pulsante “Usa come parametri”. **Scelta rapida** nel box di aggiunta: Olio EVO, Verdura (Valori Riferimento) e Polline dall'anagrafica Generico, senza cambiare fonte né filtri. Corretto il formato h:mm che poteva mostrare “1:60”. |
 | 8.0.3 | 16 dic, 11:25 | Totale della giornata: calorie, carboidrati, proteine e grassi compaiono solo nei box degli **Obiettivi personali** (quando hanno un obiettivo), non più anche nei riquadri sottostanti, che restano per zuccheri, saturi, fibre e sale. In ogni box, accanto ai valori mancanti, lo **scostamento percentuale** dall'obiettivo e le **unità per kg** di peso (consumato / obiettivo, in g/kg o kcal/kg). Senza obiettivi i riquadri restano come prima. |
 | 8.0.2 | 16 dic, 11:05 | Totale della giornata: per carboidrati, proteine e grassi, sotto i grammi e i g/kg, lo **scostamento percentuale dall'obiettivo** finale (consumato − obiettivo, ÷ obiettivo), in verde entro ±5 %, in arancione se sotto, in rosso se sopra; senza obiettivo compare “nessun obiettivo”. Corretto anche lo sbordamento su iPhone del messaggio di conferma dell'aggiunta quando l'alimento ha l'etichetta di scadenza. |

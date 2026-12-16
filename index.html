@@ -157,6 +157,7 @@ button{cursor:pointer}
 .breakdown tfoot td{font-weight:700;border-bottom:0}
 
 .meals{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#meals+#day{margin-top:26px}   /* spazio tra l’ultimo pasto e il totale della giornata */
 .meal{min-width:0}
 .meal{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
 .meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -330,7 +331,8 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .goal-grid tr.share th,.goal-grid tr.share td{font-size:12.5px;color:var(--ink-2);font-weight:400;background:transparent}
 .pf-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
 .pf-note{font-size:12.5px;color:var(--ink-2);margin:10px 0 0}
-.prof.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.prof.collapsed .chev,.train-page.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.prof.collapsed .p-sum,.train-page.collapsed .p-sum{margin-bottom:0}
 .goals{margin:0 0 14px}
 .goals h3{font-size:14px;margin:0 0 8px}
 .goals ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
@@ -355,6 +357,8 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .ana-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .ana-box .source,.ana-box .mapping{margin-bottom:0;border:0;padding:0;background:none}
 .ana-box .mapping{margin-top:16px}
+.sch-grid td.sch-act{text-align:left;padding-right:4px}
+#trainPage .ana-head h2,#physBox .ana-head h2{margin:0}
 .ana-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .ana-head h2{font-size:20px}
 #daySave .badge{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);margin-left:6px}
@@ -657,11 +661,10 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Giornate"></div>
-  <section class="day" id="day" role="tabpanel"></section>
   <section class="ana-box prof phys" id="physBox" aria-labelledby="physTitle"></section>
   <section class="train-page" id="trainPage" role="tabpanel" aria-labelledby="tab-tr"></section>
   <section class="ana-box prof" id="profile" aria-label="Obiettivi Nutrizionali"></section>
-  <div class="meals-bar"><h2 class="meals-head" id="mealsTitle">Pasti</h2><div><button class="btn small" id="expandAll" type="button" title="Apre il box di aggiunta alimenti e tutti i pasti">Espandi tutti</button><button class="btn small" id="collapseAll" type="button" title="Chiude il box di aggiunta alimenti e tutti i pasti">Comprimi tutti</button></div></div>
+  <div class="meals-bar"><h2 class="meals-head" id="mealsTitle">Pasti</h2><div><button class="btn small" id="expandAll" type="button" title="Apre il box di aggiunta alimenti, tutti i pasti e il totale della giornata">Espandi tutti</button><button class="btn small" id="collapseAll" type="button" title="Chiude il box di aggiunta alimenti, tutti i pasti e il totale della giornata">Comprimi tutti</button></div></div>
   <section class="filters" id="filters" aria-labelledby="addTitle">
     <h2 id="addTitle"><button class="toggle" type="button" id="addToggle" aria-expanded="true" aria-controls="filtersBody adder quickAdd addInfo"><span class="chev" aria-hidden="true"></span>Aggiungi alimenti ai pasti</button></h2>
     <div id="filtersBody"></div>
@@ -679,6 +682,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
     <div class="add-info" id="addInfo" aria-live="polite"></div>
   </section>
   <div class="meals" id="meals"></div>
+  <section class="day" id="day" role="tabpanel"></section>
   <div class="bar" id="bar" hidden></div>
   <footer class="app-foot" id="appFoot"></footer>
 
@@ -2156,7 +2160,11 @@ function renderProfile(){
         <td><b>${KK?fmt(KK,0):"–"}</b></td></tr>`;
   const nGoals=(K?1:0)+[E.c,E.p,E.f].filter(x=>x!=null).length;
   const pb=$("#physBox");
-  if(pb)pb.innerHTML=`<h2 id="physTitle">Dati fisici</h2>
+  const phc=!!collapsed.__phys; if(pb)pb.classList.toggle("collapsed",phc);
+  const physHead=`<div class="ana-head">${secTitle("__phys","Dati fisici","physBox").replace("<h2>",'<h2 id="physTitle">')}</div>`;
+  const physSum=[prof.sesso==="F"?"Femmina":prof.sesso==="M"?"Maschio":"",prof.eta>0?`${fmt(prof.eta,0)} anni`:"",prof.alt>0?`${qtyStr(prof.alt)} cm`:"",prof.peso>0?`${qtyStr(prof.peso)} kg`:"",prof.ftp>0?`FTP ${fmt(prof.ftp,0)} W`:""].filter(Boolean).join(", ");
+  if(pb&&phc)pb.innerHTML=physHead+`<p class="p-sum">${physSum?esc(physSum)+(b!=null?` · metabolismo basale ${fmt(b,0)} kcal`:"")+(i!=null?` · IMC ${fmt(i,1)}`:"")+(prof.ftp>0&&prof.peso>0?` · ${fmt(prof.ftp/prof.peso,2)} W/kg`:""):"Nessun dato fisico indicato."}</p>`;
+  else if(pb)pb.innerHTML=physHead+`
     <div class="pf-grid">
       <label class="pf"><span>Sesso</span><select data-prof="sesso" aria-label="Sesso"><option value="">–</option><option value="F"${prof.sesso==="F"?" selected":""}>Femmina</option><option value="M"${prof.sesso==="M"?" selected":""}>Maschio</option></select></label>
       ${PROF_BODY.map(profField).join("")}
@@ -2189,11 +2197,10 @@ function renderProfile(){
     <hr class="pf-sep">
     <h4 class="pf-h4">Target Nutrizionali</h4>
     <div class="sch-grid" role="region" aria-label="Target Nutrizionali" tabindex="0"><table>
-      <thead><tr><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
+      <thead><tr><th scope="col"><span class="sr">Azioni</span></th><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th></tr></thead>
       <tbody>${SCHEMI.map(sc=>{
         const g=schemaGrams(sc,schKg), on=prof.schema===sc.id;
-        return `<tr${on?' class="on"':""}><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td>
-          <td><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td></tr>`;
+        return `<tr${on?' class="on"':""}><td class="sch-act"><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td></tr>`;
       }).join("")}</tbody></table></div>
     <p class="pf-note">Applicare uno schema imposta calorie e ripartizione di carboidrati, proteine e grassi. Grammi al giorno come da tabella. Il fattore non cambia gli schemi: negli obiettivi giornalieri moltiplica la differenza tra lo schema scelto e Base, poi la somma a Base (obiettivo = Base + fattore × (schema − Base)). Sotto 1 avvicina lo schema a Base, sopra 1 lo allontana; su Base non ha effetto${schF!==1?`. Ora ${fmtF(schF)}`:""}. Con uno schema in uso gli obiettivi si aggiornano subito.</p>
     <h3 class="pf-h">Obiettivi giornalieri${prof.schema?` <span class="chip ok">${esc(schemaName())}</span>`:""}</h3>
@@ -2323,7 +2330,14 @@ function renderTrain(){
   const SR=syncStruct(), fromS=!!(SR&&!SR.errs.length&&SR.sec>0), ro="",
     sDur=fromS?Math.round(SR.sec/60*10)/10:0, sPw=fromS?Math.round(SR.avgW):0,
     same=fromS&&fmtDur(sDur)===fmtDur(trDay.dur||0)&&sPw===Math.round(trDay.pw||0);
-  el.innerHTML=`<h2 id="trTitle" tabindex="-1">Allenamento</h2>
+  const tc=!!collapsed.__train; el.classList.toggle("collapsed",tc);
+  const trHead=`<div class="ana-head">${secTitle("__train","Allenamento","trainPage").replace("<h2>",'<h2 id="trTitle">')}</div>`;
+  if(tc){
+    const d=trDay.dur, cho=rows[0].t.carb;
+    el.innerHTML=trHead+`<p class="p-sum">${[d>0?`Durata ${fmtDur(d)} h`:"Durata non indicata",trDay.pw>0?`potenza media ${fmt(trDay.pw,0)} W`:"potenza media non indicata",d>0?`CHO Pre-In ${fmt(cho/(d/60),1)} g/h`:"",trDay.struct?(SR&&!SR.errs.length&&SR.sec>0?`struttura di ${SR.steps.length===1?"1 blocco":SR.steps.length+" blocchi"}`:"struttura da correggere"):""].filter(Boolean).join(" · ")}.</p>`;
+    return;
+  }
+  el.innerHTML=trHead+`
     <div class="tr-struct-h"><label for="trStruct">Struttura dell’allenamento schedulato</label>
       <span class="tr-struct-act"><button class="btn ghost tr-fit" type="button" id="trFitBtn">Carica file .FIT</button>${trDay.struct?`<button class="btn ghost tr-fit" type="button" id="trClear" aria-label="Pulisci la struttura dell’allenamento">Pulisci</button>`:""}</span><input type="file" id="trFit" accept=".fit,application/vnd.ant.fit" hidden></div>
     ${fitNote?`<div class="tr-fitnote${fitNote.err?" err":""}" role="status">${esc(fitNote.msg)}${fitNote.warns&&fitNote.warns.length?`<ul>${fitNote.warns.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`:""}
@@ -3794,11 +3808,21 @@ function clearCurrentDay(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bar").hidden)hideBar();});
 // valgono anche per il box di aggiunta alimenti
-$("#expandAll").onclick=()=>{collapsed.__add=false;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=false);save();curMeals().forEach(renderMeal);};
-$("#collapseAll").onclick=()=>{collapsed.__add=true;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=true);save();curMeals().forEach(renderMeal);};
+$("#expandAll").onclick=()=>{collapsed.__add=false;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=false);if(view!=="tr")collapsed.__day=false;save();curMeals().forEach(renderMeal);renderDay();};
+$("#collapseAll").onclick=()=>{collapsed.__add=true;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=true);if(view!=="tr")collapsed.__day=true;save();curMeals().forEach(renderMeal);renderDay();};
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="tr")openTrain();else switchDay(+b.dataset.tab);});
 $("#anaBtn").onclick=openAna;
 $("#datiBtn").onclick=openDati;
+$("#physBox").addEventListener("click",e=>{
+  const t=e.target.closest("[data-sec]"); if(!t)return;
+  collapsed.__phys=!collapsed.__phys; save(); renderProfile();
+  const nb=$('#physBox [data-sec="__phys"]'); if(nb)nb.focus();
+});
+$("#trainPage").addEventListener("click",e=>{
+  const t=e.target.closest("[data-sec]"); if(!t)return;
+  collapsed.__train=!collapsed.__train; save(); renderTrain();
+  const nb=$('#trainPage [data-sec="__train"]'); if(nb)nb.focus();
+});
 $("#profile").addEventListener("click",e=>{
   const t=e.target.closest("[data-sec]"); if(!t)return;
   collapsed.__prof=!collapsed.__prof; save(); renderProfile();
@@ -3915,7 +3939,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="9.0.0", APP_DATE="2026-12-16T12:25";
+const APP_VERSION="10.0.0", APP_DATE="2026-12-16T12:50";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
