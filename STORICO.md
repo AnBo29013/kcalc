@@ -1,8 +1,8 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 14 dicembre 2026 · versione corrente 8.0.1
+Aggiornato al 16 dicembre 2026 · versione corrente 9.0.0
 
-KCalc è alla versione 8.0.1 (14 dicembre 2026): 70 versioni numerate in sei giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 9.0.0 (16 dicembre 2026): 73 versioni numerate in sette giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
@@ -16,10 +16,13 @@ Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINOR
 
 Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
 
-## Versioni 2.7–8.0.1 (8–14 dicembre 2026)
+## Versioni 2.7–9.0.0 (8–16 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 9.0.0 | 16 dic, 12:25 | **Maggiore** (database allo schema 19). **Totale della giornata compatto**: nei box degli obiettivi solo la differenza con il segno (+/−); zuccheri, saturi, fibre e sale in una tabella accanto al box dei Grassi; su iPhone Calorie a tutta larghezza. **Grafico per pasto e tabella dei pasti a tutta larghezza**, con barre verticali affiancate dietro alle linee che mostrano la quota % delle kcal del pasto da carboidrati, proteine e grassi (asse a destra). Tolte le descrizioni sotto le azioni e la didascalia del grafico. **Espandi tutti / Comprimi tutti** sulla riga del titolo dei pasti; agiscono anche sul box Aggiungi alimenti ai pasti. Scheda rinominata **Allenamento ed Obiettivi**. **FTP** nei Dati fisici (W) con il rapporto W/kg (`profilo.ftp_w`). **Struttura dell'allenamento schedulato** nel box Allenamento: blocchi con durata e intensità (frazione dell'FTP in decimali come 0.95 o 0,95, %, W, rampe, zone Z1–Z7, “rec”), ripetizioni anche annidate, commenti con #; riepilogo, errori e tabella dei blocchi; riga nel report PDF (`giornata.struttura_allenamento`). Pulsante **Carica file .FIT**: da un allenamento strutturato ricava i passi, da un'attività registrata i giri con la potenza media; pulsante **Pulisci** per svuotare la struttura. Durata e potenza media ricavate sono **solo un suggerimento**: i parametri per gli obiettivi restano manuali, con il pulsante “Usa come parametri”. **Scelta rapida** nel box di aggiunta: Olio EVO, Verdura (Valori Riferimento) e Polline dall'anagrafica Generico, senza cambiare fonte né filtri. Corretto il formato h:mm che poteva mostrare “1:60”. |
+| 8.0.3 | 16 dic, 11:25 | Totale della giornata: calorie, carboidrati, proteine e grassi compaiono solo nei box degli **Obiettivi personali** (quando hanno un obiettivo), non più anche nei riquadri sottostanti, che restano per zuccheri, saturi, fibre e sale. In ogni box, accanto ai valori mancanti, lo **scostamento percentuale** dall'obiettivo e le **unità per kg** di peso (consumato / obiettivo, in g/kg o kcal/kg). Senza obiettivi i riquadri restano come prima. |
+| 8.0.2 | 16 dic, 11:05 | Totale della giornata: per carboidrati, proteine e grassi, sotto i grammi e i g/kg, lo **scostamento percentuale dall'obiettivo** finale (consumato − obiettivo, ÷ obiettivo), in verde entro ±5 %, in arancione se sotto, in rosso se sopra; senza obiettivo compare “nessun obiettivo”. Corretto anche lo sbordamento su iPhone del messaggio di conferma dell'aggiunta quando l'alimento ha l'etichetta di scadenza. |
 | 8.0.1 | 14 dic, 17:05 | Correzione: i suggerimenti di **marca**, **linea prodotto** e **tipo** nel modulo dell'anagrafica (e della dispensa di appartenenza nel modulo di aggiunta in dispensa) non comparivano su tutti i browser. Sostituiti con un elenco proprio: si apre al tocco del campo, si filtra mentre scrivi, si sceglie con clic, tocco o frecce e Invio; la linea mostra solo quelle della marca indicata, con un avviso se la marca non ne ha ancora. |
 | 8.0.0 | 14 dic, 16:50 | Prima versione con la numerazione MAGGIORE.MINORE.PATCH; maggiore perché cambia il database. Anagrafica alimenti: nuovo campo **Linea prodotto**, legato alla marca con relazione 1:N (una marca, N linee). Nel modulo la marca propone quelle esistenti e la linea propone solo le linee della marca indicata; una linea senza marca non è accettata e la grafia di marche e linee già presenti viene riusata. La linea compare accanto alla marca nell'elenco ed è cercabile. Nel file Excel può essere abbinata una colonna facoltativa “Linea prodotto”. Schema database 18: tabelle `marca` e `linea_prodotto` e colonne `alimento.marca_id` e `alimento.linea_id`. |
 | 7.7 | 14 dic, 16:35 | Anagrafica alimenti: le colonne mostrano i **grammi per unità di vendita** e i **grammi per unità di consumo** (il nome dell'unità compare passando sopra al valore). Nel modulo di modifica c'è il campo **Grammi per UdV**, che aggiorna la quantità nel testo dell'unità di vendita (es. “Busta 750 g”). |
@@ -120,10 +123,11 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 18. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 19. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 19 | 9.0.0 | `profilo.ftp_w` (FTP, potenza di soglia in W) e `giornata.struttura_allenamento` (struttura testuale dell'allenamento schedulato, anche ricavata da file .FIT). |
 | 18 | 8.0.0 | Nuove tabelle `marca` (nome univoco) e `linea_prodotto` (N linee per marca, univoche per marca); in `alimento` le colonne `marca_id` e `linea_id` (la colonna testuale `marca` resta per compatibilità); `v_dispensa` espone `linea_prodotto`. |
 | 17 | 7.5 | `alimento.manuale`: 1 = alimento aggiunto o modificato a mano nell'anagrafica, prevale sul file Excel ai nuovi caricamenti. |
 | 16 | 6.6 | `dispensa.manuale`: 1 = articolo aggiunto a mano dal modulo della dispensa, conservato ai nuovi import da Excel. |
