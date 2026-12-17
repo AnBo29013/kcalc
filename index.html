@@ -215,6 +215,9 @@ button{cursor:pointer}
 .quick .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .filters.collapsed #addTitle{margin-bottom:0}
 .filters.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
+.tr-bar{display:none;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+body.view-tr .tr-bar{display:flex}
+body.view-tr .meals-bar>div{display:none}   /* nella scheda Allenamento valgono i comandi in testa alla pagina */
 .meals-bar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:4px 0 12px}
 .meals-bar h2{font-size:22px}
 .meals-bar div{display:flex;gap:8px}
@@ -317,6 +320,15 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .bike-grid table{min-width:0;width:auto}
 .bike-grid td input{width:72px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;text-align:right}
 .bike .btn{margin:8px 8px 0 0}
+.bike-grid td.b-act,.bike-grid th.b-act{text-align:left;white-space:nowrap;padding-left:10px}
+.bike-grid td.b-act .btn{margin:0}
+.sw{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}
+.sw-t{position:relative;flex:none;width:36px;height:20px;border-radius:10px;background:var(--line);transition:background .15s}
+.sw-t::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked="true"] .sw-t{background:var(--accent)}
+.sw[aria-checked="true"] .sw-t::after{transform:translateX(16px)}
+.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.sw-t,.sw-t::after{transition:none}}
 .bike-grid td .pf-in{justify-content:flex-end;gap:6px}
 .bike-grid td .pf-in .btn{margin:0}
 .bike-grid tr.calc th,.bike-grid tr.calc td{background:transparent;color:var(--ink-2)}
@@ -589,6 +601,15 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   .goals ul .goal:first-child:nth-last-child(5){grid-column:1/-1}
   .sch-grid table{min-width:0}
   .bike-grid td input{width:60px}
+  .bike-grid td.b-act,.bike-grid th.b-act{padding-left:4px;white-space:normal}
+  .bike-grid td.b-act .btn{white-space:normal;line-height:1.15;padding:4px 5px;font-size:12px;width:64px}
+  .bike-grid #fMan{width:48px}
+  .bike-grid thead th{white-space:normal;min-width:0}
+  .bike-grid .sw{font-size:11.5px;gap:3px;line-height:1.15;flex-direction:column;align-items:center;text-align:center}
+  .bike-grid .sw-l{width:60px;white-space:normal}
+  .bike-grid td .pf-in{gap:4px}
+  .bike-grid td .pf-in .btn{padding:4px 6px}
+  .bike-grid .row-d{max-width:92px}
   .tr-grid td input{width:50px;padding:5px 4px}
   .tr-grid th,.tr-grid td{padding:6px 3px}
   .tr-grid .tr-add{max-width:96px;font-size:12.5px;padding:5px 8px}
@@ -661,6 +682,7 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Giornate"></div>
+  <div class="tr-bar" id="trBar" role="group" aria-label="Box della scheda Allenamento ed Obiettivi"><button class="btn small" id="trExpandAll" type="button" title="Apre tutti i box della scheda: Dati fisici, Allenamento, Obiettivi Nutrizionali, aggiunta alimenti e pasti Pre-In e Post">Espandi tutti</button><button class="btn small" id="trCollapseAll" type="button" title="Chiude tutti i box della scheda: Dati fisici, Allenamento, Obiettivi Nutrizionali, aggiunta alimenti e pasti Pre-In e Post">Comprimi tutti</button></div>
   <section class="ana-box prof phys" id="physBox" aria-labelledby="physTitle"></section>
   <section class="train-page" id="trainPage" role="tabpanel" aria-labelledby="tab-tr"></section>
   <section class="ana-box prof" id="profile" aria-label="Obiettivi Nutrizionali"></section>
@@ -930,7 +952,31 @@ function expChip(iso){
 }
 
 // ogni modifica viene salvata in automatico nel database SQLite della sessione
+// le voci "Allenamento Pre-In / Post" delle due giornate seguono i pasti della scheda Allenamento
+// (pasto svuotato: la voce viene tolta dalle giornate);
+// le giornate salvate con nome conservano i valori del momento in cui sono state salvate
+function syncTrainSnaps(){
+  const inDays=new Set(); let changed=0;
+  days.forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>inDays.add(it.fid))));
+  TRAIN.forEach(t=>{
+    const key="allenamento:"+t.id, f=trainFood(t), n=f?f.n:null;
+    snaps.filter(s=>s.key===key&&inDays.has(s.id)).forEach(s=>{
+      if(n&&s.n&&NKEYS.every(k=>(+s.n[k]||0)===(+n[k]||0)))return;
+      let clone=null;
+      archive.forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>{
+        if(it.fid!==s.id)return;
+        if(!clone){clone={...s,n:{...s.n},id:s.id+"_a"+Date.now().toString(36)};snaps.push(clone);}
+        it.fid=clone.id;
+      })));
+      if(n)s.n={...n};
+      else days.forEach(D=>mKeys(D).forEach(k=>{D.meals[k]=D.meals[k].filter(it=>it.fid!==s.id);}));   // pasto svuotato: voce tolta
+      changed++;
+    });
+  });
+  return changed;
+}
 function save(){
+  syncTrainSnaps();
   const used=new Set(); allDayObjs().forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>used.add(it.fid))));
   snaps=snaps.filter(s=>used.has(s.id));
   if(typeof scheduleAutosave==="function")scheduleAutosave();
@@ -1409,7 +1455,7 @@ function renderDay(){
         <span class="pdf-grp"><button class="btn small" type="button" data-act="pdf">Report PDF</button><label class="chk"><input type="checkbox" id="pdfTr"${pdfWithTr?" checked":""}> con Allenamento</label></span>
         <button class="btn small ghost" type="button" data-act="clearDay">Svuota giornata</button>
         <button class="btn small" type="button" data-act="copyDay">Copia nella giornata ${2-cur}</button>
-        <button class="btn small" type="button" data-act="markUso" title="Segna come in uso gli articoli della dispensa usati in questa giornata e scala i grammi consumati dalla rimanenza">Aggiorna Dispensa</button>
+        <button class="btn small" type="button" data-act="markUso" title="Segna come in uso gli articoli della dispensa usati in questa giornata, scala i grammi consumati dalla rimanenza e poi svuota la giornata">Aggiorna Dispensa</button>
         ${order.length?`<label class="lbl">Giornate salvate <select id="archSel">${order.map(({a,i})=>{
           const k=sum(MEALS.map(m=>sum(a.meals[m.id].map(itemNutr))));
           return `<option value="${i}"${i===archSelIdx?" selected":""}>${esc(a.name)} (${fmt(k.kcal,0)} kcal)</option>`;}).join("")}</select></label>
@@ -1744,7 +1790,9 @@ function buildMeals(){
   MEALS.concat(TMEALS).forEach(m=>{
     const el=document.getElementById("meal-"+m.id);
     el.querySelector(".add-here").onclick=()=>{
-      if(m.tm)addMealTr=m.id; else addMeal=m.id; $("#addMeal").value=m.id; save();
+      if(m.tm)addMealTr=m.id; else addMeal=m.id; $("#addMeal").value=m.id;
+      if(collapsed.__add){collapsed.__add=false;syncAddBox();}   // box di ricerca compresso: si apre
+      save();
       $("#adder").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
       $("#addIn").focus({preventScroll:true});
     };
@@ -2180,27 +2228,26 @@ function renderProfile(){
       const cell=(b,v)=>v>0?(b.dur?fmtDur(v):qtyStr(v)):"–";
       return `<div class="bike"><h4 class="pf-h4">Fattore correttivo allenamento</h4>
       <div class="sch-grid bike-grid" role="region" aria-label="Fattore correttivo allenamento" tabindex="0"><table>
-        <thead><tr><th scope="col" class="l">Voce</th>${BIKE.map(b=>`<th scope="col">${b.l}<small class="row-d">${b.u}</small></th>`).join("")}</tr></thead>
+        <thead><tr><th scope="col" class="l">Voce</th>${BIKE.map(b=>`<th scope="col">${b.l}<small class="row-d">${b.u}</small></th>`).join("")}<th scope="col" class="b-act"><span class="sr">Azioni</span></th></tr></thead>
         <tbody>
-          <tr><th scope="row" class="l">Obiettivo</th>${BIKE.map(b=>`<td><input type="text" inputmode="${b.dur?"text":"numeric"}" autocomplete="off" data-bike="${b.o}" value="${prof[b.o]>0?(b.dur?fmtDur(prof[b.o]):qtyStr(prof[b.o])):""}" placeholder="${b.dur?"2:30":"200"}" aria-label="${b.l} obiettivo in ${b.dur?"ore e minuti":"watt"}"></td>`).join("")}</tr>
-          <tr><th scope="row" class="l">Effettivo<small class="row-d">dal box Allenamento</small></th>${BIKE.map(b=>`<td class="eff">${cell(b,bikeEff(b))}</td>`).join("")}</tr>
-          <tr><th scope="row" class="l">Coefficiente<small class="row-d">effettivo ÷ obiettivo</small></th>${co.map(c=>`<td>${c!=null?fmt(c,2):"–"}</td>`).join("")}</tr>
+          <tr><th scope="row" class="l">Obiettivo</th>${BIKE.map(b=>`<td><input type="text" inputmode="${b.dur?"text":"numeric"}" autocomplete="off" data-bike="${b.o}" value="${prof[b.o]>0?(b.dur?fmtDur(prof[b.o]):qtyStr(prof[b.o])):""}" placeholder="${b.dur?"2:30":"200"}" aria-label="${b.l} obiettivo in ${b.dur?"ore e minuti":"watt"}"></td>`).join("")}<td class="b-act">${BIKE.some(b=>prof[b.o])?`<button class="btn small ghost" type="button" id="bikeClear">Svuota obiettivi</button>`:""}</td></tr>
+          <tr><th scope="row" class="l">Effettivo<small class="row-d">dal box Allenamento</small></th>${BIKE.map(b=>`<td class="eff">${cell(b,bikeEff(b))}</td>`).join("")}<td class="b-act"></td></tr>
+          <tr><th scope="row" class="l">Coefficiente<small class="row-d">effettivo ÷ obiettivo</small></th>${co.map(c=>`<td>${c!=null?fmt(c,2):"–"}</td>`).join("")}<td class="b-act"></td></tr>
         </tbody>
-        <tfoot><tr class="calc"><th scope="row" class="l">Calcolato<small class="row-d">media dei coefficienti</small></th><td colspan="2"><b>${bf!=null?fmtF(bfc):"–"}</b></td></tr>
+        <tfoot><tr class="calc"><th scope="row" class="l">Calcolato<small class="row-d">media dei coefficienti</small></th><td colspan="2"><b>${bf!=null?fmtF(bfc):"–"}</b></td><td class="b-act"></td></tr>
           <tr class="on"><th scope="row" class="l">Utilizzato<small class="row-d">${prof.fMan>0?"manuale":bf!=null?"= calcolato":"nessun dato: ×1"}</small></th>
-            <td colspan="2"><span class="pf-in"><small>×</small><input type="text" inputmode="decimal" autocomplete="off" id="fMan" value="${prof.fMan>0?qtyStr(prof.fMan):""}" placeholder="${bf!=null?qtyStr(bfc):"1"}" aria-label="Fattore manuale (vuoto: si usa il calcolato)"><button class="btn small${prof.fMan===1?" primary":""}" type="button" data-schf="1" aria-label="Fattore manuale ×1">×1</button> <b class="f-used">${fmtF(schF)}</b></span></td></tr></tfoot>
+            <td colspan="2"><span class="pf-in"><small>×</small><input type="text" inputmode="decimal" autocomplete="off" id="fMan" value="${prof.fMan>0?qtyStr(prof.fMan):""}" placeholder="${bf!=null?qtyStr(bfc):"1"}" aria-label="Fattore manuale (vuoto: si usa il calcolato)"></span></td><td class="b-act"><button class="sw" type="button" role="switch" id="fCalcSw" aria-checked="${!(prof.fMan>0)}" title="Acceso: si usa il fattore calcolato. Spento: fattore ×1"><span class="sw-t" aria-hidden="true"></span><span class="sw-l">Usa il calcolato</span></button></td></tr></tfoot>
       </table></div>
-      <p class="pf-note">Obiettivo: durata e potenza media previste. Effettivo: quelle scritte nel box Allenamento. Coefficiente = effettivo ÷ obiettivo; il fattore calcolato è la media dei coefficienti disponibili. In “Utilizzato” puoi scrivere un fattore manuale che prende il posto del calcolato; se lo lasci vuoto si usa il calcolato. Fattore tra ×0,5 e ×2.</p>
+      <p class="pf-note">Obiettivo: durata e potenza media previste. Effettivo: quelle scritte nel box Allenamento. Coefficiente = effettivo ÷ obiettivo; il fattore calcolato è la media dei coefficienti disponibili. In “Utilizzato” puoi scrivere un fattore manuale che prende il posto del calcolato. L’interruttore “Usa il calcolato” acceso usa il fattore calcolato; spento imposta ×1. Fattore tra ×0,5 e ×2.</p>
       ${bf!=null&&bf!==bfc?`<p class="pf-note err">La media è ${fmtF(bf)}: il fattore è limitato a ${fmtF(bfc)}.</p>`:""}
-      ${BIKE.some(b=>prof[b.o])?`<button class="btn small ghost" type="button" id="bikeClear">Svuota obiettivi</button>`:""}${prof.fMan>0?`<button class="btn small ghost" type="button" id="fManOff">Usa il calcolato</button>`:""}
       </div>`;})()}
     <hr class="pf-sep">
     <h4 class="pf-h4">Target Nutrizionali</h4>
     <div class="sch-grid" role="region" aria-label="Target Nutrizionali" tabindex="0"><table>
-      <thead><tr><th scope="col"><span class="sr">Azioni</span></th><th scope="col" class="l">Schema</th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th></tr></thead>
+      <thead><tr><th scope="col" class="l">Schema</th><th scope="col"><span class="sr">Azioni</span></th><th scope="col">CHO g</th><th scope="col">PRO g</th><th scope="col">FAT g</th><th scope="col" class="kg">CHO g/kg</th><th scope="col" class="kg">PRO g/kg</th><th scope="col" class="kg">FAT g/kg</th><th scope="col">kcal</th></tr></thead>
       <tbody>${SCHEMI.map(sc=>{
         const g=schemaGrams(sc,schKg), on=prof.schema===sc.id;
-        return `<tr${on?' class="on"':""}><td class="sch-act"><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td></tr>`;
+        return `<tr${on?' class="on"':""}><th scope="row" class="l">${sc.l}${on?` <span class="chip ok">in uso</span>`:""}</th><td class="sch-act"><button class="btn small${on?"":" primary"}" type="button" data-schema="${sc.id}" aria-label="Applica lo schema ${sc.l}">Applica</button></td>${g.map(x=>`<td>${fmt(x,0)}</td>`).join("")}${sc.kg.map(x=>`<td class="muted kg">${fmt(x,1)}</td>`).join("")}<td><b>${fmt(kcalOf(g),0)}</b></td></tr>`;
       }).join("")}</tbody></table></div>
     <p class="pf-note">Applicare uno schema imposta calorie e ripartizione di carboidrati, proteine e grassi. Grammi al giorno come da tabella. Il fattore non cambia gli schemi: negli obiettivi giornalieri moltiplica la differenza tra lo schema scelto e Base, poi la somma a Base (obiettivo = Base + fattore × (schema − Base)). Sotto 1 avvicina lo schema a Base, sopra 1 lo allontana; su Base non ha effetto${schF!==1?`. Ora ${fmtF(schF)}`:""}. Con uno schema in uso gli obiettivi si aggiornano subito.</p>
     <h3 class="pf-h">Obiettivi giornalieri${prof.schema?` <span class="chip ok">${esc(schemaName())}</span>`:""}</h3>
@@ -2276,7 +2323,8 @@ function renderProfile(){
     save();
     setF(effFactor(),`#profile [data-bike="${k}"]`);
   });
-  const fo=$("#fManOff"); if(fo)fo.onclick=()=>{delete prof.fMan;save();setF(effFactor(),"#fMan");};
+  // interruttore: acceso = fattore calcolato, spento = ×1
+  const sw=$("#fCalcSw"); if(sw)sw.onclick=()=>{if(prof.fMan>0)delete prof.fMan; else prof.fMan=1; save(); setF(effFactor(),"#fCalcSw");};
   const bc=$("#bikeClear"); if(bc)bc.onclick=()=>{BIKE.forEach(b=>{delete prof[b.o];});save();setF(effFactor(),"#fMan");};
   el.querySelectorAll("[data-schf]").forEach(bt=>bt.onclick=()=>{prof.fMan=+bt.dataset.schf;save();setF(effFactor(),`[data-schf="${bt.dataset.schf}"]`);});
   el.querySelectorAll("[data-schema]").forEach(bt=>bt.onclick=()=>{
@@ -2339,7 +2387,7 @@ function renderTrain(){
   }
   el.innerHTML=trHead+`
     <div class="tr-struct-h"><label for="trStruct">Struttura dell’allenamento schedulato</label>
-      <span class="tr-struct-act"><button class="btn ghost tr-fit" type="button" id="trFitBtn">Carica file .FIT</button>${trDay.struct?`<button class="btn ghost tr-fit" type="button" id="trClear" aria-label="Pulisci la struttura dell’allenamento">Pulisci</button>`:""}</span><input type="file" id="trFit" accept=".fit,application/vnd.ant.fit" hidden></div>
+      <span class="tr-struct-act"><button class="btn ghost tr-fit" type="button" id="trFitBtn">Carica file .FIT</button>${trDay.struct||trDay.dur>0||trDay.pw>0?`<button class="btn ghost tr-fit" type="button" id="trClear" aria-label="Pulisci struttura, durata e potenza media dell’allenamento">Pulisci</button>`:""}</span><input type="file" id="trFit" accept=".fit,application/vnd.ant.fit" hidden></div>
     ${fitNote?`<div class="tr-fitnote${fitNote.err?" err":""}" role="status">${esc(fitNote.msg)}${fitNote.warns&&fitNote.warns.length?`<ul>${fitNote.warns.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}</div>`:""}
     <label class="tr-struct">
       <textarea id="trStruct" rows="${Math.min(14,Math.max(4,(trDay.struct||"").split("\n").length+1))}" spellcheck="false" placeholder="15' @0.65&#10;4x(8' @0.95 / 4' @0.55)&#10;10' 0.6-0.5">${esc(trDay.struct||"")}</textarea></label>
@@ -2361,12 +2409,17 @@ ${(()=>{
   const ta=$("#trStruct");
   $("#trFitBtn").onclick=()=>$("#trFit").click();
   const clr=$("#trClear");
-  if(clr)clr.onclick=()=>{                                 // svuota solo la struttura: durata e potenza inserite restano
-    delete trDay.struct; fitNote=null;
-    save(); renderTrain(); renderTabs();
+  if(clr)clr.onclick=()=>{                                 // svuota struttura, durata e potenza media
+    const prev={struct:trDay.struct,dur:trDay.dur,pw:trDay.pw,note:fitNote};
+    delete trDay.struct; delete trDay.dur; delete trDay.pw; fitNote=null;
+    const redraw=()=>{save(); renderTrain(); renderTabs(); if(setFExt)setFExt(effFactor(),"#trStruct"); else renderProfile();};
+    redraw();
     const n=$("#trStruct"); if(n)n.focus({preventScroll:true});
-    setDbMsg("Struttura dell’allenamento eliminata; durata e potenza media inserite restano invariate.");
+    showUndo("Struttura, durata e potenza media dell’allenamento eliminate.",()=>{
+      ["struct","dur","pw"].forEach(k=>{if(prev[k]!=null)trDay[k]=prev[k];}); fitNote=prev.note; redraw();
+    });
   };
+
   $("#trFit").onchange=async e=>{
     const f=e.target.files[0]; if(!f)return;
     try{
@@ -3809,6 +3862,14 @@ function clearCurrentDay(){
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#bar").hidden)hideBar();});
 // valgono anche per il box di aggiunta alimenti
 $("#expandAll").onclick=()=>{collapsed.__add=false;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=false);if(view!=="tr")collapsed.__day=false;save();curMeals().forEach(renderMeal);renderDay();};
+// scheda Allenamento ed Obiettivi: tutti i box insieme
+function setAllTr(c){
+  ["__phys","__train","__prof","__add"].forEach(k=>collapsed[k]=c);
+  curMeals().forEach(m=>collapsed[m.id]=c);
+  save(); syncAddBox(); renderProfile(); renderTrain(); curMeals().forEach(renderMeal);
+}
+$("#trExpandAll").onclick=()=>setAllTr(false);
+$("#trCollapseAll").onclick=()=>setAllTr(true);
 $("#collapseAll").onclick=()=>{collapsed.__add=true;syncAddBox();curMeals().forEach(m=>collapsed[m.id]=true);if(view!=="tr")collapsed.__day=true;save();curMeals().forEach(renderMeal);renderDay();};
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab==="tr")openTrain();else switchDay(+b.dataset.tab);});
 $("#anaBtn").onclick=openAna;
@@ -3866,34 +3927,43 @@ $("#day").addEventListener("click",e=>{
   }
   else if(a==="markUso"){
     // articoli della dispensa usati nei pasti della giornata aperta: diventano “in uso” e la rimanenza scala dei grammi consumati;
-    // ogni voce ricorda i grammi già scalati, così premendo di nuovo si scala solo la differenza
-    const byId=new Map(liveAll().map(f=>[f.id,f]));
-    const voci=[]; MEALS.forEach(m=>day[m.id].forEach(it=>{const f=byId.get(it.fid);if(f)voci.push([it,f]);}));
-    if(!voci.length){setDayMsg("Nella giornata non ci sono articoli presi dalla dispensa: niente da aggiornare.",false);return;}
-    const used=[...new Set(voci.map(([,f])=>f))], changed=used.filter(f=>!f.inUso);
-    const prevRem=new Map(), prevScal=new Map(), delta=new Map();
-    voci.forEach(([it,f])=>{
-      if(!fullQty(f))return;
-      const g=Math.round(grams(it,f)*10)/10, d=g-(+it.scal||0);
-      if(Math.abs(d)<0.05)return;
-      prevScal.set(it,it.scal); it.scal=g;
-      delta.set(f,(delta.get(f)||0)+d);
-    });
-    delta.forEach((d,f)=>{prevRem.set(f,f.rem);const u=fullQty(f),r=Math.round(Math.max(0,Math.min(u.q,remOf(f)-d))*10)/10;if(r>=u.q)delete f.rem;else f.rem=r;});
-    if(!changed.length&&!delta.size){setDayMsg(`La dispensa era già allineata alla giornata (${used.length===1?"1 articolo":used.length+" articoli"}).`,false);return;}
-    const prevHas=info.hasUso;
-    changed.forEach(f=>f.inUso=true); info.hasUso=true;
-    const parts=[];
-    if(changed.length)parts.push(`${changed.length===1?"1 articolo segnato":`${changed.length} articoli segnati`} come in uso`);
-    if(delta.size)parts.push(`rimanenza aggiornata per ${[...delta.keys()].map(f=>{const u=fullQty(f);return `${f.desc} (${fmtRem(remOf(f),u.u)})`;}).join(", ")}`);
-    const empty=[...delta.keys()].filter(f=>remOf(f)<=0);
-    dayMsg={err:false,text:`Dispensa aggiornata: ${parts.join("; ")}.${empty.length?` Esauriti: ${empty.map(f=>f.desc).join(", ")}.`:""}`};
-    save(); renderFilters(); curMeals().forEach(renderMeal); renderDay(); renderPantry();
-    showUndo("Dispensa aggiornata.",()=>{
-      changed.forEach(f=>f.inUso=false); info.hasUso=prevHas;
-      prevRem.forEach((r,f)=>{if(r==null)delete f.rem;else f.rem=r;});
-      prevScal.forEach((v,it)=>{if(v==null)delete it.scal;else it.scal=v;});
-      dayMsg=null; save(); renderFilters(); curMeals().forEach(renderMeal); renderDay(); renderPantry();
+    // poi la giornata viene svuotata. Un solo Annulla ripristina dispensa e giornata.
+    if(!MEALS.some(m=>day[m.id].length)){setDayMsg("La giornata è vuota: niente da aggiornare.",false);return;}
+    const D=days[cur], slot=cur;
+    askConfirm(`Aggiornare la dispensa con quanto consumato nella giornata ${slot+1} e poi svuotarla? Anagrafica e giornate salvate restano.`,"Aggiorna e svuota",()=>{
+      const byId=new Map(liveAll().map(f=>[f.id,f]));
+      const voci=[]; MEALS.forEach(m=>D.meals[m.id].forEach(it=>{const f=byId.get(it.fid);if(f)voci.push([it,f]);}));
+      const used=[...new Set(voci.map(([,f])=>f))], changed=used.filter(f=>!f.inUso);
+      const prevRem=new Map(), delta=new Map();
+      voci.forEach(([it,f])=>{
+        if(!fullQty(f))return;
+        const g=Math.round(grams(it,f)*10)/10, d=g-(+it.scal||0);
+        if(Math.abs(d)<0.05)return;
+        delta.set(f,(delta.get(f)||0)+d);
+      });
+      delta.forEach((d,f)=>{prevRem.set(f,f.rem);const u=fullQty(f),r=Math.round(Math.max(0,Math.min(u.q,remOf(f)-d))*10)/10;if(r>=u.q)delete f.rem;else f.rem=r;});
+      const prevHas=info.hasUso;
+      changed.forEach(f=>f.inUso=true); if(changed.length)info.hasUso=true;
+      let msg;
+      if(!voci.length)msg="Nella giornata non c’erano articoli della dispensa: dispensa invariata.";
+      else if(!changed.length&&!delta.size)msg=`La dispensa era già allineata alla giornata (${used.length===1?"1 articolo":used.length+" articoli"}).`;
+      else{
+        const parts=[];
+        if(changed.length)parts.push(`${changed.length===1?"1 articolo segnato":`${changed.length} articoli segnati`} come in uso`);
+        if(delta.size)parts.push(`rimanenza aggiornata per ${[...delta.keys()].map(f=>{const u=fullQty(f);return `${f.desc} (${fmtRem(remOf(f),u.u)})`;}).join(", ")}`);
+        const empty=[...delta.keys()].filter(f=>remOf(f)<=0);
+        msg=`Dispensa aggiornata: ${parts.join("; ")}.${empty.length?` Esauriti: ${empty.map(f=>f.desc).join(", ")}.`:""}`;
+      }
+      const prevMeals={}, keep=snaps.slice(), prevName=D.name;
+      MEALS.forEach(m=>{prevMeals[m.id]=D.meals[m.id];D.meals[m.id]=[];}); D.name="";
+      dayMsg={err:false,text:`${msg} Giornata ${slot+1} svuotata.`};
+      save(); renderAll(); renderFilters(); renderPantry();
+      showUndo("Dispensa aggiornata e giornata svuotata.",()=>{
+        changed.forEach(f=>f.inUso=false); info.hasUso=prevHas;
+        prevRem.forEach((r,f)=>{if(r==null)delete f.rem;else f.rem=r;});
+        MEALS.forEach(m=>D.meals[m.id]=prevMeals[m.id]); D.name=prevName; restoreSnaps(keep);
+        dayMsg=null; save(); renderAll(); renderFilters(); renderPantry();
+      });
     });
   }
   else if(a==="saveAs"){
@@ -3939,7 +4009,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="10.0.0", APP_DATE="2026-12-16T12:50";
+const APP_VERSION="10.0.1", APP_DATE="2026-12-17T16:00";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
