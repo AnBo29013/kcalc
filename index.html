@@ -456,6 +456,7 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .p-grid td.p-scad{white-space:nowrap;position:relative}   /* contiene il testo per i lettori di schermo */
 .p-grid .pv-loc{width:130px;text-align:left}
 .base-grid{max-width:520px;margin-bottom:12px}
+.base-sec+.base-sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .base-grid .loc-name{width:100%;min-width:160px;text-align:left}
 .loc-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px}
 .loc-add .fld{min-width:200px;flex:0 1 280px}
@@ -849,6 +850,13 @@ const srcLive=()=>filt.src==="int"?liveInt():live();
 let renderQuick=()=>{};
 let catalog=[];   // anagrafica completa, selezionabile in alternativa alla dispensa
 let locList=[];   // Anagrafiche di Base: dispense disponibili; ogni f.loc è uno di questi nomi
+let tipoList=[];  // Anagrafiche di Base: tipi alimento; ogni tipo dell'anagrafica è uno di questi nomi
+function syncTipoList(){
+  const by=new Map(tipoList.map(n=>[norm(n),n]));
+  const fix=x=>{const v=String(x.tipo||"").trim().replace(/\s+/g," ");if(!v){if(x.tipo!=null)x.tipo="";return;}const k=norm(v);if(!by.has(k)){by.set(k,v);tipoList.push(v);}x.tipo=by.get(k);};
+  catalog.forEach(fix); foods.forEach(fix);
+  tipoList=[...new Set(tipoList.map(n=>by.get(norm(n))||n))].sort((a,b)=>a.localeCompare(b,"it"));
+}
 // tiene la lista delle dispense allineata agli articoli: un nome nuovo (import da Excel) entra in lista, la grafia è quella della lista
 function syncLocList(){
   const by=new Map(locList.map(n=>[norm(n),n]));
@@ -869,9 +877,9 @@ let archive=[];     // giornate salvate con nome
 let mapping=null;   // abbinamento delle colonne Excel, salvato nel database
 let addMeal="colazione";   // pasto a cui aggiungere, ricordato nella sessione
 let view="day";            // "day" = giornate, "dis" = consultazione della dispensa
-const PV0={q:"",scad:"all",uso:"all",loc:"",marca:"",rem:"all",sort:"scad",dir:"asc",count:false};
+const PV0={q:"",scad:"all",uso:"all",loc:"",locs:[],tipi:[],marca:"",rem:"all",sort:"scad",dir:"asc",count:false};
 const remZero=f=>f.rem!=null&&f.rem<=0;   // confezione finita: rimanenza 0
-const pvActive=P=>!!(P.q.trim()||P.scad!=="all"||P.uso!=="all"||P.loc||P.marca||P.rem!=="all");
+const pvActive=P=>!!(P.q.trim()||P.scad!=="all"||P.uso!=="all"||(P.locs&&P.locs.length)||(P.tipi&&P.tipi.length)||P.marca||P.rem!=="all");
 let pv={...PV0};
 let pvi={...PV0};   // ricerca e filtri della vista integratori   // ricerca e filtri della vista dispensa
 let adderPick=null;        // preimposta il riquadro di aggiunta con un articolo
@@ -1012,7 +1020,7 @@ function syncTrainSnaps(){
   return changed;
 }
 function save(){
-  syncTrainSnaps(); syncLocList();
+  syncTrainSnaps(); syncLocList(); syncTipoList();
   const used=new Set(); allDayObjs().forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>used.add(it.fid))));
   snaps=snaps.filter(s=>used.has(s.id));
   if(typeof scheduleAutosave==="function")scheduleAutosave();
@@ -2565,7 +2573,8 @@ function pantryMatch(f,pv){
   if(pv.uso==="yes"&&!f.inUso)return false;
   if(pv.uso==="no"&&f.inUso)return false;
   if(pv.rem==="zero"&&!remZero(f))return false;
-  if(pv.loc&&(f.loc||"")!==(pv.loc==="__none"?"":pv.loc))return false;
+  if(pv.locs&&pv.locs.length&&!pv.locs.includes(f.loc||""))return false;   // più dispense: basta una
+  if(pv.tipi&&pv.tipi.length&&!pv.tipi.includes(f.tipo||""))return false;   // più tipi alimento: basta uno
   if(pv.marca&&(f.marca||"")!==(pv.marca==="__none"?"":pv.marca))return false;
   const words=norm(pv.q).split(" ").filter(Boolean);
   if(words.length){const hay=norm([f.desc,f.marca,f.tipo,f.bc,f.loc].join(" "));if(!words.every(w=>hay.includes(w)))return false;}
@@ -2581,60 +2590,70 @@ const PGS={
   int:{el:"#integ",key:"__integ",id:"integ",title:"Integratori",px:"pi",L:()=>liveInt(),P:()=>pvi,empty:"Nessun integratore: indica il foglio Integratori quando carichi il file Excel."}
 };
 function renderPantry(){renderPG(PGS.dis);renderPG(PGS.int);renderCat();renderTrash();renderBase();}
-/* ---------- Anagrafiche di Base: elenco delle dispense ---------- */
+/* ---------- Anagrafiche di Base: elenchi di Dispense e Tipi alimento ---------- */
 const locUse=name=>foods.filter(f=>!f.deleted&&f.loc===name).length;
+const BASE={
+  loc:{title:"Dispense",one:"dispensa",many:"dispense",newL:"Nuova dispensa",ph:"es. Cantina",unit:["confezione","confezioni"],col:"Confezioni",
+    note:"Le dispense disponibili per gli alimenti. In Dispensa e Integratori la dispensa di appartenenza si sceglie da questo elenco; rinominandone una cambia per tutte le confezioni.",
+    get:()=>locList,set:v=>{locList=v;},use:n=>locUse(n),items:n=>foods.filter(f=>f.loc===n),
+    apply:(x,v)=>{x.loc=v;},left:"senza dispensa di appartenenza"},
+  tipo:{title:"Tipi alimento",one:"tipo",many:"tipi",newL:"Nuovo tipo",ph:"es. Cereali",unit:["alimento","alimenti"],col:"Alimenti",
+    note:"I tipi degli alimenti dell’Anagrafica alimenti. Il tipo di un alimento si sceglie da questo elenco; rinominandone uno cambia per tutti gli alimenti e le confezioni. Un nuovo caricamento del file Excel aggiunge i tipi che trova.",
+    get:()=>tipoList,set:v=>{tipoList=v;},use:n=>catalog.filter(a=>a.tipo===n).length,items:n=>catalog.filter(a=>a.tipo===n).concat(foods.filter(f=>f.tipo===n)),
+    apply:(x,v)=>{x.tipo=v;},left:"senza tipo"}
+};
 function renderBase(){
   const el=$("#baseBox"); if(!el)return;
   const bc=!!collapsed.__base; el.classList.toggle("collapsed",bc);
   const head=secTitle("__base","Anagrafiche di Base","baseBox");
-  const sum=`<p class="p-sum">${locList.length?`${locList.length===1?"1 dispensa":locList.length+" dispense"}: ${locList.map(esc).join(", ")}.`:"Nessuna dispensa: aggiungine una per assegnarla agli alimenti."}</p>`;
-  if(bc){el.innerHTML=head+sum;return;}
-  el.innerHTML=`${head}
-    <h3 class="pf-h4" id="locTitle">Dispense</h3>
-    <p class="pf-note">Le dispense disponibili per gli alimenti. In Dispensa e Integratori la dispensa di appartenenza si sceglie da questo elenco; rinominandone una cambia per tutte le confezioni.</p>
-    ${locList.length?`<div class="p-grid base-grid" role="region" aria-labelledby="locTitle" tabindex="0"><table><thead><tr><th scope="col" class="nm">Dispensa</th><th scope="col" class="num">Confezioni</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>
-      ${locList.map((n,i)=>{const u=locUse(n);return `<tr><th scope="row" class="nm"><input type="text" class="pv-g loc-name" autocomplete="off" data-locname="${i}" value="${esc(n)}" aria-label="Nome della dispensa ${esc(n)}"></th>
-        <td class="num">${u}</td><td><button class="btn small ghost" type="button" data-locdel="${i}" aria-label="Elimina la dispensa ${esc(n)}">Elimina</button></td></tr>`;}).join("")}
+  const line=k=>{const B=BASE[k],L=B.get();return `${B.title}: ${L.length?L.map(esc).join(", "):"nessuno"}.`;};
+  if(bc){el.innerHTML=head+`<p class="p-sum">${line("loc")}<br>${line("tipo")}</p>`;return;}
+  el.innerHTML=head+Object.keys(BASE).map(k=>{
+    const B=BASE[k], L=B.get();
+    return `<div class="base-sec"><h3 class="pf-h4" id="${k}Title">${B.title}</h3>
+    <p class="pf-note">${B.note}</p>
+    ${L.length?`<div class="p-grid base-grid" role="region" aria-labelledby="${k}Title" tabindex="0"><table><thead><tr><th scope="col" class="nm">${B.title==="Dispense"?"Dispensa":"Tipo"}</th><th scope="col" class="num">${B.col}</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>
+      ${L.map((n,i)=>`<tr><th scope="row" class="nm"><input type="text" class="pv-g loc-name" autocomplete="off" data-bname="${k}:${i}" value="${esc(n)}" aria-label="Nome ${B.one==="tipo"?"del tipo":"della dispensa"} ${esc(n)}"></th>
+        <td class="num">${B.use(n)}</td><td><button class="btn small ghost" type="button" data-bdel="${k}:${i}" aria-label="Elimina ${esc(n)}">Elimina</button></td></tr>`).join("")}
     </tbody></table></div>`:""}
-    <form class="loc-add" id="locAdd" novalidate><label class="fld"><span>Nuova dispensa</span><input type="text" id="locNew" autocomplete="off" placeholder="es. Cantina" maxlength="60"></label><button class="btn small primary" type="submit">Aggiungi</button><span class="loc-msg" id="locMsg" role="status"></span></form>`;
-  const msg=t=>{const m=$("#locMsg");if(m){m.textContent=t;m.className="loc-msg"+(t?" msg-err":"");}};
+    <form class="loc-add" data-badd="${k}" novalidate><label class="fld"><span>${B.newL}</span><input type="text" id="${k}New" autocomplete="off" placeholder="${B.ph}" maxlength="60"></label><button class="btn small primary" type="submit">Aggiungi</button><span class="loc-msg" id="${k}Msg" role="status"></span></form></div>`;
+  }).join("");
   const clean=v=>String(v||"").trim().replace(/\s+/g," ");
-  const dup=(v,skip)=>locList.some((n,i)=>i!==skip&&norm(n)===norm(v));
-  $("#locAdd").onsubmit=e=>{
-    e.preventDefault(); const v=clean($("#locNew").value);
-    if(!v){msg("Scrivi il nome della dispensa.");$("#locNew").focus();return;}
-    if(dup(v,-1)){msg(`“${v}” è già nell’elenco.`);$("#locNew").focus();return;}
-    locList.push(v); afterPantryEdit(null); const ni=$("#locNew"); if(ni)ni.focus();
-    showUndo(`Dispensa “${v}” aggiunta.`,()=>{locList=locList.filter(n=>n!==v);afterPantryEdit(null);});
-  };
-  el.querySelectorAll("[data-locname]").forEach(inp=>{
-    const i=+inp.dataset.locname, old=locList[i];
+  const msg=(k,t)=>{const m=$("#"+k+"Msg");if(m){m.textContent=t;m.className="loc-msg"+(t?" msg-err":"");}};
+  const dup=(L,v,skip)=>L.some((n,i)=>i!==skip&&norm(n)===norm(v));
+  el.querySelectorAll("[data-badd]").forEach(F=>F.onsubmit=e=>{
+    e.preventDefault(); const k=F.dataset.badd, B=BASE[k], inp=$("#"+k+"New"), v=clean(inp.value);
+    if(!v){msg(k,`Scrivi il nome ${B.one==="tipo"?"del tipo":"della dispensa"}.`);inp.focus();return;}
+    if(dup(B.get(),v,-1)){msg(k,`“${v}” è già nell’elenco.`);inp.focus();return;}
+    B.get().push(v); afterPantryEdit(null); renderCat(); const ni=$("#"+k+"New"); if(ni)ni.focus();
+    showUndo(`${B.one==="tipo"?"Tipo":"Dispensa"} “${v}” aggiunt${B.one==="tipo"?"o":"a"}.`,()=>{B.set(B.get().filter(n=>n!==v));afterPantryEdit(null);renderCat();});
+  });
+  el.querySelectorAll("[data-bname]").forEach(inp=>{
+    const [k,ii]=inp.dataset.bname.split(":"), i=+ii, B=BASE[k], old=B.get()[i];
     const done=()=>{
-      const v=clean(inp.value);
-      if(v===old)return;
-      if(!v){inp.value=old;msg("Il nome non può essere vuoto: per togliere la dispensa usa Elimina.");return;}
-      if(dup(v,i)){inp.value=old;msg(`“${v}” è già nell’elenco.`);return;}
-      const moved=foods.filter(f=>f.loc===old); moved.forEach(f=>f.loc=v); locList[i]=v;
-      afterPantryEdit(`[data-locname="${locList.slice().sort((a,b)=>a.localeCompare(b,"it")).indexOf(v)}"]`);
-      showUndo(`Dispensa “${old}” rinominata “${v}”${moved.length?` per ${moved.length===1?"1 confezione":moved.length+" confezioni"}`:""}.`,()=>{
-        const j=locList.indexOf(v); if(j>=0)locList[j]=old; moved.forEach(f=>f.loc=old); afterPantryEdit(null);
+      const v=clean(inp.value); if(v===old)return;
+      if(!v){inp.value=old;msg(k,"Il nome non può essere vuoto: per toglierlo usa Elimina.");return;}
+      if(dup(B.get(),v,i)){inp.value=old;msg(k,`“${v}” è già nell’elenco.`);return;}
+      const moved=B.items(old); moved.forEach(x=>B.apply(x,v)); B.get()[i]=v;
+      afterPantryEdit(null); renderCat();
+      showUndo(`“${old}” rinominat${B.one==="tipo"?"o":"a"} “${v}”${moved.length?` (${moved.length} ${moved.length===1?"voce":"voci"})`:""}.`,()=>{
+        const j=B.get().indexOf(v); if(j>=0)B.get()[j]=old; moved.forEach(x=>B.apply(x,old)); afterPantryEdit(null); renderCat();
       });
     };
     inp.addEventListener("change",done);
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();inp.blur();}else if(e.key==="Escape"){inp.value=old;inp.blur();}});
   });
-  el.querySelectorAll("[data-locdel]").forEach(b=>b.onclick=()=>{
-    const n=locList[+b.dataset.locdel], used=foods.filter(f=>f.loc===n), live=used.filter(f=>!f.deleted).length;
+  el.querySelectorAll("[data-bdel]").forEach(b=>b.onclick=()=>{
+    const [k,ii]=b.dataset.bdel.split(":"), B=BASE[k], n=B.get()[+ii], used=B.items(n), cnt=B.use(n);
     const run=()=>{
-      locList=locList.filter(x=>x!==n); used.forEach(f=>f.loc="");
-      afterPantryEdit(null); const ni=$("#locNew"); if(ni)ni.focus();
-      showUndo(`Dispensa “${n}” eliminata${live?`: ${live===1?"1 confezione resta":live+" confezioni restano"} senza dispensa`:""}.`,()=>{locList.push(n);used.forEach(f=>f.loc=n);afterPantryEdit(null);});
+      B.set(B.get().filter(x=>x!==n)); used.forEach(x=>B.apply(x,""));
+      afterPantryEdit(null); renderCat(); const ni=$("#"+k+"New"); if(ni)ni.focus();
+      showUndo(`“${n}” eliminat${B.one==="tipo"?"o":"a"}${cnt?`: ${cnt} ${cnt===1?B.unit[0]:B.unit[1]} ${B.left}`:""}.`,()=>{B.get().push(n);used.forEach(x=>B.apply(x,n));afterPantryEdit(null);renderCat();});
     };
-    if(live)askConfirm(`Eliminare la dispensa “${n}”? ${live===1?"1 confezione resterà":live+" confezioni resteranno"} senza dispensa di appartenenza.`,"Elimina",run);
+    if(cnt)askConfirm(`Eliminare “${n}”? ${cnt} ${cnt===1?B.unit[0]+" resterà":B.unit[1]+" resteranno"} ${B.left}.`,"Elimina",run);
     else run();
   });
 }
-
 /* ---------- anagrafica alimenti: consultazione e modifica ---------- */
 let catQ="", catTipo="", catEdit=null, catLimit=60;
 // marche e linee prodotto: una marca ha N linee; la stessa linea è sempre riferita alla sua marca
@@ -2695,7 +2714,7 @@ function catForm(a){
       <label class="fld"><span class="req">Descrizione</span><input type="text" autocomplete="off" id="catDesc" value="${v("desc")}"></label>
       <label class="fld"><span>Marca</span><span class="ac"><input type="text" autocomplete="off" id="catMarca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catMarcaL" value="${v("marca")}"><ul class="sugg ac-list" id="catMarcaL" role="listbox" hidden></ul></span></label>
       <label class="fld"><span>Linea prodotto</span><span class="ac"><input type="text" autocomplete="off" id="catLinea" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catLineaL" value="${v("linea")}" placeholder="della marca indicata"><ul class="sugg ac-list" id="catLineaL" role="listbox" hidden></ul></span></label>
-      <label class="fld"><span>Tipo</span><span class="ac"><input type="text" autocomplete="off" id="catTipoIn" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catTipoL" value="${v("tipo")}"><ul class="sugg ac-list" id="catTipoL" role="listbox" hidden></ul></span></label>
+      <label class="fld"><span>Tipo</span><select id="catTipoIn"><option value="">non indicato</option>${tipoList.concat(a&&a.tipo&&!tipoList.includes(a.tipo)?[a.tipo]:[]).map(t=>`<option${a&&a.tipo===t?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
       <label class="fld"><span>Unità di vendita</span><input type="text" autocomplete="off" id="catUV" value="${v("uVend")}" placeholder="es. Confezione 500 g"></label>
       <label class="fld"><span>Grammi per UdV</span><input type="text" inputmode="decimal" autocomplete="off" id="catGV" value="${(()=>{const u=a?fullQty(a):null;return u?qtyStr(u.q):"";})()}" placeholder="es. 500"></label>
       <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="catUC" value="${v("uCons")}" placeholder="es. Porzione"></label>
@@ -2749,7 +2768,6 @@ function renderCat(){
   const F=$("#catForm"); if(F){
     attachSuggest($("#catMarca"),$("#catMarcaL"),()=>catMarche());
     attachSuggest($("#catLinea"),$("#catLineaL"),()=>catLinee($("#catMarca").value),()=>$("#catMarca").value.trim()?"Nessuna linea per questa marca: scrivine una nuova.":"Indica prima la marca.");
-    attachSuggest($("#catTipoIn"),$("#catTipoL"),()=>[...new Set(catalog.map(x=>x.tipo).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"it")));
     $("#catCancel").onclick=()=>{const k=catEdit;catEdit=null;renderCat();const b=k&&k!=="new"?$(`[data-catedit="${CSS.escape(k)}"]`):$("#catNew");if(b)b.focus();};
     F.onsubmit=e=>{e.preventDefault();catSave(edA);};
   }
@@ -2879,7 +2897,15 @@ function renderPG(G){
   if(!["all","zero"].includes(P.rem))P.rem="all";
   if(!["all","exp","soon","d7","d15"].includes(P.scad))P.scad="all";
   const locs=[...new Set(L().map(f=>f.loc||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
-  if(P.loc&&!locs.includes(P.loc==="__none"?"":P.loc))P.loc="";
+  // filtro Dispensa a scelta multipla (prima era una sola dispensa in P.loc)
+  if(!Array.isArray(P.locs))P.locs=[];
+  if(P.loc){P.locs=[P.loc==="__none"?"":P.loc];P.loc="";}
+  P.locs=P.locs.filter(l=>locs.includes(l));
+  const locCnt=new Map(); L().forEach(f=>locCnt.set(f.loc||"",(locCnt.get(f.loc||"")||0)+1));
+  // filtro Tipo alimento, a scelta multipla
+  const tipoCnt=new Map(); L().forEach(f=>tipoCnt.set(f.tipo||"",(tipoCnt.get(f.tipo||"")||0)+1));
+  const tipiP=[...tipoCnt.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  if(!Array.isArray(P.tipi))P.tipi=[]; P.tipi=P.tipi.filter(t=>tipoCnt.has(t)).slice(0,1);   // elenco a tendina: un tipo alla volta
   const marche=[...new Set(L().map(f=>f.marca||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
   if(P.marca&&!marche.includes(P.marca==="__none"?"":P.marca))P.marca="";
   const seg=(name,cur,opts)=>`<div class="opts">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${cur===v?" checked":""}><span>${l}</span></label>`).join("")}</div>`;
@@ -2895,7 +2921,8 @@ function renderPG(G){
       <fieldset class="seg"><legend>Scadenza</legend>${seg(G.px+"Scad",P.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["d7",`Entro 7 giorni (${nIn(7)})`],["d15",`Entro 15 giorni (${nIn(15)})`]])}</fieldset>
       ${info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend>${seg(G.px+"Uso",P.uso,[["all","Tutti"],["yes",`<span class="sem red" aria-hidden="true"></span>In uso`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso`]])}</fieldset>`:""}
       <fieldset class="seg"><legend>Rimanenza</legend>${seg(G.px+"Rem",P.rem,[["all","Tutti"],["zero",`Rimanenza 0 (${nZero})`]])}</fieldset>
-      ${info.hasLoc?`<label class="fld"><span>Dispensa di appartenenza</span><select id="${G.px}Loc"><option value="">Tutte</option>${locs.map(l=>`<option value="${l?esc(l):"__none"}"${P.loc===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
+      ${tipiP.length>1?`<label class="fld"><span>Tipo alimento</span><select id="${G.px}Tipo"><option value="__tutti">Tutti</option>${tipiP.map(t=>`<option value="${esc(t)}"${P.tipi[0]===t?" selected":""}>${esc(t||"senza tipo")} (${tipoCnt.get(t)})</option>`).join("")}</select></label>`:""}
+      ${info.hasLoc&&locs.length>1?`<fieldset class="chips p-locs"><legend>Dispensa di appartenenza</legend><div class="opts">${locs.map(l=>`<label><input type="checkbox" data-plocs="1" value="${esc(l)}"${P.locs.includes(l)?" checked":""}><span>${esc(l||"non indicata")}<small>${locCnt.get(l)||0}</small></span></label>`).join("")}</div></fieldset>`:""}
       ${marche.some(Boolean)?`<label class="fld"><span>Marca</span><select id="${G.px}Marca"><option value="">Tutte</option>${marche.map(l=>`<option value="${l?esc(l):"__none"}"${P.marca===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
     </div>
     <div class="p-countbar">
@@ -2907,12 +2934,13 @@ function renderPG(G){
   $("#"+G.px+"Inv").onclick=()=>inventoryPdf(G);
   wirePantryAdd(G);
   const upd=()=>{save();renderPGList(G);const c=$("#"+G.px+"Clear");if(c)c.disabled=!pvActive(P);};
-  $("#"+G.px+"Clear").onclick=()=>{Object.assign(P,{q:"",scad:"all",uso:"all",loc:"",marca:"",rem:"all"});save();renderPG(G);const q=$("#"+G.px+"Q");if(q)q.focus();};
+  $("#"+G.px+"Clear").onclick=()=>{Object.assign(P,{q:"",scad:"all",uso:"all",loc:"",locs:[],tipi:[],marca:"",rem:"all"});save();renderPG(G);const q=$("#"+G.px+"Q");if(q)q.focus();};
   $("#"+G.px+"Q").addEventListener("input",e=>{P.q=e.target.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Scad"]`).forEach(r=>r.onchange=()=>{P.scad=r.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Uso"]`).forEach(r=>r.onchange=()=>{P.uso=r.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Rem"]`).forEach(r=>r.onchange=()=>{P.rem=r.value;upd();});
-  const ls=$("#"+G.px+"Loc"); if(ls)ls.onchange=()=>{P.loc=ls.value;upd();};
+  el.querySelectorAll("[data-plocs]").forEach(c=>c.onchange=()=>{P.locs=[...el.querySelectorAll("[data-plocs]:checked")].map(x=>x.value);upd();});
+  const tsel=$("#"+G.px+"Tipo"); if(tsel)tsel.onchange=()=>{P.tipi=tsel.value==="__tutti"?[]:[tsel.value];upd();};
   const ms=$("#"+G.px+"Marca"); if(ms)ms.onchange=()=>{P.marca=ms.value;upd();};
   $("#"+G.px+"List").addEventListener("click",e=>{
     const h=e.target.closest("[data-sort]");
@@ -3238,7 +3266,7 @@ function loadPdf(){
   return pdfP;
 }
 const JSZIP_URL="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-const DB_FORMAT="giornata-alimentare", DB_SCHEMA=20;
+const DB_FORMAT="giornata-alimentare", DB_SCHEMA=21;
 let dbState={name:"",sig:"",at:""};   // file del database (OneDrive): nome e impronta dei dati all'ultimo salvataggio
 let dbMsg=null, dbBusy="", ready=false, autoErr="", autoAt="", autoT=null;
 
@@ -3305,7 +3333,11 @@ CREATE TABLE alimento(
   grassi_100g REAL, saturi_100g REAL, fibre_100g REAL, sale_100g REAL,
   manuale INTEGER NOT NULL DEFAULT 0 CHECK(manuale IN (0,1)),   -- 1 = aggiunto o modificato a mano (prevale sul file Excel)
   marca_id INTEGER REFERENCES marca(id),             -- la colonna marca resta come testo per compatibilità
-  linea_id INTEGER REFERENCES linea_prodotto(id));  -- linea prodotto della stessa marca
+  linea_id INTEGER REFERENCES linea_prodotto(id),   -- linea prodotto della stessa marca
+  tipo_id INTEGER REFERENCES tipo_alimento(id));    -- tipo dall'elenco di base; la colonna tipo resta come testo per compatibilità
+CREATE TABLE tipo_alimento(               -- Anagrafiche di Base: tipi alimento
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE COLLATE NOCASE);
 CREATE TABLE luogo(                       -- Anagrafiche di Base: dispense disponibili per gli alimenti
   id INTEGER PRIMARY KEY,
   nome TEXT NOT NULL UNIQUE COLLATE NOCASE);
@@ -3412,11 +3444,14 @@ function buildDatabase(SQL){
     const mst=db.prepare("INSERT INTO marca (id,nome) VALUES (?,?)"), lst=db.prepare("INSERT INTO linea_prodotto (id,marca_id,nome) VALUES (?,?,?)");
     const marcaId=m=>{const x=(m||"").trim();if(!x)return null;const k=norm(x);if(!mId.has(k)){mId.set(k,mId.size+1);mst.run([mId.size,x]);}return mId.get(k);};
     const lineaId=(m,l)=>{const mi=marcaId(m),x=(l||"").trim();if(!mi||!x)return null;const k=mi+"|"+norm(x);if(!lId.has(k)){lId.set(k,lId.size+1);lst.run([lId.size,mi,x]);}return lId.get(k);};
-    const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")},manuale,marca_id,linea_id) VALUES (${Array(20).fill("?").join(",")})`);
+    const tId=new Map(), tst=db.prepare("INSERT INTO tipo_alimento (id,nome) VALUES (?,?)");
+    tipoList.forEach(n=>{if(!tId.has(norm(n))){const id=tId.size+1;tId.set(norm(n),id);tst.run([id,n]);}}); tst.free();
+    const tipoId=t=>t?(tId.get(norm(t))??null):null;
+    const ast=db.prepare(`INSERT INTO alimento (id,chiave,barcode,descrizione,marca,tipo,unita_vendita,unita_consumo,grammi_unita,${NCOLS.join(",")},manuale,marca_id,linea_id,tipo_id) VALUES (${Array(21).fill("?").join(",")})`);
     catalog.forEach(f=>{
       if(aId.has(f.key))return;
       const id=aId.size+1; aId.set(f.key,id);
-      ast.run([id,f.key,nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,...NKEYS.map(k=>+f.n[k]||0),f.manual?1:0,marcaId(f.marca),lineaId(f.marca,f.linea)]);
+      ast.run([id,f.key,nz(f.bc),f.desc,nz(f.marca),nz(f.tipo),nz(f.uVend),nz(f.uCons),f.gCons>0?f.gCons:null,...NKEYS.map(k=>+f.n[k]||0),f.manual?1:0,marcaId(f.marca),lineaId(f.marca,f.linea),tipoId(f.tipo)]);
     });
     ast.free(); mst.free(); lst.free();
     const oId=new Map(), ost=db.prepare("INSERT INTO luogo (id,nome) VALUES (?,?)");
@@ -3469,9 +3504,10 @@ function readDatabase(SQL,bytes){
     const nOf=r=>{const n={};NKEYS.forEach((k,i)=>n[k]=+r[NCOLS[i]]||0);return n;};
     const aRows=q("SELECT * FROM alimento"), aById=new Map();
     let linee=new Map(); try{q("SELECT id,nome FROM linea_prodotto").forEach(r=>linee.set(r.id,r.nome));}catch(e){/* schema precedente al 18 */}
+    const tipi=new Map(); try{q("SELECT id,nome FROM tipo_alimento ORDER BY nome").forEach(r=>tipi.set(r.id,r.nome));}catch(e){/* schema precedente al 21 */}
     const cat=aRows.map(r=>{
       const f={id:"a_"+r.chiave,src:"ana",key:r.chiave,bc:r.barcode||"",desc:r.descrizione,uVend:r.unita_vendita||"",n:nOf(r),scad:"",
-        marca:r.marca||"",linea:r.linea_id!=null&&linee.has(r.linea_id)?linee.get(r.linea_id):"",tipo:r.tipo||"",uCons:r.unita_consumo||"",gCons:+r.grammi_unita||0,override:false,nativeU:r.unita_consumo||"",nativeG:+r.grammi_unita||0,inUso:false,loc:"",...(r.manuale===1?{manual:true}:{})};
+        marca:r.marca||"",linea:r.linea_id!=null&&linee.has(r.linea_id)?linee.get(r.linea_id):"",tipo:r.tipo_id!=null&&tipi.has(r.tipo_id)?tipi.get(r.tipo_id):(r.tipo||""),uCons:r.unita_consumo||"",gCons:+r.grammi_unita||0,override:false,nativeU:r.unita_consumo||"",nativeG:+r.grammi_unita||0,inUso:false,loc:"",...(r.manuale===1?{manual:true}:{})};
       aById.set(r.id,f); return f;
     });
     labelCatalog(cat);
@@ -3521,7 +3557,7 @@ function readDatabase(SQL,bytes){
     let pr={};
     try{const r=q("SELECT * FROM profilo WHERE id=1")[0];if(r){const m={sesso:"sesso",eta:"eta",alt:"altezza_cm",peso:"peso_kg",kcal:"kcal_obiettivo",pp:"proteine_pct",pc:"carboidrati_pct",pf:"grassi_pct",zMax:"zuccheri_max_g",sMax:"sale_max_g",fMin:"fibre_min_g",schema:"schema_dietetico",schemaKg:"schema_su_peso",schemaF:"fattore_schema",gc:"carboidrati_g",gp:"proteine_g",gf:"grassi_g",goalKg:"obiettivi_per_kg",lp:"limite_proteine_g",lf:"limite_grassi_g",bdo:"bici_durata_obiettivo_min",bde:"bici_durata_effettiva_min",bpo:"bici_potenza_obiettivo_w",bpe:"bici_potenza_effettiva_w",fMan:"fattore_manuale",ftp:"ftp_w"};
       Object.entries(m).forEach(([k,c])=>{if(r[c]!=null&&r[c]!=="")pr[k]=k==="sesso"||k==="schema"?String(r[c]):+r[c];});}}catch(e){}
-    return {prof:pr,cat,pan,luoghi:[...luoghi.values()],newSnaps,slots,arch,trd,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
+    return {prof:pr,cat,pan,luoghi:[...luoghi.values()],tipi:[...tipi.values()],newSnaps,slots,arch,trd,info:js("info"),map:js("mappatura"),sess:js("sessione"),file:js("file"),salvato:meta.salvato||"",
       nAli:cat.length,nDis:pan.length,nSaved:arch.length};
   }finally{db.close();}
 }
@@ -3535,6 +3571,7 @@ function applyDb(r){
   catalog=r.cat; foods=r.pan; snaps=r.newSnaps;
   info=Object.assign({file:"",anaSheet:"",disSheet:"",anaCount:r.nAli,disCount:r.nDis,unmatched:[]},r.info||{});
   locList=Array.isArray(r.luoghi)?r.luoghi.slice():[]; syncLocList();
+  tipoList=Array.isArray(r.tipi)?r.tipi.slice():[]; syncTipoList();
   mapping=validMapping(r.map)?r.map:null;
   days=[r.slots[0]||newDayObj(""),r.slots[1]||newDayObj("")]; archive=r.arch; trDay=r.trd||newTrDay();
   // effettivo del fattore: dalla 7.2 viene dal box Allenamento; i valori scritti prima nei parametri passano lì
@@ -4201,7 +4238,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="11.0.0", APP_DATE="2026-12-17T18:50";
+const APP_VERSION="12.0.0", APP_DATE="2026-12-17T19:25";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

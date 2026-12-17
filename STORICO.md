@@ -1,8 +1,8 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 17 dicembre 2026 · versione corrente 11.0.0
+Aggiornato al 17 dicembre 2026 · versione corrente 12.0.0
 
-KCalc è alla versione 11.0.0 (17 dicembre 2026): 76 versioni numerate in otto giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 12.0.0 (17 dicembre 2026): 77 versioni numerate in otto giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
@@ -16,10 +16,11 @@ Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINOR
 
 Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
 
-## Versioni 2.7–11.0.0 (8–17 dicembre 2026)
+## Versioni 2.7–12.0.0 (8–17 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 12.0.0 | 17 dic, 19:25 | **Maggiore** (database allo schema 21). **Tipi alimento** nelle Anagrafiche di Base: elenco modificabile (aggiungi, rinomina, elimina, con Annulla), popolato dall’Anagrafica alimenti e dai caricamenti Excel; nel modulo dell’Anagrafica alimenti il Tipo si sceglie da questo elenco (tabella `tipo_alimento`, `alimento.tipo_id`). Filtri di Dispensa e Integratori: **Dispensa di appartenenza** a scelta multipla e nuovo **Tipo alimento** a elenco; valgono anche per la Stampa inventario. |
 | 11.0.0 | 17 dic, 18:50 | **Maggiore** (database allo schema 20). **Anagrafiche di Base**: nuovo box comprimibile in fondo alle Anagrafiche con l’elenco modificabile delle Dispense (aggiungi, rinomina, elimina, con Annulla); la dispensa di appartenenza di ogni articolo si sceglie solo da questo elenco (tabella `luogo`, `dispensa.luogo_id`). **Stampa inventario** di Dispensa e Integratori: PDF A4 orizzontale con Dispensa, Marca, Alimento, Scadenza, In uso, N. UdV, Rimanenza e due colonne vuote per la verifica, ordinato per dispensa, marca e alimento, con i filtri attivi. Tabella della dispensa sempre raggruppata (tolto “Conteggia Alimenti / Mostra righe singole”) con **Num modificabile** (confezioni in più o nei Cancellati), **giorni alla scadenza** accanto alla data, colonna **Dispensa** dopo UdC con menu a tendina; tolto il sommario sopra la tabella. Pagina Anagrafiche: **Espandi tutti / Comprimi tutti**. |
 | 10.0.1 | 17 dic, 16:00 | Patch (database invariato, schema 19). Scheda Allenamento ed Obiettivi: **Espandi tutti / Comprimi tutti** in testa alla pagina, su tutti i box della scheda. Le voci **Allenamento Pre-In / Post** usate nelle due giornate si aggiornano quando cambi il pasto corrispondente e spariscono se lo svuoti; le giornate salvate con nome conservano i valori del salvataggio. **Aggiorna Dispensa**, dopo la conferma, aggiorna la dispensa e svuota la giornata, con un solo Annulla. **Aggiungi qui** apre il box di ricerca e aggiunta alimenti se era compresso. **Pulisci** nel box Allenamento svuota anche durata e potenza media, con Annulla. Fattore correttivo: Svuota obiettivi sulla riga Obiettivo; **Usa il calcolato** diventa un interruttore sulla riga Utilizzato (acceso = calcolato, spento = ×1), tolti il pulsante ×1 e l’etichetta ×N. Target Nutrizionali: **Applica** subito dopo il nome dello schema. |
 | 10.0.0 | 16 dic, 12:50 | **Maggiore** (riorganizzazione dell'interfaccia; database invariato, schema 19). Il **Totale della giornata** si sposta in fondo alla pagina, dopo i pasti e separato dallo Spuntino serale da uno spazio; Espandi tutti / Comprimi tutti agiscono anche sul suo box. In **Target Nutrizionali** i pulsanti Applica passano nella prima colonna della griglia. I box **Dati fisici** e **Allenamento** diventano comprimibili, con un riepilogo su una riga da chiusi (dati fisici: sesso, età, altezza, peso, FTP, metabolismo basale, IMC, W/kg; allenamento: durata, potenza media, CHO Pre-In g/h, blocchi della struttura). |
@@ -126,10 +127,11 @@ La base dell'app è nata in questa fase, senza numero di versione. Le funzioni, 
 
 ## Schema del database SQLite
 
-Lo schema attuale è il 20. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
+Lo schema attuale è il 21. I database salvati con uno schema precedente si aprono senza conversioni: le colonne nuove partono vuote.
 
 | Schema | Versione app | Modifiche |
 | --- | --- | --- |
+| 21 | 12.0.0 | Nuova tabella `tipo_alimento` (Anagrafiche di Base: tipi con nome univoco) e `alimento.tipo_id`; la colonna `alimento.tipo` resta come testo per compatibilità. I database precedenti si aprono e i tipi entrano nell'elenco. |
 | 20 | 11.0.0 | Nuova tabella `luogo` (Anagrafiche di Base: dispense con nome univoco); `dispensa.luogo_id` sostituisce il testo `dispensa.collocazione`; `v_dispensa` espone `dispensa_appartenenza`. I database precedenti si aprono e le dispense scritte entrano nell'elenco. |
 | 19 | 9.0.0 | `profilo.ftp_w` (FTP, potenza di soglia in W) e `giornata.struttura_allenamento` (struttura testuale dell'allenamento schedulato, anche ricavata da file .FIT). |
 | 18 | 8.0.0 | Nuove tabelle `marca` (nome univoco) e `linea_prodotto` (N linee per marca, univoche per marca); in `alimento` le colonne `marca_id` e `linea_id` (la colonna testuale `marca` resta per compatibilità); `v_dispensa` espone `linea_prodotto`. |
