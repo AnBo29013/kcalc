@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **10.0.1** (17 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **11.0.0** (17 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -18,7 +18,9 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
 - **Alimenti dalla dispensa, dagli integratori o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento; pulsanti di scelta rapida per Olio EVO, Verdura e Polline.
 - **Quantità in grammi o in unità di consumo** (porzione, fetta, tazza…), anche decimali.
 - **Gestione della dispensa**:
-  - griglia ordinabile con scadenze evidenziate e conteggio delle confezioni (Num, Tot);
+  - griglia ordinabile, raggruppata per alimento, scadenza e dispensa, con scadenze evidenziate, giorni alla scadenza e numero di confezioni (Num) modificabile;
+  - dispensa di appartenenza scelta dall'elenco delle **Anagrafiche di Base**, dove le dispense si aggiungono, rinominano ed eliminano;
+  - **Stampa inventario** in PDF con due colonne vuote per riportare UdV e rimanenza verificate;
   - rimanenza in grammi, che **Aggiorna Dispensa** scala in base a quanto consumato nella giornata;
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.
   - le voci dei pasti che usano un articolo eliminato restano in rosso, con DELETED e quantità 0.
@@ -92,7 +94,7 @@ KCalc legge un file `.xlsx` con due fogli, più un terzo facoltativo per gli int
   - Su iPhone, il salvataggio apre il menu Condividi, da cui scegli **Salva in File**.
   - Sugli altri browser il file viene scaricato.
 
-Lo schema del database (versione 19) ha le tabelle `meta`, `profilo`, `pasto`, `marca`, `linea_prodotto`, `alimento`, `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
+Lo schema del database (versione 20) ha le tabelle `meta`, `profilo`, `pasto`, `marca`, `linea_prodotto`, `alimento`, `luogo` (le dispense), `dispensa`, `giornata` e `voce`, più viste pronte per le interrogazioni: `v_dispensa`, `v_voce`, `v_totale_pasto` e `v_totale_giornata`. Il file si apre con qualsiasi client SQLite, come DB Browser for SQLite o DBeaver.
 
 ## Sincronizzazione con OneDrive
 
