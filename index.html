@@ -410,6 +410,22 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .padd-prev{margin:10px 0 8px;font-size:14px;color:var(--ink-2)}
 .padd-prev.ok{color:var(--ink)}
 .padd-act{display:flex;gap:8px;flex-wrap:wrap}
+.p-grid tr.p-editrow>td{padding:6px 8px 10px;background:var(--surface-2);text-align:left;white-space:normal}
+.p-edit{margin:0;position:sticky;left:0;max-width:min(860px,calc(100vw - 60px))}
+.p-edit .padd-grid input,.p-edit .padd-grid select{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:38px}
+.p-edit-h{margin:0 0 10px;font-size:14px}
+.bulk-grid{margin:8px 0 4px;max-height:420px}
+.bulk-grid td{vertical-align:middle}
+.p-grid.bulk-grid .b-bc{width:160px;text-align:left}
+.p-grid.bulk-grid .b-scad{width:120px;text-align:left}
+input.d-in.d-bad{border-color:var(--danger)!important;box-shadow:inset 0 0 0 1px var(--danger)}
+.p-grid.bulk-grid .b-n{width:52px}
+.p-grid.bulk-grid .b-loc{width:130px;text-align:left}
+.bulk-grid .b-name{min-width:200px;font-size:13.5px}
+.bulk-grid .b-name.bad{color:var(--danger)}
+.bulk-grid .b-name .btn,.padd-prev .btn{margin-left:6px;color:var(--ink)}
+.bulk-grid tr.b-err td{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.bulk-grid .b-msg{display:block;color:var(--danger);font-weight:600;font-size:12.5px;margin-top:2px}
 .p-countbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}
 .p-countbar .p-count{margin:0;flex:1 1 280px}
 .p-grid td.cnt{font-weight:700}
@@ -955,6 +971,16 @@ function parseDate(v){
   return "";
 }
 const showDate=iso=>iso?iso.split("-").reverse().join("/"):"";
+// campo data scritto a mano: gg/mm/aaaa o g/m/aa (anche con . o -); all'uscita si riscrive come gg/mm/aaaa
+const DATE_PH="gg/mm/aaaa";
+const dateOk=v=>!String(v||"").trim()||!!parseDate(String(v).trim());
+function tidyDate(inp){
+  const v=inp.value.trim(), d=v?parseDate(v):"";
+  if(d)inp.value=showDate(d);
+  const bad=!!v&&!d; inp.classList.toggle("d-bad",bad); if(bad)inp.setAttribute("aria-invalid","true"); else inp.removeAttribute("aria-invalid");
+  return bad?null:d;
+}
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("d-in"))tidyDate(t);},true);
 // stato d’uso: sì, s, x, 1, vero, yes, true, aperto valgono come “in uso”
 function yes(v){
   if(v===true)return true;
@@ -2656,6 +2682,21 @@ function renderBase(){
 }
 /* ---------- anagrafica alimenti: consultazione e modifica ---------- */
 let catQ="", catTipo="", catEdit=null, catLimit=60;
+// nuovo alimento aperto dal caricamento della dispensa: codice precompilato e ritorno al punto di partenza
+let catPrefill="", catReturn=null;
+function openCatNew(bc,ret){
+  catEdit="new"; catPrefill=bcDisplay(bc); catReturn=ret||null; collapsed.__cat=false; save(); renderCat();
+  const d=$("#catDesc"); if(d){d.focus({preventScroll:true});d.scrollIntoView({block:"center",behavior:"smooth"});}
+}
+function catBack(){
+  const r=catReturn; catReturn=null; catPrefill=""; if(!r)return;
+  if(r.px&&r.row!=null){const el=$(`#${r.px}Bulk [data-brow="${r.row}"] .b-scad`)||$(`#${r.px}Bulk [data-brow="${r.row}"] .b-bc`);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"});}}
+  else if(r.sel){
+    (r.keep||[]).forEach(([s,v])=>{const x=$(s);if(x)x.value=v;});   // valori già scritti nel modulo di aggiunta
+    const el=$(r.sel);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"});el.dispatchEvent(new Event("input",{bubbles:true}));}
+  }
+}
+const catNewBtn=(attr,bc)=>`<button class="btn small" type="button" ${attr} title="Apre l’Anagrafica alimenti con il codice ${esc(bcDisplay(bc))} già scritto">Aggiungi all’anagrafica</button>`;
 // marche e linee prodotto: una marca ha N linee; la stessa linea è sempre riferita alla sua marca
 const catMarche=()=>{const m=new Map();catalog.forEach(a=>{const x=(a.marca||"").trim();if(x&&!m.has(norm(x)))m.set(norm(x),x);});return [...m.values()].sort((x,y)=>x.localeCompare(y,"it"));};
 const catLinee=marca=>{const k=norm((marca||"").trim()),m=new Map();if(!k)return [];catalog.forEach(a=>{if(norm((a.marca||"").trim())===k&&a.linea){const l=a.linea.trim();if(!m.has(norm(l)))m.set(norm(l),l);}});return [...m.values()].sort((x,y)=>x.localeCompare(y,"it"));};
@@ -2704,7 +2745,7 @@ function attachSuggest(inp,ul,getList,emptyMsg){
   ul.addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)pick(items[+li.dataset.i]);});
 }
 function catForm(a){
-  const v=(k,d)=>a&&a[k]!=null&&a[k]!==""?esc(String(a[k])):(d||"");
+  const v=(k,d)=>a&&a[k]!=null&&a[k]!==""?esc(String(a[k])):(!a&&k==="bc"&&catPrefill?esc(catPrefill):(d||""));
   const nv=k=>a&&a.n&&a.n[k]?qtyStr(a.n[k]):"";
   const used=a?catUse(a):{pan:0,meals:0}, lockBc=!!a&&(used.pan>0||used.meals>0);
   return `<form class="padd cat-form" id="catForm" novalidate aria-label="${a?"Modifica":"Nuovo"} alimento">
@@ -2768,7 +2809,7 @@ function renderCat(){
   const F=$("#catForm"); if(F){
     attachSuggest($("#catMarca"),$("#catMarcaL"),()=>catMarche());
     attachSuggest($("#catLinea"),$("#catLineaL"),()=>catLinee($("#catMarca").value),()=>$("#catMarca").value.trim()?"Nessuna linea per questa marca: scrivine una nuova.":"Indica prima la marca.");
-    $("#catCancel").onclick=()=>{const k=catEdit;catEdit=null;renderCat();const b=k&&k!=="new"?$(`[data-catedit="${CSS.escape(k)}"]`):$("#catNew");if(b)b.focus();};
+    $("#catCancel").onclick=()=>{const k=catEdit;catEdit=null;renderCat();if(catReturn){catBack();return;}catPrefill="";const b=k&&k!=="new"?$(`[data-catedit="${CSS.escape(k)}"]`):$("#catNew");if(b)b.focus();};
     F.onsubmit=e=>{e.preventDefault();catSave(edA);};
   }
 }
@@ -2799,7 +2840,7 @@ function catSave(a){
     if(catalog.some(x=>x.key===key))return bad("#catBc",bcRaw?"Esiste già un alimento con questo codice a barre.":"Esiste già un alimento senza codice con la stessa descrizione e marca.");
     const na={id:"a_"+key,src:"ana",key,...vals,scad:"",override:false,nativeU:vals.uCons,nativeG:vals.gCons,inUso:false,loc:"",manual:true};
     catalog.push(na); labelCatalog(catalog); catEdit=null; catQ=""; 
-    afterCatEdit(); showUndo(`“${desc}” aggiunto all’anagrafica.`,()=>{catalog=catalog.filter(x=>x!==na);labelCatalog(catalog);afterCatEdit();});
+    afterCatEdit(); catBack(); showUndo(`“${desc}” aggiunto all’anagrafica.`,()=>{catalog=catalog.filter(x=>x!==na);labelCatalog(catalog);afterCatEdit();});
     return;
   }
   if(key!==a.key){
@@ -2834,11 +2875,12 @@ function catDelete(key){
 function afterCatEdit(){save();renderPantry();renderSource();renderFilters();curMeals().forEach(renderMeal);renderDay();}
 const addPOpen={};   // modulo “Aggiungi alimento” aperto per sezione
 function pantryAddForm(G){
-  if(!addPOpen[G.id])return `<div class="padd-bar"><button class="btn small" type="button" id="${G.px}AddOpen" aria-expanded="false">+ Aggiungi alimento</button></div>`;
+  const bulkBtn=`<button class="btn small" type="button" id="${G.px}BulkOpen" aria-expanded="${bulkOpen[G.id]?"true":"false"}">${bulkOpen[G.id]?"Chiudi caricamento massivo":"+ Caricamento massivo"}</button>`;
+  if(!addPOpen[G.id])return `<div class="padd-bar"><button class="btn small" type="button" id="${G.px}AddOpen" aria-expanded="false">+ Aggiungi alimento</button> ${bulkBtn}</div>${bulkForm(G)}`;
   return `<form class="padd" id="${G.px}AddForm" novalidate aria-label="Aggiungi alimento: ${esc(G.title)}">
     <div class="padd-grid">
       <label class="fld"><span class="req">Codice a barre</span><input type="text" inputmode="numeric" autocomplete="off" id="${G.px}AddBc" placeholder="es. 8076809513753"></label>
-      <label class="fld"><span>Data di scadenza</span><input type="date" id="${G.px}AddScad"></label>
+      <label class="fld"><span>Data di scadenza</span><input type="text" class="d-in" autocomplete="off" id="${G.px}AddScad" placeholder="${DATE_PH}" title="gg/mm/aaaa o g/m/aa"></label>
       <label class="fld"><span class="req">Numero di UdV</span><input type="number" min="1" max="99" step="1" id="${G.px}AddN" value="1"></label>
       <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="${G.px}AddU" placeholder="dall’anagrafica"></label>
       <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="${G.px}AddG" placeholder="dall’anagrafica"></label>
@@ -2849,9 +2891,119 @@ function pantryAddForm(G){
       <button class="btn small primary" type="submit">Aggiungi a ${G.id==="integ"?"Integratori":"Dispensa"}</button>
       <button class="btn small ghost" type="button" id="${G.px}AddClose">Chiudi</button>
     </div>
+  </form><div class="padd-bar">${bulkBtn}</div>${bulkForm(G)}`;
+}
+/* ---------- caricamento massivo: righe con codice a barre, scadenza e numero di UdV ---------- */
+const bulkOpen={}, bulkRows={}, bulkMsg={};
+const bulkNew=()=>({bc:"",scad:"",n:"1",loc:""});
+function bulkForm(G){
+  if(!bulkOpen[G.id])return "";
+  const rows=bulkRows[G.id]||(bulkRows[G.id]=[bulkNew(),bulkNew(),bulkNew()]);
+  const name=r=>{const k=bcKey(r.bc);const a=k?catalog.find(x=>x.key===k):null;return !r.bc.trim()?"":a?`${a.desc}${a.marca?" · "+a.marca:""}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";};
+  const M=bulkMsg[G.id];
+  return `<form class="padd bulk" id="${G.px}Bulk" novalidate aria-label="Caricamento massivo: ${esc(G.title)}">
+    <p class="pf-note">Una riga per alimento: codice a barre, data di scadenza (facoltativa), numero di unità di vendita e dispensa di appartenenza (facoltativa, dall’elenco delle Anagrafiche di Base). Puoi incollare più righe copiate da Excel nel primo campo, con le colonne nello stesso ordine; con un lettore di codici a barre, Invio dal codice passa alla scadenza e Invio dalla scadenza al codice della riga successiva (UdV e dispensa restano quelle della riga, modificabili).</p>
+    <div class="p-grid bulk-grid"><table><thead><tr><th scope="col" class="num">#</th><th scope="col">Codice a barre</th><th scope="col">Data di scadenza</th><th scope="col" class="num">N. UdV</th><th scope="col">Dispensa</th><th scope="col">Alimento (dall’anagrafica)</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>
+      ${rows.map((r,i)=>{const nm=name(r), err=r.err||"";return `<tr class="${err?"b-err":""}" data-brow="${i}">
+        <td class="num muted">${i+1}</td>
+        <td><input type="text" inputmode="numeric" autocomplete="off" class="pv-g b-bc" data-bf="bc" value="${esc(r.bc)}" aria-label="Riga ${i+1}: codice a barre"${err?` aria-invalid="true"`:""}></td>
+        <td><input type="text" class="pv-g b-scad d-in" autocomplete="off" data-bf="scad" value="${esc(r.scad)}" placeholder="${DATE_PH}" aria-label="Riga ${i+1}: data di scadenza (gg/mm/aaaa)"></td>
+        <td class="num"><input type="text" inputmode="numeric" autocomplete="off" class="pv-g b-n" data-bf="n" value="${esc(r.n)}" aria-label="Riga ${i+1}: numero di unità di vendita"></td>
+        <td><select class="pv-g b-loc" data-bf="loc" aria-label="Riga ${i+1}: dispensa di appartenenza"><option value="">–</option>${locList.map(n=>`<option${n===r.loc?" selected":""}>${esc(n)}</option>`).join("")}${r.loc&&!locList.includes(r.loc)?`<option selected value="${esc(r.loc)}">${esc(r.loc)} (non in elenco)</option>`:""}</select></td>
+        <td class="b-name${nm==="non presente nell’anagrafica"?" bad":""}" aria-live="polite">${esc(nm)}${nm==="non presente nell’anagrafica"?" "+catNewBtn(`data-bnewcat="${i}"`,r.bc):""}${err?`<span class="b-msg">${esc(err)}</span>`:""}</td>
+        <td><button class="btn small ghost" type="button" data-bdelrow="${i}" aria-label="Togli la riga ${i+1}">×</button></td></tr>`;}).join("")}
+    </tbody></table></div>
+    ${M?`<p class="padd-prev${M.err?" msg-err":" ok"}" role="status">${esc(M.text)}</p>`:""}
+    <div class="padd-act">
+      <button class="btn small" type="button" id="${G.px}BulkAdd">+ Riga</button>
+      <button class="btn small primary" type="submit" title="Verifica tutte le righe e, se sono corrette, carica le confezioni">Carica Alimenti</button>
+      <button class="btn small ghost" type="button" id="${G.px}BulkClear">Svuota elenco</button>
+    </div>
   </form>`;
 }
+function wireBulk(G){
+  const ob=$("#"+G.px+"BulkOpen");
+  if(ob)ob.onclick=()=>{bulkOpen[G.id]=!bulkOpen[G.id];bulkMsg[G.id]=null;renderPG(G);const f=bulkOpen[G.id]?$(`#${G.px}Bulk .b-bc`):$("#"+G.px+"BulkOpen");if(f)f.focus();};
+  const F=$("#"+G.px+"Bulk"); if(!F)return;
+  const rows=bulkRows[G.id];
+  const redraw=sel=>{renderPG(G);const el=sel&&$(`#${G.px}Bulk ${sel}`);if(el)el.focus();};
+  F.addEventListener("change",e=>{const t=e.target,tr=t.closest("[data-brow]");if(tr&&t.dataset.bf==="loc"){rows[+tr.dataset.brow].loc=t.value;delete rows[+tr.dataset.brow].err;}});
+  F.addEventListener("input",e=>{
+    const t=e.target, tr=t.closest("[data-brow]"); if(!tr||!t.dataset.bf)return;
+    const r=rows[+tr.dataset.brow]; r[t.dataset.bf]=t.value; delete r.err;
+    if(t.dataset.bf==="bc"){   // nome dall'anagrafica mentre si scrive
+      const k=bcKey(t.value), a=k?catalog.find(x=>x.key===k):null, td=tr.querySelector(".b-name");
+      td.textContent=!t.value.trim()?"":a?`${a.desc}${a.marca?" · "+a.marca:""}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";
+      if(t.value.trim()&&!a)td.insertAdjacentHTML("beforeend"," "+catNewBtn(`data-bnewcat="${tr.dataset.brow}"`,t.value));
+      td.classList.toggle("bad",!!t.value.trim()&&!a); tr.classList.remove("b-err"); t.removeAttribute("aria-invalid");
+    }
+  });
+  // incolla da Excel: righe separate da a capo, colonne da tabulazione o punto e virgola
+  F.addEventListener("paste",e=>{
+    const t=e.target; if(!t.classList.contains("b-bc"))return;
+    const txt=(e.clipboardData||window.clipboardData).getData("text"); if(!/[\n\t;]/.test(txt.trim()))return;
+    e.preventDefault();
+    const at=+t.closest("[data-brow]").dataset.brow;
+    const lines=txt.replace(/\r/g,"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.split(/\t|;/).map(x=>x.trim()));
+    lines.forEach((c,j)=>{
+      const i=at+j; if(!rows[i])rows[i]=bulkNew();
+      rows[i].bc=c[0]||""; const d=c[1]?parseDate(/^\d+(\.\d+)?$/.test(c[1])?+c[1]:c[1]):""; rows[i].scad=d?showDate(d):(c[1]||""); rows[i].n=c[2]?c[2]:"1";
+      const lc=(c[3]||"").trim(), lm=lc?locList.find(n=>norm(n)===norm(lc)):""; rows[i].loc=lm||lc;
+      if(c[1]&&!d)rows[i].err=`Data “${c[1]}” non riconosciuta.`; else if(lc&&!lm)rows[i].err=`Dispensa “${lc}” non presente nelle Anagrafiche di Base.`; else delete rows[i].err;
+    });
+    bulkMsg[G.id]={text:`${lines.length===1?"1 riga incollata":lines.length+" righe incollate"}.`};
+    redraw(`[data-brow="${Math.min(at+lines.length,rows.length-1)}"] .b-bc`);
+  });
+  F.addEventListener("keydown",e=>{
+    if(e.key!=="Enter")return; const t=e.target, tr=t.closest("[data-brow]"); if(!tr)return;
+    e.preventDefault(); const i=+tr.dataset.brow;
+    if(t.dataset.bf==="bc"){const n=tr.querySelector(".b-scad");if(n)n.focus();}
+    else if(t.dataset.bf==="scad"){   // lettore: dopo la scadenza si passa al codice a barre della riga successiva
+      tidyDate(t); rows[i].scad=t.value;
+      if(i===rows.length-1){rows.push(bulkNew());redraw(`[data-brow="${i+1}"] .b-bc`);}
+      else{const n=$(`#${G.px}Bulk [data-brow="${i+1}"] .b-bc`);if(n)n.focus();}
+    }
+    else if(t.dataset.bf==="n"){const n=tr.querySelector(".b-loc");if(n)n.focus();}
+    else{if(i===rows.length-1){rows.push(bulkNew());redraw(`[data-brow="${i+1}"] .b-bc`);}else{const n=$(`#${G.px}Bulk [data-brow="${i+1}"] .b-bc`);if(n)n.focus();}}
+  });
+  F.addEventListener("click",e=>{const b=e.target.closest("[data-bnewcat]");if(!b)return;const i=+b.dataset.bnewcat;openCatNew(rows[i].bc,{px:G.px,row:i});});
+  F.querySelectorAll("[data-bdelrow]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bdelrow;rows.splice(i,1);if(!rows.length)rows.push(bulkNew());bulkMsg[G.id]=null;redraw(`[data-brow="${Math.min(i,rows.length-1)}"] .b-bc`);});
+  $("#"+G.px+"BulkAdd").onclick=()=>{rows.push(bulkNew());redraw(`[data-brow="${rows.length-1}"] .b-bc`);};
+  $("#"+G.px+"BulkClear").onclick=()=>{bulkRows[G.id]=[bulkNew(),bulkNew(),bulkNew()];bulkMsg[G.id]=null;redraw(`[data-brow="0"] .b-bc`);};
+  F.onsubmit=e=>{
+    e.preventDefault();
+    // verifica: le righe vuote si ignorano; codice nell'anagrafica, data valida, UdV da 1 a 99
+    const todo=[]; let bad=0, first=-1;
+    rows.forEach((r,i)=>{
+      delete r.err;
+      if(!r.bc.trim()&&!r.scad&&(!r.n.trim()||r.n.trim()==="1"))return;
+      const k=bcKey(r.bc), a=k?catalog.find(x=>x.key===k):null, n=Math.round(num(r.n));
+      if(!r.bc.trim())r.err="Manca il codice a barre.";
+      else if(!a)r.err="Codice a barre non presente nell’anagrafica alimenti.";
+      else if(!(n>=1&&n<=99&&/^\s*\d+\s*$/.test(r.n)))r.err="Il numero di unità di vendita va da 1 a 99.";
+      else if(!dateOk(r.scad))r.err=`Data di scadenza “${r.scad.trim()}” non valida: scrivi gg/mm/aaaa o g/m/aa.`;
+      else if(r.loc&&!locList.includes(r.loc))r.err=`Dispensa “${r.loc}” non presente nelle Anagrafiche di Base: aggiungila lì o scegline una dall’elenco.`;
+      if(r.err){bad++;if(first<0)first=i;}else{if(r.scad.trim())r.scad=showDate(parseDate(r.scad.trim()));todo.push({a,n,scad:r.scad.trim()?parseDate(r.scad.trim()):"",loc:r.loc||""});}
+    });
+    if(bad){bulkMsg[G.id]={err:true,text:`${bad===1?"1 riga da correggere":bad+" righe da correggere"}: niente è stato caricato.`};redraw(`[data-brow="${first}"] .b-bc`);return;}
+    if(!todo.length){bulkMsg[G.id]={err:true,text:"Nessuna riga da caricare."};redraw(`[data-brow="0"] .b-bc`);return;}
+    const tot=todo.reduce((x,t)=>x+t.n,0);
+    askConfirm(`Caricare in ${G.title} ${tot===1?"1 confezione":tot+" confezioni"} da ${todo.length===1?"1 riga":todo.length+" righe"}?`,"Carica",()=>{
+      const stamp=Date.now().toString(36), made=[];
+      todo.forEach((t,j)=>{const a=t.a;for(let i=0;i<t.n;i++)made.push({id:(G.id==="integ"?"im":"pm")+stamp+"_"+j+"_"+i+"_"+a.key,src:"dis",...(G.id==="integ"?{int:true}:{}),
+        key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad:t.scad,marca:a.marca,linea:a.linea||"",tipo:a.tipo,
+        uCons:a.uCons,gCons:a.gCons,override:false,nativeU:a.uCons,nativeG:a.gCons,inUso:false,loc:t.loc,manual:true});});
+      foods.push(...made); labelPantry(foods);
+      const keep=rows.map(r=>({...r}));
+      bulkRows[G.id]=[bulkNew(),bulkNew(),bulkNew()];
+      bulkMsg[G.id]={text:`Caricate ${tot===1?"1 confezione":tot+" confezioni"} da ${todo.length===1?"1 riga":todo.length+" righe"}.`};
+      afterPantryEdit(null); const f=$(`#${G.px}Bulk .b-bc`); if(f)f.focus();
+      showUndo(`${tot===1?"1 confezione caricata":tot+" confezioni caricate"} in ${G.title}.`,()=>{foods=foods.filter(f=>!made.includes(f));bulkRows[G.id]=keep;bulkMsg[G.id]=null;afterPantryEdit(null);});
+    });
+  };
+}
 function wirePantryAdd(G){
+  wireBulk(G);
   const op=$("#"+G.px+"AddOpen");
   if(op){op.onclick=()=>{addPOpen[G.id]=true;renderPG(G);const b=$("#"+G.px+"AddBc");if(b)b.focus();};return;}
   const F=$("#"+G.px+"AddForm"); if(!F)return;
@@ -2860,7 +3012,8 @@ function wirePantryAdd(G){
   const show=()=>{
     const a=find();
     if(!bc.value.trim()){prev.className="padd-prev";prev.textContent="Scrivi il codice a barre: l’alimento deve essere presente nell’anagrafica.";u.placeholder=g.placeholder="dall’anagrafica";return;}
-    if(!a){prev.className="padd-prev msg-err";prev.textContent="Codice a barre non presente nell’anagrafica alimenti.";u.placeholder=g.placeholder="dall’anagrafica";return;}
+    if(!a){prev.className="padd-prev msg-err";prev.innerHTML=`Codice a barre non presente nell’anagrafica alimenti. ${catNewBtn(`id="${G.px}AddNewCat"`,bc.value)}`;u.placeholder=g.placeholder="dall’anagrafica";
+      $("#"+G.px+"AddNewCat").onclick=()=>openCatNew(bc.value,{sel:"#"+G.px+"AddBc",keep:["AddBc","AddScad","AddN","AddU","AddG","AddLoc"].map(k=>["#"+G.px+k,($("#"+G.px+k)||{}).value||""])});return;}
     prev.className="padd-prev ok";
     prev.innerHTML=`<strong>${esc(a.desc)}</strong>${a.marca?` · ${esc(a.marca)}`:""}${a.uVend?` · UdV ${esc(a.uVend)}`:""} · UdC ${esc(a.uCons||"grammi")}${a.gCons>0?` (${qtyStr(a.gCons)} g)`:""}`;
     u.placeholder=a.uCons||"nessuna"; g.placeholder=a.gCons>0?qtyStr(a.gCons):"–";
@@ -2874,7 +3027,8 @@ function wirePantryAdd(G){
     if(!a)return bad(bc,bc.value.trim()?"Codice a barre non presente nell’anagrafica alimenti.":"Scrivi il codice a barre.");
     if(!(n>=1&&n<=99))return bad($("#"+G.px+"AddN"),"Il numero di unità di vendita va da 1 a 99.");
     if(g.value.trim()&&!(og>0))return bad(g,"I grammi per unità di consumo devono essere un numero maggiore di 0.");
-    const scad=sc?parseDate(sc):"";
+    if(!dateOk(sc))return bad($("#"+G.px+"AddScad"),`Data di scadenza “${sc}” non valida: scrivi gg/mm/aaaa o g/m/aa.`);
+    const scad=sc.trim()?parseDate(sc.trim()):"";
     const override=!!(ou||og>0), stamp=Date.now().toString(36), made=[];
     for(let i=0;i<n;i++)made.push({id:(G.id==="integ"?"im":"pm")+stamp+"_"+i+"_"+a.key,src:"dis",...(G.id==="integ"?{int:true}:{}),
       key:a.key,bc:a.bc,desc:a.desc,uVend:a.uVend,n:a.n,scad,marca:a.marca,tipo:a.tipo,
@@ -3029,6 +3183,80 @@ function restoreDeleted(f){
 // numero di confezioni di un gruppo: in più si copiano (intere, non in uso), in meno passano nei Cancellati
 // tolte per prime quelle esaurite, poi quelle in uso (le più vuote), poi le altre
 // dispensa di appartenenza modificabile nella riga: suggerisce quelle già usate, vale per tutte le confezioni della riga
+/* ---------- modifica dei dati di una riga della dispensa (tutte le confezioni della riga) ---------- */
+const pEdit={};   // riga aperta in modifica, per sezione: id della confezione di riferimento
+function pEditRow(G,g,cols){
+  const f=g.find(x=>!x.inUso)||g[0], fu=fullQty(f), nUso=g.filter(x=>x.inUso).length, rq=fu?g.reduce((a,x)=>a+(remOf(x)??0),0):0, P=G.px+"E";
+  return `<tr class="p-editrow"><td colspan="${cols}"><form class="padd p-edit" id="${G.px}Edit" novalidate aria-label="Modifica ${esc(f.desc)}">
+    <p class="p-edit-h"><strong>${esc(f.desc)}</strong>${f.marca?` · ${esc(f.marca)}`:""}${f.uVend?` · UdV ${esc(f.uVend)}`:""} <span class="muted">· ${g.length===1?"1 confezione":g.length+" confezioni"}; nome, marca e valori nutrizionali si modificano nell’Anagrafica alimenti</span></p>
+    <div class="padd-grid">
+      <label class="fld"><span>Data di scadenza</span><input type="text" class="d-in" autocomplete="off" id="${P}Scad" value="${esc(showDate(f.scad||""))}" placeholder="${DATE_PH}" title="gg/mm/aaaa o g/m/aa"></label>
+      <label class="fld"><span class="req">Numero di UdV</span><input type="text" inputmode="numeric" autocomplete="off" id="${P}N" value="${g.length}"></label>
+      <label class="fld"><span>Di cui in uso</span><input type="text" inputmode="numeric" autocomplete="off" id="${P}Uso" value="${nUso}"></label>
+      ${fu?`<label class="fld"><span>Rimanenza totale (${fu.u})</span><input type="text" inputmode="decimal" autocomplete="off" id="${P}Rem" value="${qtyStr(Math.round(rq*10)/10)}" title="Su ${fmtRem(fu.q*g.length,fu.u)} delle confezioni intere"></label>`:""}
+      <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="${P}U" value="${esc(f.uCons||"")}" placeholder="${esc(f.nativeU||"grammi")}"></label>
+      <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="${P}G" value="${f.gCons>0?qtyStr(f.gCons):""}" placeholder="${f.nativeG>0?qtyStr(f.nativeG):"–"}"></label>
+      <label class="fld"><span>Dispensa di appartenenza</span><select id="${P}Loc"><option value="">non indicata</option>${locList.map(n=>`<option${n===(f.loc||"")?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    </div>
+    <p class="padd-prev" id="${P}Msg" role="status"></p>
+    <div class="padd-act"><button class="btn small primary" type="submit">Salva</button><button class="btn small ghost" type="button" id="${P}Close">Annulla</button></div>
+  </form></td></tr>`;
+}
+function wirePEdit(G){
+  $("#"+G.px+"List").querySelectorAll("[data-pedit]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.pedit; pEdit[G.px]=pEdit[G.px]===id?null:id; renderPGList(G);
+    const t=pEdit[G.px]?$(`#${G.px}EScad`):$(`#${G.px}List [data-pedit="${id}"]`); if(t)t.focus();
+  });
+  const F=$("#"+G.px+"Edit"); if(!F)return;
+  const P=G.px+"E", tr=F.closest("tr").previousElementSibling, g=foods.filter(f=>tr.dataset.ids.split(" ").includes(f.id));
+  const close=()=>{const id=pEdit[G.px];pEdit[G.px]=null;renderPGList(G);const b=$(`#${G.px}List [data-pedit="${id}"]`);if(b)b.focus();};
+  $("#"+P+"Close").onclick=close;
+  F.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close();}});
+  F.onsubmit=e=>{
+    e.preventDefault();
+    const msg=$("#"+P+"Msg"), bad=(id,t)=>{msg.className="padd-prev msg-err";msg.textContent=t;const el=$("#"+id);if(el)el.focus();};
+    const f0=g.find(x=>!x.inUso)||g[0], fu=fullQty(f0);
+    const sc=$("#"+P+"Scad").value, nRaw=$("#"+P+"N").value.trim(), uRaw=$("#"+P+"Uso").value.trim(), n=Math.round(num(nRaw)), nu=uRaw===""?0:Math.round(num(uRaw));
+    const remEl=$("#"+P+"Rem"), remRaw=remEl?remEl.value.trim():"", rem=remRaw===""?null:num(remRaw);
+    const uc=$("#"+P+"U").value.trim(), gRaw=$("#"+P+"G").value.trim(), gc=gRaw===""?0:num(gRaw), loc=$("#"+P+"Loc").value;
+    if(!dateOk(sc))return bad(P+"Scad",`Data di scadenza “${sc.trim()}” non valida: scrivi gg/mm/aaaa o g/m/aa.`);
+    if(!(/^\d+$/.test(nRaw)&&n>=1&&n<=99))return bad(P+"N","Il numero di unità di vendita va da 1 a 99 (per toglierle tutte usa Elimina).");
+    if(!(/^\d*$/.test(uRaw)&&nu>=0&&nu<=n))return bad(P+"Uso",`Le confezioni in uso vanno da 0 a ${n}.`);
+    if(gRaw&&!(gc>0))return bad(P+"G","I grammi per unità di consumo devono essere un numero maggiore di 0.");
+    if(fu&&remRaw!==""&&!(rem>=0&&rem<=fu.q*n+1e-9))return bad(P+"Rem",`La rimanenza va da 0 a ${fmtRem(fu.q*n,fu.u)} (${n} confezioni intere).`);
+    // istantanea per un solo Annulla
+    const prevFoods=foods.slice(), snap=new Map(g.map(x=>[x,{...x}])), before=JSON.stringify(g.map(x=>[x.scad,x.inUso,x.rem,x.uCons,x.gCons,x.loc]))+g.length;
+    // numero di confezioni
+    let items=g.slice(); const gone=[], made=[];
+    if(n>items.length){const st=Date.now().toString(36);for(let i=items.length;i<n;i++){const c={...f0,id:(G.id==="integ"?"im":"pm")+st+"_"+i+"_"+f0.key,inUso:false,manual:true};delete c.rem;delete c.deleted;delete c.delAt;made.push(c);items.push(c);}foods.push(...made);}
+    else if(n<items.length){
+      const order=items.slice().sort((a,b)=>(remZero(b)-remZero(a))||((b.inUso?1:0)-(a.inUso?1:0))||((remOf(a)??Infinity)-(remOf(b)??Infinity)));
+      const at=new Date().toISOString(); order.slice(0,items.length-n).forEach(x=>{snap.set(x,snap.get(x)||{...x});x.deleted=true;x.delAt=at;zeroDeleted(x);gone.push(x);});
+      items=items.filter(x=>!x.deleted);
+    }
+    // scadenza, dispensa, unità di consumo
+    const scIso=sc.trim()?parseDate(sc.trim()):"";
+    items.forEach(x=>{x.scad=scIso;x.loc=loc;x.uCons=uc||x.nativeU;});
+    items.forEach(x=>setUdcGrams(x,gc>0?gc:(gRaw===""?x.nativeG:gc)));
+    // rimanenza: confezioni intere, poi una aperta con il resto, le altre esaurite
+    if(fu&&remRaw!==""){
+      const tot=Math.round(rem*10)/10, full=Math.floor(tot/fu.q+1e-9), rest=Math.round((tot-full*fu.q)*10)/10;
+      const ord=items.slice().sort((a,b)=>(remOf(b)??fu.q)-(remOf(a)??fu.q));
+      ord.forEach((x,i)=>{if(i<full)delete x.rem;else if(i===full&&rest>0)x.rem=rest;else x.rem=0;});
+    }
+    // in uso: prima le confezioni aperte
+    const byOpen=items.slice().sort((a,b)=>((remOf(a)??Infinity)-(remOf(b)??Infinity)));
+    byOpen.forEach((x,i)=>{x.inUso=i<nu;}); if(nu)info.hasUso=true;
+    const after=JSON.stringify(items.map(x=>[x.scad,x.inUso,x.rem,x.uCons,x.gCons,x.loc]))+items.length;
+    pEdit[G.px]=null;
+    if(after===before&&!made.length&&!gone.length){renderPGList(G);return;}
+    labelPantry(foods); afterPantryEdit(`[data-ids*="${items[0].id}"] [data-pedit]`); renderDay();
+    showUndo(`“${f0.desc}” aggiornato${gone.length?`: ${gone.length===1?"1 confezione spostata":gone.length+" confezioni spostate"} nei Cancellati`:""}.`,()=>{
+      foods=prevFoods; snap.forEach((v,x)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,v);}); gone.forEach(restoreDeleted);
+      labelPantry(foods); afterPantryEdit(null); renderDay();
+    });
+  };
+}
 function setPantryCount(G,g,n,inp){
   const n0=g.length, f0=g.find(x=>!x.inUso)||g[0], what=`“${f0.desc}”${f0.scad?` (scad. ${showDate(f0.scad)})`:""}`;
   if(n>n0){
@@ -3141,6 +3369,7 @@ function fmtQty(q,u){
   return `${n(q,1)} ${u}`;
 }
 function renderPGList(G){
+  const SEC=G;   // sezione (Dispensa o Integratori); nel ciclo delle righe G è il gruppo
   const P=G.P(), L=G.L, list=L().filter(f=>pantryMatch(f,P));
   // righe: sempre un gruppo per alimento (barcode), scadenza e dispensa di appartenenza; Num è modificabile
   const m=new Map();
@@ -3176,6 +3405,7 @@ function renderPGList(G){
       <th scope="row" class="nm">${info.hasUso?`<span class="sem ${anyUso?"red":"green"}" role="img" aria-label="${mixed?`in uso ${nUso} di ${G.n}`:anyUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
       <td class="ctr"><input type="checkbox" class="pv-uso" data-uso="${esc(f.id)}"${allUso?" checked":""}${mixed?` data-mixed="1" title="In uso ${nUso} di ${G.n}"`:""} aria-label="${esc(f.desc)} in uso"></td>
       <td class="acts"><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
+        <button class="btn small ghost" type="button" data-pedit="${esc(f.id)}" aria-expanded="${pEdit[SEC.px]===f.id?"true":"false"}" aria-label="Modifica ${esc(f.desc)}">Modifica</button>
         <button class="btn small ghost" type="button" data-delp="${esc(f.id)}" aria-label="Elimina ${esc(f.desc)} dalla dispensa">Elimina</button></td>
       <td class="p-scad">${expChip(f.scad)}${daysTag(f.scad)}</td>
       <td>${/^\s*\d+(?:[.,]\d+)?\s*$/.test(f.uVend||"")?`${esc(f.uVend.trim())} g`:esc(f.uVend)||`<span class="muted">–</span>`}</td>
@@ -3186,10 +3416,11 @@ function renderPGList(G){
       ${[["kcal",0],["carb",1],["prot",1],["fat",1]].map(([k,d])=>f.gCons>0
         ?`<td class="num">${fmt(perUdc(f,k),d)}</td>`
         :`<td class="num muted" title="Nessuna unità di consumo: valore per 100 g">${fmt(perUdc(f,k),d)}*</td>`).join("")}
-    </tr>`;
+    </tr>${pEdit[SEC.px]===f.id?pEditRow(SEC,G.items,PCOLS.length):""}`;
   }).join("");
   $("#"+G.px+"List").innerHTML=`<div class="p-grid" role="region" aria-label="Articoli: ${G.title}" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
   $("#"+G.px+"List").querySelectorAll("[data-mixed]").forEach(i=>{i.indeterminate=true;});   // gruppo con confezioni in uso e non
+  wirePEdit(G);
 }
 
 /* ---------- file: salvataggio e caricamento ---------- */
@@ -4238,7 +4469,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.0.0", APP_DATE="2026-12-17T19:25";
+const APP_VERSION="12.1.0", APP_DATE="2026-12-18T09:55";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
