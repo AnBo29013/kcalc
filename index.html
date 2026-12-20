@@ -414,6 +414,7 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .p-edit{margin:0;position:sticky;left:0;max-width:min(860px,calc(100vw - 60px))}
 .p-edit .padd-grid input,.p-edit .padd-grid select{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:38px}
 .p-edit-h{margin:0 0 10px;font-size:14px}
+.padd output.proj{display:flex;align-items:center;min-height:38px;padding:0 2px;font-weight:600;font-variant-numeric:tabular-nums}
 .gc-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0 6px}
 .padd fieldset.gc-calc,fieldset.gc-calc{border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;padding:6px 12px 10px;margin:0;min-width:0;background:color-mix(in srgb,var(--bg) 45%,transparent)}
 .gc-calc legend{font-size:12.5px;color:var(--ink-2);padding:0 4px}
@@ -2922,7 +2923,7 @@ function pantryAddForm(G){
       <label class="fld"><span class="req">Codice a barre</span><input type="text" inputmode="numeric" autocomplete="off" id="${G.px}AddBc" placeholder="es. 8076809513753"></label>
       <label class="fld"><span>Data di scadenza</span><input type="text" class="d-in" autocomplete="off" id="${G.px}AddScad" placeholder="${DATE_PH}" title="gg/mm/aaaa o g/m/aa"></label>
       <label class="fld"><span class="req">Numero di UdV</span><input type="number" min="1" max="99" step="1" id="${G.px}AddN" value="1"></label>
-      <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="${G.px}AddU" placeholder="dall’anagrafica"></label>
+      <div class="fld"><span id="${G.px}AddProjL">Rimanenza prevista</span><output class="proj" id="${G.px}AddProj" aria-labelledby="${G.px}AddProjL" title="Numero di UdV × grammi per UdV">–</output></div>
       <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="${G.px}AddG" placeholder="dall’anagrafica"></label>
       <label class="fld"><span>Dispensa di appartenenza</span><select id="${G.px}AddLoc"><option value="">non indicata</option>${locList.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>
     </div>
@@ -3047,22 +3048,26 @@ function wirePantryAdd(G){
   const op=$("#"+G.px+"AddOpen");
   if(op){op.onclick=()=>{addPOpen[G.id]=true;renderPG(G);const b=$("#"+G.px+"AddBc");if(b)b.focus();};return;}
   const F=$("#"+G.px+"AddForm"); if(!F)return;
-  const bc=$("#"+G.px+"AddBc"), u=$("#"+G.px+"AddU"), g=$("#"+G.px+"AddG"), prev=$("#"+G.px+"AddPrev");
+  const bc=$("#"+G.px+"AddBc"), g=$("#"+G.px+"AddG"), prev=$("#"+G.px+"AddPrev"), proj=$("#"+G.px+"AddProj"), nIn=$("#"+G.px+"AddN");
+  // proiezione della rimanenza: numero di UdV × grammi per UdV dell'alimento
+  const projUpd=()=>{const a=find(), u=a?fullQty(a):null, n=Math.round(num(nIn.value));
+    proj.textContent=u&&n>=1?`${qtyStr(n)} × ${fmtRem(u.q,u.u)} = ${fmtRem(n*u.q,u.u)}`:(a?"non calcolabile (UdV senza grammi)":"–");};
   const find=()=>{const k=bcKey(bc.value);return k?catalog.find(a=>a.key===k)||null:null;};
   const show=()=>{
     const a=find();
-    if(!bc.value.trim()){prev.className="padd-prev";prev.textContent="Scrivi il codice a barre: l’alimento deve essere presente nell’anagrafica.";u.placeholder=g.placeholder="dall’anagrafica";return;}
-    if(!a){prev.className="padd-prev msg-err";prev.innerHTML=`Codice a barre non presente nell’anagrafica alimenti. ${catNewBtn(`id="${G.px}AddNewCat"`,bc.value)}`;u.placeholder=g.placeholder="dall’anagrafica";
-      $("#"+G.px+"AddNewCat").onclick=()=>openCatNew(bc.value,{sel:"#"+G.px+"AddBc",keep:["AddBc","AddScad","AddN","AddU","AddG","AddLoc"].map(k=>["#"+G.px+k,($("#"+G.px+k)||{}).value||""])});return;}
+    projUpd();
+    if(!bc.value.trim()){prev.className="padd-prev";prev.textContent="Scrivi il codice a barre: l’alimento deve essere presente nell’anagrafica.";g.placeholder="dall’anagrafica";return;}
+    if(!a){prev.className="padd-prev msg-err";prev.innerHTML=`Codice a barre non presente nell’anagrafica alimenti. ${catNewBtn(`id="${G.px}AddNewCat"`,bc.value)}`;g.placeholder="dall’anagrafica";
+      $("#"+G.px+"AddNewCat").onclick=()=>openCatNew(bc.value,{sel:"#"+G.px+"AddBc",keep:["AddBc","AddScad","AddN","AddG","AddLoc"].map(k=>["#"+G.px+k,($("#"+G.px+k)||{}).value||""])});return;}
     prev.className="padd-prev ok";
     prev.innerHTML=`<strong>${esc(a.desc)}</strong>${a.marca?` · ${esc(a.marca)}`:""}${a.uVend?` · UdV ${esc(a.uVend)}`:""} · UdC ${esc(a.uCons||"grammi")}${a.gCons>0?` (${qtyStr(a.gCons)} g)`:""}`;
-    u.placeholder=a.uCons||"nessuna"; g.placeholder=a.gCons>0?qtyStr(a.gCons):"–";
+    g.placeholder=a.gCons>0?qtyStr(a.gCons):"–";
   };
-  bc.addEventListener("input",show);
+  bc.addEventListener("input",show); nIn.addEventListener("input",projUpd);
   $("#"+G.px+"AddClose").onclick=()=>{addPOpen[G.id]=false;renderPG(G);const b=$("#"+G.px+"AddOpen");if(b)b.focus();};
   F.onsubmit=e=>{
     e.preventDefault();
-    const a=find(), n=Math.round(num($("#"+G.px+"AddN").value)), sc=$("#"+G.px+"AddScad").value, ou=u.value.trim(), og=num(g.value), loc=$("#"+G.px+"AddLoc").value.trim();
+    const a=find(), n=Math.round(num($("#"+G.px+"AddN").value)), sc=$("#"+G.px+"AddScad").value, ou="", og=num(g.value), loc=$("#"+G.px+"AddLoc").value.trim();
     const bad=(el,t)=>{prev.className="padd-prev msg-err";prev.textContent=t;el.focus();};
     if(!a)return bad(bc,bc.value.trim()?"Codice a barre non presente nell’anagrafica alimenti.":"Scrivi il codice a barre.");
     if(!(n>=1&&n<=99))return bad($("#"+G.px+"AddN"),"Il numero di unità di vendita va da 1 a 99.");
@@ -4507,7 +4512,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.1.1", APP_DATE="2026-12-20T13:15";
+const APP_VERSION="12.1.2", APP_DATE="2026-12-20T13:35";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
