@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **12.1.0** (18 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **12.1.1** (20 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -22,7 +22,7 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
   - dispensa di appartenenza scelta dall'elenco delle **Anagrafiche di Base**, dove si gestiscono anche i **Tipi alimento** usati dall'Anagrafica alimenti;
   - filtri per tipo alimento (elenco) e per dispensa di appartenenza (scelta multipla);
   - **Caricamento massivo** da elenco (codice a barre, scadenza gg/mm/aaaa, UdV, dispensa), adatto al lettore di codici a barre e all’incolla da Excel, con verifica prima del caricamento e aggiunta all’anagrafica dei codici sconosciuti;
-  - **Modifica** dei dati di ogni riga (scadenza, UdV, in uso, rimanenza, unità di consumo, dispensa);
+  - tabella in sola lettura: i dati di ogni riga (scadenza, UdV, in uso, rimanenza, grammi per UdC, dispensa) si cambiano con **Modifica**;
   - **Stampa inventario** in PDF con due colonne vuote per riportare UdV e rimanenza verificate;
   - rimanenza in grammi, che **Aggiorna Dispensa** scala in base a quanto consumato nella giornata;
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.

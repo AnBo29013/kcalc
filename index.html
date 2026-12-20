@@ -414,6 +414,15 @@ body:not(.view-tr) .meal.tm,body.view-tr .meal:not(.tm){display:none}
 .p-edit{margin:0;position:sticky;left:0;max-width:min(860px,calc(100vw - 60px))}
 .p-edit .padd-grid input,.p-edit .padd-grid select{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:38px}
 .p-edit-h{margin:0 0 10px;font-size:14px}
+.gc-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0 6px}
+.padd fieldset.gc-calc,fieldset.gc-calc{border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:10px;padding:6px 12px 10px;margin:0;min-width:0;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.gc-calc legend{font-size:12.5px;color:var(--ink-2);padding:0 4px}
+.gc-in{display:flex;gap:10px;flex-wrap:wrap}
+.gc-in .fld{width:130px}
+.gc-hint{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.gc-out{width:150px}
+.gc-row input{width:100%;box-sizing:border-box}
+.cat-form .padd-grid select,.padd .padd-grid select{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;min-height:38px}
 .bulk-grid{margin:8px 0 4px;max-height:420px}
 .bulk-grid td{vertical-align:middle}
 .p-grid.bulk-grid .b-bc{width:160px;text-align:left}
@@ -471,6 +480,7 @@ input.d-in.d-bad{border-color:var(--danger)!important;box-shadow:inset 0 0 0 1px
 .p-grid .pv-num{width:44px}
 .p-grid td.p-scad{white-space:nowrap;position:relative}   /* contiene il testo per i lettori di schermo */
 .p-grid .pv-loc{width:130px;text-align:left}
+.p-grid td.g-mod{font-weight:600}
 .base-grid{max-width:520px;margin-bottom:12px}
 .base-sec+.base-sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .base-grid .loc-name{width:100%;min-width:160px;text-align:left}
@@ -2756,10 +2766,17 @@ function catForm(a){
       <label class="fld"><span>Marca</span><span class="ac"><input type="text" autocomplete="off" id="catMarca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catMarcaL" value="${v("marca")}"><ul class="sugg ac-list" id="catMarcaL" role="listbox" hidden></ul></span></label>
       <label class="fld"><span>Linea prodotto</span><span class="ac"><input type="text" autocomplete="off" id="catLinea" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="catLineaL" value="${v("linea")}" placeholder="della marca indicata"><ul class="sugg ac-list" id="catLineaL" role="listbox" hidden></ul></span></label>
       <label class="fld"><span>Tipo</span><select id="catTipoIn"><option value="">non indicato</option>${tipoList.concat(a&&a.tipo&&!tipoList.includes(a.tipo)?[a.tipo]:[]).map(t=>`<option${a&&a.tipo===t?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
-      <label class="fld"><span>Unità di vendita</span><input type="text" autocomplete="off" id="catUV" value="${v("uVend")}" placeholder="es. Confezione 500 g"></label>
       <label class="fld"><span>Grammi per UdV</span><input type="text" inputmode="decimal" autocomplete="off" id="catGV" value="${(()=>{const u=a?fullQty(a):null;return u?qtyStr(u.q):"";})()}" placeholder="es. 500"></label>
-      <label class="fld"><span>Unità di consumo</span><input type="text" autocomplete="off" id="catUC" value="${v("uCons")}" placeholder="es. Porzione"></label>
-      <label class="fld"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="catGC" value="${a&&a.gCons>0?qtyStr(a.gCons):""}"></label>
+    </div>
+    <div class="gc-row">
+      ${a?"":`<fieldset class="gc-calc"><legend>Calcolo dei grammi per UdC</legend>
+        <div class="gc-in">
+          <label class="fld"><span>Numero di UdV</span><input type="text" inputmode="decimal" autocomplete="off" id="catNUV" value="1" title="Quante unità di vendita si considerano (es. 4 bottiglie)"></label>
+          <label class="fld"><span>Numero di UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="catNUC" placeholder="es. 5" title="Quante unità di consumo (porzioni) se ne ricavano"></label>
+        </div>
+        <p class="gc-hint" id="catGCHint" aria-live="polite">(numero di UdV × grammi per UdV) ÷ numero di UdC</p>
+      </fieldset>`}
+      <label class="fld gc-out"><span>Grammi per UdC</span><input type="text" inputmode="decimal" autocomplete="off" id="catGC" value="${a&&a.gCons>0?qtyStr(a.gCons):""}"></label>
     </div>
     <h4 class="cat-sub">Valori per 100 g / 100 ml</h4>
     <div class="padd-grid">${CAT_N.map(([k,l])=>`<label class="fld"><span>${l}</span><input type="text" inputmode="decimal" autocomplete="off" data-catn="${k}" value="${nv(k)}" placeholder="0"></label>`).join("")}</div>
@@ -2791,9 +2808,10 @@ function renderCat(){
     </div>
     <p class="p-count">${list.length===catalog.length?`${list.length} alimenti`:`${list.length} di ${catalog.length} alimenti`}</p>
     ${list.length?`<div class="p-grid" role="region" aria-label="Anagrafica alimenti" tabindex="0"><table>
-      <thead><tr><th scope="col">Alimento</th><th scope="col">Tipo</th><th scope="col">Codice a barre</th><th scope="col" class="r">kcal</th><th scope="col" class="r">CHO</th><th scope="col" class="r">PRO</th><th scope="col" class="r">FAT</th><th scope="col" class="r" title="Grammi (o ml) per unità di vendita">g per UdV</th><th scope="col" class="r" title="Grammi per unità di consumo">g per UdC</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
+      <thead><tr><th scope="col">Alimento</th><th scope="col"><span class="sr">In dispensa</span></th><th scope="col">Tipo</th><th scope="col">Codice a barre</th><th scope="col" class="r">kcal</th><th scope="col" class="r">CHO</th><th scope="col" class="r">PRO</th><th scope="col" class="r">FAT</th><th scope="col" class="r" title="Grammi (o ml) per unità di vendita">g per UdV</th><th scope="col" class="r" title="Grammi per unità di consumo">g per UdC</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead>
       <tbody>${list.slice(0,catLimit).map(a=>`<tr${catEdit===a.key?' class="cat-on"':""}>
         <th scope="row">${esc(a.desc)}${a.marca?` <small>${esc(a.marca)}${a.linea?` · ${esc(a.linea)}`:""}</small>`:""}${a.manual?` <span class="chip">modificato</span>`:""}</th>
+        <td><button class="btn small" type="button" data-cattopan="${esc(a.key)}"${a.bc?` aria-label="Aggiungi ${esc(a.desc)} alla dispensa"`:` disabled title="Senza codice a barre: aggiungi il codice con Modifica per caricarlo in dispensa"`}>+ Dispensa</button></td>
         <td>${esc(a.tipo||"–")}</td><td>${esc(a.bc||"–")}</td>
         <td class="r">${fmt(a.n.kcal,0)}</td><td class="r">${fmt(a.n.carb,1)}</td><td class="r">${fmt(a.n.prot,1)}</td><td class="r">${fmt(a.n.fat,1)}</td>
         <td class="r"${a.uVend?` title="${esc(a.uVend)}"`:""}>${(()=>{const u=fullQty(a);return u?`${qtyStr(u.q)}${u.u==="ml"?" ml":""}`:"–";})()}</td>
@@ -2806,11 +2824,33 @@ function renderCat(){
   const nb=$("#catNew"); if(nb)nb.onclick=()=>{catEdit="new";renderCat();$("#catBc").focus();};
   el.querySelectorAll("[data-catedit]").forEach(b=>b.onclick=()=>{catEdit=b.dataset.catedit;renderCat();const d=$("#catDesc");if(d){d.focus();d.scrollIntoView({block:"center"});}});
   el.querySelectorAll("[data-catdel]").forEach(b=>b.onclick=()=>catDelete(b.dataset.catdel));
+  // dall'anagrafica alla dispensa: apre "Aggiungi alimento" con il codice già scritto e porta il fuoco nel box Dispensa
+  el.querySelectorAll("[data-cattopan]").forEach(b=>b.onclick=()=>{
+    const a=catalog.find(x=>x.key===b.dataset.cattopan); if(!a||!a.bc)return;
+    collapsed.__pantry=false; addPOpen[PGS.dis.id]=true; save(); renderPantry();
+    const bc=$("#pvAddBc"); if(!bc)return;
+    bc.value=a.bc; bc.dispatchEvent(new Event("input",{bubbles:true}));
+    const f=$("#pvAddScad")||bc; f.focus({preventScroll:true});
+    $("#pantry").scrollIntoView({block:"start",behavior:"smooth"});
+  });
   const F=$("#catForm"); if(F){
     attachSuggest($("#catMarca"),$("#catMarcaL"),()=>catMarche());
     attachSuggest($("#catLinea"),$("#catLineaL"),()=>catLinee($("#catMarca").value),()=>$("#catMarca").value.trim()?"Nessuna linea per questa marca: scrivine una nuova.":"Indica prima la marca.");
     $("#catCancel").onclick=()=>{const k=catEdit;catEdit=null;renderCat();if(catReturn){catBack();return;}catPrefill="";const b=k&&k!=="new"?$(`[data-catedit="${CSS.escape(k)}"]`):$("#catNew");if(b)b.focus();};
     F.onsubmit=e=>{e.preventDefault();catSave(edA);};
+    // nuovo alimento: grammi per UdC suggeriti = (numero UdV × grammi per UdV) / numero UdC; scritti nel campo finché non lo cambi a mano
+    const hint=$("#catGCHint");
+    if(hint){
+      let auto="";
+      const calc=()=>{
+        const gv=num($("#catGV").value), nv=num($("#catNUV").value||"1"), nc=num($("#catNUC").value), gc=$("#catGC");
+        if(!(gv>0&&nv>0&&nc>0)){hint.textContent="(numero di UdV × grammi per UdV) ÷ numero di UdC";if(gc.value===auto){gc.value="";auto="";}return;}
+        const sg=Math.round(nv*gv/nc*10)/10;
+        hint.textContent=`Suggeriti: (${qtyStr(nv)} × ${qtyStr(gv)} g) ÷ ${qtyStr(nc)} = ${qtyStr(sg)} g`;
+        if(gc.value.trim()===""||gc.value===auto){gc.value=qtyStr(sg);auto=gc.value;}
+      };
+      ["#catGV","#catNUV","#catNUC"].forEach(id=>$(id).addEventListener("input",calc));
+    }
   }
 }
 function catSave(a){
@@ -2831,11 +2871,11 @@ function catSave(a){
     n[k]=Math.round(x*100)/100;
   }
   // grammi per unità di vendita: si scrivono nel testo dell'unità di vendita (es. “Confezione 500 g”)
-  let uv=$("#catUV").value.trim(); const gvRaw=$("#catGV").value.trim(), gv=num(gvRaw);
+  let uv=a?(a.uVend||""):""; const gvRaw=$("#catGV").value.trim(), gv=num(gvRaw);   // descrizione dell'UdV non più nel modulo: si ricava dai grammi
   if(gvRaw&&!(gv>0))return bad("#catGV","I grammi per unità di vendita devono essere un numero maggiore di 0.");
   if(gv>0){const cur=fullQty({uVend:uv});if(!cur||Math.abs(cur.q-gv)>1e-9)uv=(uv.replace(/\s*\d+(?:[.,]\d+)?\s*(?:kg|g|gr|ml|cl|l)\b.*$/i,"").trim()||"Confezione")+" "+qtyStr(gv)+" g";}
   const key=bcKey(bcRaw)||("#"+norm(desc)+"|"+norm(marca));
-  const vals={bc:bcRaw?bcDisplay(bcRaw):"",desc,marca,linea,tipo:$("#catTipoIn").value.trim(),uVend:uv,uCons:$("#catUC").value.trim(),gCons:g>0?g:0,n};
+  const vals={bc:bcRaw?bcDisplay(bcRaw):"",desc,marca,linea,tipo:$("#catTipoIn").value.trim(),uVend:uv,uCons:a&&a.uCons?a.uCons:(g>0?"Porzione":""),gCons:g>0?g:0,n};
   if(!a){
     if(catalog.some(x=>x.key===key))return bad("#catBc",bcRaw?"Esiste già un alimento con questo codice a barre.":"Esiste già un alimento senza codice con la stessa descrizione e marca.");
     const na={id:"a_"+key,src:"ana",key,...vals,scad:"",override:false,nativeU:vals.uCons,nativeG:vals.gCons,inUso:false,loc:"",manual:true};
@@ -3392,27 +3432,25 @@ function renderPGList(G){
   const rows=rowsData.map(G=>{
     const f=G.f, exp=daysLeft(f.scad)<0, u=parseUdv(f.uVend);
     const nUso=G.items.filter(x=>x.inUso).length, anyUso=nUso>0, allUso=nUso===G.n, mixed=anyUso&&!allUso;
-    const numCell=`<td class="num cnt"><input type="text" inputmode="numeric" autocomplete="off" class="pv-g pv-num" data-num="${esc(f.id)}" value="${G.n}" title="Numero di confezioni (unità di vendita): aumentando se ne aggiungono, diminuendo passano nei Cancellati" aria-label="Numero di unità di vendita di ${esc(f.desc)}${f.scad?`, scadenza ${showDate(f.scad)}`:""}"></td>`;
+    const numCell=`<td class="num cnt">${G.n}</td>`;   // valori in sola lettura: si modificano con “Modifica”
     const totCell=!G.counted?`<td class="num muted">–</td>`
       :u?`<td class="num">${(u.rq*G.n).toLocaleString("it-IT",{maximumFractionDigits:2})} ${esc(u.ru)}</td>`
       :`<td class="num muted" title="Quantità non ricavabile dall’unità di vendita">${G.n} × ${esc(f.uVend)||"–"}</td>`;
     const fu=fullQty(f), rems=G.items.map(remOf), rq=rems.reduce((s,x)=>s+(x??0),0);
     const remCell=!fu?`<td class="num muted" title="Rimanenza non calcolabile: l’unità di vendita non indica grammi o ml">–</td>`
       :G.counted&&G.n>1?`<td class="num${rq<=0?" muted":""}" title="Totale rimasto delle ${G.n} confezioni">${fmtRem(rq,fu.u)}</td>`
-      :`<td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g pv-rem${f.rem!=null?" mod":""}" data-rem="${esc(f.id)}" value="${qtyStr(Math.round(rq*10)/10)}"
-        title="${f.rem!=null?`Rimasti ${fmtRem(rq,fu.u)} su ${fmtRem(fu.q,fu.u)}${rq<=0?": esaurito":""}`:"Confezione intera"}. Campo vuoto: confezione intera" aria-label="Rimanenza in ${fu.u} di ${esc(f.desc)}"> ${fu.u}</span></td>`;
+      :`<td class="num${rq<=0?" muted":""}" title="${f.rem!=null?`Rimasti ${fmtRem(rq,fu.u)} su ${fmtRem(fu.q,fu.u)}${rq<=0?": esaurito":""}`:"Confezione intera"}">${fmtRem(rq,fu.u)}</td>`;
     return `<tr class="${exp?"expired":""}" data-ids="${esc(G.items.map(x=>x.id).join(" "))}">
       <th scope="row" class="nm">${info.hasUso?`<span class="sem ${anyUso?"red":"green"}" role="img" aria-label="${mixed?`in uso ${nUso} di ${G.n}`:anyUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
-      <td class="ctr"><input type="checkbox" class="pv-uso" data-uso="${esc(f.id)}"${allUso?" checked":""}${mixed?` data-mixed="1" title="In uso ${nUso} di ${G.n}"`:""} aria-label="${esc(f.desc)} in uso"></td>
+      <td class="ctr">${mixed?`${nUso} di ${G.n}`:allUso?"Sì":"No"}</td>
       <td class="acts"><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
         <button class="btn small ghost" type="button" data-pedit="${esc(f.id)}" aria-expanded="${pEdit[SEC.px]===f.id?"true":"false"}" aria-label="Modifica ${esc(f.desc)}">Modifica</button>
         <button class="btn small ghost" type="button" data-delp="${esc(f.id)}" aria-label="Elimina ${esc(f.desc)} dalla dispensa">Elimina</button></td>
       <td class="p-scad">${expChip(f.scad)}${daysTag(f.scad)}</td>
       <td>${/^\s*\d+(?:[.,]\d+)?\s*$/.test(f.uVend||"")?`${esc(f.uVend.trim())} g`:esc(f.uVend)||`<span class="muted">–</span>`}</td>
       ${numCell}${totCell}${remCell}
-      <td class="num"><span class="g-edit"><input type="text" inputmode="decimal" autocomplete="off" class="pv-g${f.gCons!==f.nativeG?" mod":""}" data-g="${esc(f.id)}" value="${f.gCons>0?qtyStr(f.gCons):""}" placeholder="–"
-        title="${esc(f.uCons||"unità")}${f.gCons!==f.nativeG?`: modificata (anagrafica ${f.nativeG>0?fmt(f.nativeG,0)+" g":"nessuna"})`:""}" aria-label="Grammi per unità di consumo di ${esc(f.desc)}"> g${f.gCons!==f.nativeG?`<button type="button" class="g-reset" data-greset="${esc(f.id)}" title="Ripristina il valore dell’anagrafica" aria-label="Ripristina la grammatura dell’anagrafica per ${esc(f.desc)}">↺</button>`:""}</span></td>
-      <td class="p-loc"><select class="pv-g pv-loc" data-locsel="${esc(f.id)}" aria-label="Dispensa di appartenenza di ${esc(f.desc)}" title="Dispensa di appartenenza (elenco in Anagrafiche di Base); vale per tutte le confezioni della riga"><option value="">–</option>${locList.map(n=>`<option${n===(f.loc||"")?" selected":""}>${esc(n)}</option>`).join("")}</select></td>
+      <td class="num${f.gCons!==f.nativeG?" g-mod":""}" title="${esc(f.uCons||"unità")}${f.gCons!==f.nativeG?`: modificata (anagrafica ${f.nativeG>0?fmt(f.nativeG,0)+" g":"nessuna"})`:""}">${f.gCons>0?qtyStr(f.gCons)+" g":`<span class="muted">–</span>`}</td>
+      <td class="p-loc">${f.loc?esc(f.loc):`<span class="muted">–</span>`}</td>
       ${[["kcal",0],["carb",1],["prot",1],["fat",1]].map(([k,d])=>f.gCons>0
         ?`<td class="num">${fmt(perUdc(f,k),d)}</td>`
         :`<td class="num muted" title="Nessuna unità di consumo: valore per 100 g">${fmt(perUdc(f,k),d)}*</td>`).join("")}
@@ -4469,7 +4507,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.1.0", APP_DATE="2026-12-18T09:55";
+const APP_VERSION="12.1.1", APP_DATE="2026-12-20T13:15";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

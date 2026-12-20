@@ -1,8 +1,8 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 18 dicembre 2026 · versione corrente 12.1.0
+Aggiornato al 20 dicembre 2026 · versione corrente 12.1.1
 
-KCalc è alla versione 12.1.0 (18 dicembre 2026): 78 versioni numerate in nove giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 12.1.1 (20 dicembre 2026): 79 versioni numerate in dieci giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
@@ -16,10 +16,11 @@ Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINOR
 
 Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
 
-## Versioni 2.7–12.1.0 (8–18 dicembre 2026)
+## Versioni 2.7–12.1.1 (8–20 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 12.1.1 | 20 dic, 13:15 | Patch (database invariato, schema 21). Tabella di Dispensa e Integratori **in sola lettura**: i valori si cambiano solo con **Modifica**. Anagrafica alimenti: nel nuovo alimento i **grammi per UdC sono suggeriti** come (numero di UdV × grammi per UdV) ÷ numero di UdC, con i due numeri in una cornice accanto al campo; tolti dal modulo i campi Unità di vendita e Unità di consumo; pulsante **+ Dispensa** dopo la colonna Alimento, che apre l’aggiunta in Dispensa con il codice già scritto. |
 | 12.1.0 | 18 dic, 09:55 | Minore (database invariato, schema 21). **Caricamento massivo** in Dispensa e Integratori: righe con Codice a barre, Data di scadenza, N. UdV, Dispensa e il nome dell’alimento in sola lettura dall’anagrafica; incolla da Excel; con il lettore Invio va dal codice alla scadenza e dalla scadenza al codice successivo; pulsante **Carica Alimenti** che verifica tutte le righe prima di caricare, con un solo Annulla. **Modifica** di ogni riga della dispensa: scadenza, numero di UdV, confezioni in uso, rimanenza totale, unità di consumo, grammi per UdC e dispensa. Date di scadenza scritte come gg/mm/aaaa o g/m/aa. Per un codice non presente nell’anagrafica, pulsante **Aggiungi all’anagrafica** con il codice già scritto e ritorno al caricamento. |
 | 12.0.0 | 17 dic, 19:25 | **Maggiore** (database allo schema 21). **Tipi alimento** nelle Anagrafiche di Base: elenco modificabile (aggiungi, rinomina, elimina, con Annulla), popolato dall’Anagrafica alimenti e dai caricamenti Excel; nel modulo dell’Anagrafica alimenti il Tipo si sceglie da questo elenco (tabella `tipo_alimento`, `alimento.tipo_id`). Filtri di Dispensa e Integratori: **Dispensa di appartenenza** a scelta multipla e nuovo **Tipo alimento** a elenco; valgono anche per la Stampa inventario. |
 | 11.0.0 | 17 dic, 18:50 | **Maggiore** (database allo schema 20). **Anagrafiche di Base**: nuovo box comprimibile in fondo alle Anagrafiche con l’elenco modificabile delle Dispense (aggiungi, rinomina, elimina, con Annulla); la dispensa di appartenenza di ogni articolo si sceglie solo da questo elenco (tabella `luogo`, `dispensa.luogo_id`). **Stampa inventario** di Dispensa e Integratori: PDF A4 orizzontale con Dispensa, Marca, Alimento, Scadenza, In uso, N. UdV, Rimanenza e due colonne vuote per la verifica, ordinato per dispensa, marca e alimento, con i filtri attivi. Tabella della dispensa sempre raggruppata (tolto “Conteggia Alimenti / Mostra righe singole”) con **Num modificabile** (confezioni in più o nei Cancellati), **giorni alla scadenza** accanto alla data, colonna **Dispensa** dopo UdC con menu a tendina; tolto il sommario sopra la tabella. Pagina Anagrafiche: **Espandi tutti / Comprimi tutti**. |
