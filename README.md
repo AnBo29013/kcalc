@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **12.1.2** (20 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **12.1.3** (21 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -15,7 +15,7 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
 - **Due giornate in parallelo**, generiche e senza date, che puoi salvare con un nome a scelta.
 - **Totale della giornata** in fondo alla pagina, comprimibile anche con Espandi/Comprimi tutti, compatto: i box degli obiettivi riportano la differenza con il segno, lo scostamento % e le unità per kg; zuccheri, saturi, fibre e sale in tabella; ripartizione per pasto e grafico a tutta larghezza con le curve di calorie e macronutrienti e, dietro, le barre della quota % delle kcal di ciascun pasto.
 - **Dati fisici e Obiettivi Nutrizionali** (scheda Allenamento ed Obiettivi, in due box separati e comprimibili, come il box Allenamento): con sesso, età, altezza e peso KCalc calcola metabolismo basale e IMC; con l'FTP mostra i W/kg. Gli obiettivi di carboidrati, proteine e grassi vengono dallo schema scelto, con limiti facoltativi di proteine e grassi (in grammi o g/kg) che hanno la priorità: i carboidrati si ricalcolano per mantenere le calorie e il risultato compare nella riga Finale; il totale della giornata li confronta con il consumato. Quattro schemi dietetici pronti (Base, Allenamento 2h, 3h, 4h+) impostano gli obiettivi in un tocco, in grammi al giorno, con un fattore applicato alla differenza rispetto allo schema Base (obiettivo = Base + fattore × (schema − Base)), senza modificare gli schemi. Il fattore correttivo allenamento è la media dei rapporti effettivo/obiettivo di durata e potenza media, con l'effettivo preso dal box Allenamento; si può anche indicare a mano.
-- **Alimenti dalla dispensa, dagli integratori o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento; pulsanti di scelta rapida per Olio EVO, Verdura e Polline.
+- **Alimenti dalla dispensa, dagli integratori o dall'anagrafica**: ricerca unica con suggerimenti raggruppati per alimento, scadenza e unità di consumo, e filtri In uso, Dispensa di appartenenza, Generico e Valori Riferimento; pulsanti di scelta rapida per Polline, Olio EVO, Generici (filtri Anagrafica + Generico), Verdura, Frutta e Carne e Pesce.
 - **Quantità in grammi o in unità di consumo** (porzione, fetta, tazza…), anche decimali.
 - **Gestione della dispensa**:
   - griglia ordinabile, raggruppata per alimento, scadenza e dispensa, con scadenze evidenziate, giorni alla scadenza e numero di confezioni (Num) modificabile;

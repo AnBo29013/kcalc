@@ -1,8 +1,8 @@
 # KCalc – Storico delle versioni
 
-Aggiornato al 20 dicembre 2026 · versione corrente 12.1.2
+Aggiornato al 21 dicembre 2026 · versione corrente 12.1.3
 
-KCalc è alla versione 12.1.2 (20 dicembre 2026): 80 versioni numerate in dieci giornate di sviluppo, precedute da una fase iniziale non numerata.
+KCalc è alla versione 12.1.3 (21 dicembre 2026): 81 versioni numerate in undici giornate di sviluppo, precedute da una fase iniziale non numerata.
 
 KCalc è un'app personale in un solo file HTML per comporre giornate alimentari di 6 pasti dagli alimenti della dispensa e dell'anagrafica, con totali nutrizionali e dati salvati in SQLite. Ogni versione è distribuita in tre forme: artefatto claude.ai, KCalc.html per OneDrive personale e KCalc-web.zip per GitHub Pages. Le tabelle sono in ordine dalla versione più recente; gli orari sono quelli di rilascio, ora di Roma.
 
@@ -16,10 +16,11 @@ Dalla versione successiva alla 7.7 la numerazione ha tre livelli, MAGGIORE.MINOR
 
 Le versioni fino alla 7.7 mantengono la numerazione a due livelli con cui sono state rilasciate.
 
-## Versioni 2.7–12.1.2 (8–20 dicembre 2026)
+## Versioni 2.7–12.1.3 (8–21 dicembre 2026)
 
 | Versione | Data | Modifiche |
 | --- | --- | --- |
+| 12.1.3 | 21 dic, 13:10 | Patch (database invariato, schema 21). Dispensa e Integratori: pulsanti **− e +** sul numero di UdV con ricalcolo di Tot e Rimanenza; filtri riordinati (Marca accanto a Tipo alimento, con i conteggi), **sommario dei filtri applicati** e casella **Cerca** in fondo, prima di Pulisci filtri e Stampa inventario. Aggiungi alimenti ai pasti: nuovi pulsanti rapidi **Generici** (filtri Anagrafica + Generico), **Frutta** e **Carne e Pesce** (Valori Riferimento), in ordine Polline · Olio EVO · Generici · Verdura · Frutta · Carne e Pesce. |
 | 12.1.2 | 20 dic, 13:35 | Patch (database invariato, schema 21). Aggiungi alimento in Dispensa e Integratori: il campo Unità di consumo lascia il posto all’etichetta in sola lettura **Rimanenza prevista** = numero di UdV × grammi per UdV (es. 3 × 500 g = 1500 g), aggiornata mentre si scrive. |
 | 12.1.1 | 20 dic, 13:15 | Patch (database invariato, schema 21). Tabella di Dispensa e Integratori **in sola lettura**: i valori si cambiano solo con **Modifica**. Anagrafica alimenti: nel nuovo alimento i **grammi per UdC sono suggeriti** come (numero di UdV × grammi per UdV) ÷ numero di UdC, con i due numeri in una cornice accanto al campo; tolti dal modulo i campi Unità di vendita e Unità di consumo; pulsante **+ Dispensa** dopo la colonna Alimento, che apre l’aggiunta in Dispensa con il codice già scritto. |
 | 12.1.0 | 18 dic, 09:55 | Minore (database invariato, schema 21). **Caricamento massivo** in Dispensa e Integratori: righe con Codice a barre, Data di scadenza, N. UdV, Dispensa e il nome dell’alimento in sola lettura dall’anagrafica; incolla da Excel; con il lettore Invio va dal codice alla scadenza e dalla scadenza al codice successivo; pulsante **Carica Alimenti** che verifica tutte le righe prima di caricare, con un solo Annulla. **Modifica** di ogni riga della dispensa: scadenza, numero di UdV, confezioni in uso, rimanenza totale, unità di consumo, grammi per UdC e dispensa. Date di scadenza scritte come gg/mm/aaaa o g/m/aa. Per un codice non presente nell’anagrafica, pulsante **Aggiungi all’anagrafica** con il codice già scritto e ritorno al caricamento. |

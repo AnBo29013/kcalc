@@ -213,6 +213,7 @@ button{cursor:pointer}
 .quick .q-lbl{color:var(--ink-2)}
 .quick .btn{font-size:13px;padding:4px 10px}
 .quick .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.quick .q-gen.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .filters.collapsed #addTitle{margin-bottom:0}
 .filters.collapsed .chev{transform:rotate(-45deg);margin-bottom:0}
 .tr-bar{display:none;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -482,6 +483,14 @@ input.d-in.d-bad{border-color:var(--danger)!important;box-shadow:inset 0 0 0 1px
 .p-grid td.p-scad{white-space:nowrap;position:relative}   /* contiene il testo per i lettori di schermo */
 .p-grid .pv-loc{width:130px;text-align:left}
 .p-grid td.g-mod{font-weight:600}
+.p-ctrl .p-fsum{flex:1 1 100%}
+.p-fsum{margin:4px 0 0;padding:7px 10px;border-radius:8px;background:var(--surface-2);font-size:13.5px;line-height:1.5}
+.p-fsum .fs-l{color:var(--ink-2)}
+.p-ctrl .p-q{flex:1 1 100%;max-width:560px}
+.p-ctrl .p-q input{width:100%;box-sizing:border-box}
+.stepper{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.stepper b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+.stepper .st{min-width:28px;min-height:28px;padding:0 6px;font-size:16px;line-height:1}
 .base-grid{max-width:520px;margin-bottom:12px}
 .base-sec+.base-sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .base-grid .loc-name{width:100%;min-width:160px;text-align:left}
@@ -906,6 +915,19 @@ let addMeal="colazione";   // pasto a cui aggiungere, ricordato nella sessione
 let view="day";            // "day" = giornate, "dis" = consultazione della dispensa
 const PV0={q:"",scad:"all",uso:"all",loc:"",locs:[],tipi:[],marca:"",rem:"all",sort:"scad",dir:"asc",count:false};
 const remZero=f=>f.rem!=null&&f.rem<=0;   // confezione finita: rimanenza 0
+// sommario dei filtri applicati, sopra i comandi di ricerca
+function pvSummary(P){
+  const SC={exp:"Scaduti",soon:`Entro ${SOON_DAYS} giorni`,d7:"Entro 7 giorni",d15:"Entro 15 giorni"};
+  const parts=[];
+  if(P.scad&&P.scad!=="all")parts.push(`Scadenza: <b>${SC[P.scad]||esc(P.scad)}</b>`);
+  if(P.uso&&P.uso!=="all")parts.push(`Stato d’uso: <b>${P.uso==="yes"?"In uso":"Non in uso"}</b>`);
+  if(P.rem&&P.rem!=="all")parts.push(`Rimanenza: <b>0</b>`);
+  if(P.tipi&&P.tipi.length)parts.push(`Tipo: <b>${P.tipi.map(t=>esc(t||"senza tipo")).join(", ")}</b>`);
+  if(P.locs&&P.locs.length)parts.push(`Dispensa: <b>${P.locs.map(l=>esc(l||"non indicata")).join(", ")}</b>`);
+  if(P.marca)parts.push(`Marca: <b>${P.marca==="__none"?"non indicata":esc(P.marca)}</b>`);
+  if(P.q&&P.q.trim())parts.push(`Testo: <b>“${esc(P.q.trim())}”</b>`);
+  return parts.length?`<span class="fs-l">Filtri applicati:</span> ${parts.join(" · ")}`:`<span class="fs-l">Nessun filtro applicato</span>: sono visibili tutti gli articoli.`;
+}
 const pvActive=P=>!!(P.q.trim()||P.scad!=="all"||P.uso!=="all"||(P.locs&&P.locs.length)||(P.tipi&&P.tipi.length)||P.marca||P.rem!=="all");
 let pv={...PV0};
 let pvi={...PV0};   // ricerca e filtri della vista integratori   // ricerca e filtri della vista dispensa
@@ -1306,10 +1328,12 @@ function passAna(f,skip){
   return true;
 }
 // scelte rapide del box di aggiunta: Anagrafica > Generico > [linea] > descrizione
-const QUICK=[
+const QUICK=[   // ordine dei pulsanti; "Generici" (filtri) va dopo i primi due
+  {lab:"Polline",desc:"polline",path:"Generico › Polline"},
   {lab:"Olio EVO",desc:"olio extravergine d'oliva",path:"Generico › Olio Extravergine d’Oliva"},
   {lab:"Verdura",desc:"verdura",linea:"valori riferimento",path:"Generico › Valori Riferimento › VERDURA"},
-  {lab:"Polline",desc:"polline",path:"Generico › Polline"}
+  {lab:"Frutta",desc:"frutta",linea:"valori riferimento",path:"Valori Riferimento › FRUTTA"},
+  {lab:"Carne e Pesce",desc:"carne e pesce",linea:"valori riferimento",path:"Valori Riferimento › CARNE E PESCE"}
 ];
 function quickFood(q){
   const nd=x=>norm(x).replace(/[’']/g,"'"), d=nd(q.desc);
@@ -2047,12 +2071,22 @@ function setupAdder(){
   inp.addEventListener("input",()=>{inp.setCustomValidity("");delete inp.dataset.fid;delete inp.dataset.quick;sync();openSugg();});
   renderQuick=()=>{
     const el=$("#quickAdd"); if(!el)return;
-    el.innerHTML=`<span class="q-lbl" id="quickLbl">Scelta rapida:</span>`+QUICK.map((x,i)=>{
+    const btns=QUICK.map((x,i)=>{
       const f=quickFood(x);
       return `<button class="btn ghost" type="button" data-quick="${i}"${f?` title="Anagrafica › ${esc(x.path)}"`:` aria-disabled="true" title="Non presente in anagrafica: ${esc(x.path)}"`}>${esc(x.lab)}</button>`;
-    }).join("");
+    });
+    // Generici: imposta i filtri Anagrafica + Generico e apre la ricerca (terzo pulsante)
+    btns.splice(2,0,`<button class="btn ghost q-gen${filt.src==="ana"&&filt.gen&&!filt.vr?" on":""}" type="button" id="quickGen" aria-pressed="${filt.src==="ana"&&filt.gen&&!filt.vr}"${catalog.length?` title="Cerca tra gli alimenti generici dell’anagrafica (filtri Anagrafica + Generico)"`:` aria-disabled="true" title="Anagrafica non caricata"`}>Generici</button>`);
+    el.innerHTML=`<span class="q-lbl" id="quickLbl">Scelta rapida:</span>`+btns.join("");
   };
   $("#quickAdd").addEventListener("click",e=>{
+    if(e.target.closest("#quickGen")){
+      if(!catalog.length){ai.textContent="Carica prima l’anagrafica alimenti.";return;}
+      filt.src="ana"; filt.gen=true; filt.vr=false; applyF(null); renderQuick();
+      inp.value=""; delete inp.dataset.fid; delete inp.dataset.quick; sync(); inp.focus(); openSugg();
+      ai.textContent="Filtri impostati: Anagrafica + Generico.";
+      return;
+    }
     const b=e.target.closest("[data-quick]"); if(!b)return;
     const x=QUICK[+b.dataset.quick], f=quickFood(x);
     if(!f){ai.textContent=`“${x.path}” non è presente in anagrafica.`;return;}
@@ -3106,6 +3140,7 @@ function renderPG(G){
   const tipiP=[...tipoCnt.keys()].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
   if(!Array.isArray(P.tipi))P.tipi=[]; P.tipi=P.tipi.filter(t=>tipoCnt.has(t)).slice(0,1);   // elenco a tendina: un tipo alla volta
   const marche=[...new Set(L().map(f=>f.marca||""))].sort((a,b)=>(a==="")-(b==="")||a.localeCompare(b,"it"));
+  const marcaCnt=new Map(); L().forEach(f=>marcaCnt.set(f.marca||"",(marcaCnt.get(f.marca||"")||0)+1));
   if(P.marca&&!marche.includes(P.marca==="__none"?"":P.marca))P.marca="";
   const seg=(name,cur,opts)=>`<div class="opts">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}"${cur===v?" checked":""}><span>${l}</span></label>`).join("")}</div>`;
   const sumHtml=`<p class="p-sum">${L().length===1?"1 articolo":`${L().length} articoli`}${info.hasUso?`, ${nUso} in uso`:""}
@@ -3116,13 +3151,14 @@ function renderPG(G){
     ${sumHtml}
     ${catalog.length?pantryAddForm(G):""}
     <div class="p-ctrl">
-      <label class="fld"><span>Cerca</span><input type="search" id="${G.px}Q" value="${esc(P.q)}" placeholder="Nome, marca, tipo o barcode" autocomplete="off" enterkeyhint="search"></label>
       <fieldset class="seg"><legend>Scadenza</legend>${seg(G.px+"Scad",P.scad,[["all","Tutti"],["exp",`Scaduti (${nExp})`],["soon",`Entro ${SOON_DAYS} giorni (${nSoon})`],["d7",`Entro 7 giorni (${nIn(7)})`],["d15",`Entro 15 giorni (${nIn(15)})`]])}</fieldset>
       ${info.hasUso?`<fieldset class="seg"><legend>Stato d’uso</legend>${seg(G.px+"Uso",P.uso,[["all","Tutti"],["yes",`<span class="sem red" aria-hidden="true"></span>In uso`],["no",`<span class="sem green" aria-hidden="true"></span>Non in uso`]])}</fieldset>`:""}
       <fieldset class="seg"><legend>Rimanenza</legend>${seg(G.px+"Rem",P.rem,[["all","Tutti"],["zero",`Rimanenza 0 (${nZero})`]])}</fieldset>
       ${tipiP.length>1?`<label class="fld"><span>Tipo alimento</span><select id="${G.px}Tipo"><option value="__tutti">Tutti</option>${tipiP.map(t=>`<option value="${esc(t)}"${P.tipi[0]===t?" selected":""}>${esc(t||"senza tipo")} (${tipoCnt.get(t)})</option>`).join("")}</select></label>`:""}
+      ${marche.some(Boolean)?`<label class="fld"><span>Marca</span><select id="${G.px}Marca"><option value="">Tutte</option>${marche.map(l=>`<option value="${l?esc(l):"__none"}"${P.marca===(l||"__none")?" selected":""}>${esc(l||"non indicata")} (${marcaCnt.get(l)||0})</option>`).join("")}</select></label>`:""}
       ${info.hasLoc&&locs.length>1?`<fieldset class="chips p-locs"><legend>Dispensa di appartenenza</legend><div class="opts">${locs.map(l=>`<label><input type="checkbox" data-plocs="1" value="${esc(l)}"${P.locs.includes(l)?" checked":""}><span>${esc(l||"non indicata")}<small>${locCnt.get(l)||0}</small></span></label>`).join("")}</div></fieldset>`:""}
-      ${marche.some(Boolean)?`<label class="fld"><span>Marca</span><select id="${G.px}Marca"><option value="">Tutte</option>${marche.map(l=>`<option value="${l?esc(l):"__none"}"${P.marca===(l||"__none")?" selected":""}>${esc(l||"non indicata")}</option>`).join("")}</select></label>`:""}
+      <p class="p-fsum" id="${G.px}FSum" aria-live="polite">${pvSummary(P)}</p>
+      <label class="fld p-q"><span>Cerca</span><input type="search" id="${G.px}Q" value="${esc(P.q)}" placeholder="Nome, marca, tipo o barcode" autocomplete="off" enterkeyhint="search"></label>
     </div>
     <div class="p-countbar">
       <p class="p-count" id="${G.px}Count" aria-live="polite"></p>
@@ -3132,7 +3168,7 @@ function renderPG(G){
     <div id="${G.px}List"></div>`;
   $("#"+G.px+"Inv").onclick=()=>inventoryPdf(G);
   wirePantryAdd(G);
-  const upd=()=>{save();renderPGList(G);const c=$("#"+G.px+"Clear");if(c)c.disabled=!pvActive(P);};
+  const upd=()=>{save();renderPGList(G);const c=$("#"+G.px+"Clear");if(c)c.disabled=!pvActive(P);const fs=$("#"+G.px+"FSum");if(fs)fs.innerHTML=pvSummary(P);};
   $("#"+G.px+"Clear").onclick=()=>{Object.assign(P,{q:"",scad:"all",uso:"all",loc:"",locs:[],tipi:[],marca:"",rem:"all"});save();renderPG(G);const q=$("#"+G.px+"Q");if(q)q.focus();};
   $("#"+G.px+"Q").addEventListener("input",e=>{P.q=e.target.value;upd();});
   el.querySelectorAll(`input[name="${G.px}Scad"]`).forEach(r=>r.onchange=()=>{P.scad=r.value;upd();});
@@ -3144,6 +3180,8 @@ function renderPG(G){
   $("#"+G.px+"List").addEventListener("click",e=>{
     const h=e.target.closest("[data-sort]");
     if(h){const k=h.dataset.sort;if(P.sort===k)P.dir=P.dir==="desc"?"asc":"desc";else{P.sort=k;P.dir=PCOLS.find(c=>c.k===k).num?"desc":"asc";}upd();const nb=$(`#${G.px}List [data-sort="${k}"]`);if(nb)nb.focus();return;}
+    const st=e.target.closest("[data-numstep]");
+    if(st){const g=groupOf(st);if(g.length)setPantryCount(G,g,g.length+(+st.dataset.numstep),null,+st.dataset.numstep);return;}
     const r=e.target.closest("[data-greset]");
     if(r){const g=groupOf(r);if(g.length){g.forEach(f=>setUdcGrams(f,f.nativeG));afterPantryEdit(`[data-g="${g[0].id}"]`);}return;}
     const d=e.target.closest("[data-delp]");
@@ -3302,12 +3340,13 @@ function wirePEdit(G){
     });
   };
 }
-function setPantryCount(G,g,n,inp){
+function setPantryCount(G,g,n,inp,step){
+  const fsel=id=>step?`[data-numid="${id}"][data-numstep="${step}"]`:`[data-num="${id}"]`;   // fuoco sul pulsante appena usato
   const n0=g.length, f0=g.find(x=>!x.inUso)||g[0], what=`“${f0.desc}”${f0.scad?` (scad. ${showDate(f0.scad)})`:""}`;
   if(n>n0){
     const stamp=Date.now().toString(36), made=[];
     for(let i=0;i<n-n0;i++){const c={...f0,id:(G.id==="integ"?"im":"pm")+stamp+"_"+i+"_"+f0.key,inUso:false,manual:true};delete c.rem;delete c.deleted;delete c.delAt;made.push(c);}
-    foods.push(...made); labelPantry(foods); afterPantryEdit(`[data-num="${f0.id}"]`);
+    foods.push(...made); labelPantry(foods); afterPantryEdit(fsel(f0.id));
     showUndo(`${what}: ${n0} → ${n} confezioni.`,()=>{foods=foods.filter(f=>!made.includes(f));afterPantryEdit(null);});
     return;
   }
@@ -3317,7 +3356,7 @@ function setPantryCount(G,g,n,inp){
     const at=new Date().toISOString(); let used=0;
     gone.forEach(f=>{f.deleted=true;f.delAt=at;used+=zeroDeleted(f);});
     const keep=g.find(f=>!f.deleted);
-    afterPantryEdit(keep?`[data-num="${(g.find(x=>!x.deleted&&!x.inUso)||keep).id}"]`:null); renderDay();
+    afterPantryEdit(keep?fsel((g.find(x=>!x.deleted&&!x.inUso)||keep).id):null); renderDay();
     showUndo(`${what}: ${n0} → ${n} confezioni, ${gone.length===1?"1 spostata":gone.length+" spostate"} nei Cancellati.`+(used?` ${used===1?"1 voce dei pasti azzerata":`${used} voci dei pasti azzerate`}.`:""),()=>{
       gone.forEach(f=>{delete f.deleted;delete f.delAt;restoreDeleted(f);}); afterPantryEdit(null); renderDay();
     });
@@ -3437,7 +3476,8 @@ function renderPGList(G){
   const rows=rowsData.map(G=>{
     const f=G.f, exp=daysLeft(f.scad)<0, u=parseUdv(f.uVend);
     const nUso=G.items.filter(x=>x.inUso).length, anyUso=nUso>0, allUso=nUso===G.n, mixed=anyUso&&!allUso;
-    const numCell=`<td class="num cnt">${G.n}</td>`;   // valori in sola lettura: si modificano con “Modifica”
+    // Num: − e + tolgono o aggiungono una confezione; la rimanenza si ricalcola sulle confezioni rimaste
+    const numCell=`<td class="num cnt"><span class="stepper"><button class="btn small ghost st" type="button" data-numstep="-1" data-numid="${esc(f.id)}" aria-label="Una confezione in meno di ${esc(f.desc)}">−</button><b>${G.n}</b><button class="btn small ghost st" type="button" data-numstep="1" data-numid="${esc(f.id)}" aria-label="Una confezione in più di ${esc(f.desc)}">+</button></span></td>`;
     const totCell=!G.counted?`<td class="num muted">–</td>`
       :u?`<td class="num">${(u.rq*G.n).toLocaleString("it-IT",{maximumFractionDigits:2})} ${esc(u.ru)}</td>`
       :`<td class="num muted" title="Quantità non ricavabile dall’unità di vendita">${G.n} × ${esc(f.uVend)||"–"}</td>`;
@@ -4512,7 +4552,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.1.2", APP_DATE="2026-12-20T13:35";
+const APP_VERSION="12.1.3", APP_DATE="2026-12-21T13:10";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
