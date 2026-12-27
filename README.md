@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **12.1.4** (23 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **12.1.5** (27 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -28,9 +28,12 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
   - articoli eliminati nella sezione Cancellati, da cui si ripristinano o si cancellano definitivamente.
   - le voci dei pasti che usano un articolo eliminato restano in rosso, con DELETED e quantità 0.
   - filtro Rimanenza 0 per le confezioni finite e pulsante Pulisci filtri;
-  - aggiunta manuale di confezioni con codice a barre, scadenza, numero di unità di vendita e, se serve, unità di consumo e dispensa di appartenenza; restano anche ricaricando il file Excel.
-- **Anagrafica alimenti**: box in Anagrafiche per consultare, aggiungere, modificare ed eliminare gli alimenti (valori per 100 g, unità di vendita e di consumo, marca e linea prodotto con relazione 1:N); le modifiche valgono anche per dispensa, integratori e pasti e prevalgono sul file Excel ai nuovi caricamenti.
-- **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, caricata da un foglio Integratori del file Excel; nella ricerca è una fonte a parte.
+  - aggiunta manuale di confezioni con codice a barre, scadenza, numero di unità di vendita e, se serve, unità di consumo e dispensa di appartenenza;
+  - pulsante **Anagrafica** su ogni riga per aprire l’alimento nell’Anagrafica alimenti.
+- **Anagrafica alimenti**: box in Anagrafiche per consultare, aggiungere, modificare ed eliminare gli alimenti (valori per 100 g, unità di vendita e di consumo, marca e linea prodotto con relazione 1:N); le modifiche valgono anche per dispensa, integratori e pasti; pulsante **Togli testo tra parentesi** per ripulire le descrizioni.
+- **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, nella ricerca è una fonte a parte.
+- **Aggiungi alimenti ai pasti**: scelto un alimento, la **rimanenza** in dispensa compare in sola lettura subito sotto.
+- **Copia negli appunti** dell'intera giornata (testo per i messaggi e tabelle per Word, Excel, Outlook), con lo stesso flag "con Allenamento" del report.
 - **Report PDF** della giornata della scheda aperta: totale e obiettivi, ripartizione per pasto, pasti con gli alimenti e, con il flag "con Allenamento" (attivo di default), l'allenamento. La libreria jsPDF si carica da cdnjs solo quando crei il report.
 - **Sincronizzazione con OneDrive**: un solo database su OneDrive, aggiornato da iPhone e dal computer, con avviso se un altro dispositivo ha salvato nel frattempo.
 - **Esportazione di un pasto** come tabella da incollare in Excel, Word o Outlook, oppure come file CSV.
@@ -54,7 +57,7 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
 
 Per aggiornare l'app sostituisci `index.html` (e `STORICO.md`) con la nuova versione: GitHub Pages ripubblica in automatico. La versione in uso compare in fondo alla pagina.
 
-> **Riservatezza.** Il sito pubblicato da GitHub Pages è raggiungibile da chiunque abbia l'indirizzo, anche se il repository è privato (salvo i piani Enterprise con accesso limitato). Non caricare nel repository il file Excel né il database: i dati personali restano solo sui tuoi dispositivi.
+> **Riservatezza.** Il sito pubblicato da GitHub Pages è raggiungibile da chiunque abbia l'indirizzo, anche se il repository è privato (salvo i piani Enterprise con accesso limitato). Non caricare nel repository i file Excel né il database: i dati personali restano solo sui tuoi dispositivi.
 
 ## Installazione su iPhone
 
@@ -62,32 +65,24 @@ Per aggiornare l'app sostituisci `index.html` (e `STORICO.md`) con la nuova vers
 2. Tocca **Condividi → Aggiungi alla schermata Home**.
 3. KCalc si apre a schermo intero, con la propria icona.
 
-## Dati di partenza: il file Excel
+## Anagrafica alimenti in Excel
 
-KCalc legge un file `.xlsx` con due fogli, più un terzo facoltativo per gli integratori, collegati dal **barcode**. I fogli e le colonne vengono riconosciuti dal nome. Se il riconoscimento non riesce, li abbini a mano; l'abbinamento viene ricordato per le importazioni successive.
+Nella pagina **Dati**, box **File Excel Alimenti**:
 
-**Foglio anagrafica** (nome che contiene "anagrafica", "alimenti" o "prodotti"): una riga per alimento, valori per 100 g.
+- **Esporta Excel** scarica tutta l'anagrafica alimenti in un `.xlsx` (foglio «Anagrafica»), con il codice a barre come testo e il filtro automatico.
+- Con l'opzione **con verifica Marca e Linea** il file ha anche «Marca estratta» dopo Marca, «Linea estratta» dopo Linea prodotto e, in fondo, «Corrisponde Marca» e «Corrisponde Linea» (VERO/FALSO). Il testo dell'ultima coppia di parentesi della descrizione è letto come MARCA-LINEA PRODOTTO (divisione sulla prima « - », altrimenti sul primo trattino) e confrontato con i campi, senza distinguere maiuscole, accenti e spazi; senza parentesi le celle restano vuote.
+- **Carica Excel** legge il foglio di anagrafica e riconosce le colonne dalle intestazioni (le colonne di verifica sono ignorate). Abbina gli alimenti per codice a barre (o per descrizione + marca se manca), aggiorna quelli presenti e aggiunge i nuovi, dopo un riepilogo da confermare; colonne assenti e alimenti non presenti nel file restano invariati. Le modifiche passano alle confezioni in dispensa; Annulla nella barra.
 
-| Campo | Obbligatorio | Note |
-| --- | --- | --- |
-| Barcode | sì | Gli alimenti senza barcode vengono comunque caricati |
-| Descrizione | sì | |
-| Marca, Tipo | | Le marche "Generico" e "Valori Riferimento" hanno un filtro dedicato |
-| Energia (kcal), Carboidrati, di cui zuccheri, Proteine, Grassi, di cui saturi, Fibre, Sale | | Per 100 g |
-| Unità di vendita | | Per esempio "Confezione 500 g"; un numero da solo vale grammi |
-| Unità di consumo, Grammi per unità di consumo | | Per esempio "Porzione", 80 |
+| Colonna | Note |
+| --- | --- |
+| Barcode | Chiave dell'alimento; senza barcode vale descrizione + marca |
+| Descrizione | Obbligatoria |
+| Marca, Linea prodotto, Tipo | La linea prodotto vale solo con una marca |
+| Energia (kcal / 100 g), Carboidrati, di cui zuccheri, Proteine, Grassi, di cui saturi, Fibre, Sale | Per 100 g; energia mancante calcolata dai macronutrienti |
+| Unità di vendita | Per esempio "500 g"; un numero da solo vale grammi |
+| Unità di consumo, Grammi per unità di consumo | Per esempio "Porzione", 80 |
 
-**Foglio dispensa** (nome che contiene "dispensa", "magazzino" o "scorte"): una riga per confezione presente in casa.
-
-| Campo | Obbligatorio | Note |
-| --- | --- | --- |
-| Barcode | sì | Collega la confezione all'anagrafica |
-| Data di scadenza | | |
-| Unità di consumo sostitutiva, Grammi per unità sostitutiva | | Sostituiscono quelle dell'anagrafica per questa confezione |
-| In corso d’uso | | Sì, X, 1, "aperto" o simili = in uso; vuoto = non in uso |
-| Dispensa di appartenenza | | Per esempio Frigo, Credenza, Freezer |
-
-**Foglio integratori** (facoltativo, nome che contiene "integratori"): stessa struttura del foglio dispensa, una riga per confezione; i barcode devono essere presenti nell'anagrafica alimenti. Nell'abbinamento si può scegliere "— nessuno —".
+Dispensa e integratori non si importano da Excel: si gestiscono nelle Anagrafiche (aggiunta singola e caricamento massivo) e si conservano nel database.
 
 ## Salvataggio dei dati
 
@@ -118,7 +113,7 @@ L'accesso usa OAuth 2.0 con PKCE direttamente dal browser, senza server intermed
 
 | Libreria | Versione | Uso | Licenza |
 | --- | --- | --- | --- |
-| [SheetJS](https://sheetjs.com) | 0.18.5 | Lettura del file Excel | Apache 2.0 |
+| [SheetJS](https://sheetjs.com) | 0.18.5 | Esportazione e caricamento Excel dell’anagrafica | Apache 2.0 |
 | [sql.js](https://github.com/sql-js/sql.js) | 1.10.3 | SQLite nel browser (WebAssembly) | MIT |
 | [JSZip](https://stuk.github.io/jszip/) | 3.10.1 | Database compresso nel salvataggio da claude.ai | MIT o GPLv3 |
 
