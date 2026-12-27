@@ -1050,7 +1050,19 @@ function yes(v){
 }
 // articolo eliminato dalla dispensa (o cancellato definitivamente): nei pasti in rosso, con “DELETED” e quantità 0
 const isDelF=f=>!!f&&(f.deleted||f.gone||/ DELETED$/.test(f.desc||""));
-const nameOf=f=>f.deleted&&!/ DELETED$/.test(f.desc)?f.desc+" DELETED":f.desc;
+// Proper Case: iniziale maiuscola per ogni parola (anche dopo trattino, apostrofo, punto o &), resto minuscolo
+const properCase=t=>String(t||"").toLocaleLowerCase("it-IT").replace(/(^|[\s\-'’./&(])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("it-IT"));
+// descrizione mostrata: descrizione + " (Marca-linea prodotto)" o " (Marca)", marca in Proper Case; non ripetuta se già in coda
+function dispName(f){
+  if(!f)return "";
+  const full=String(f.desc||""), del=/ DELETED$/.test(full), d=del?full.slice(0,-8):full, m=String(f.marca||"").trim(); if(!m)return full;
+  const l=String(f.linea||"").trim(), suf=`(${properCase(m)}${l?"-"+l:""})`;
+  const x=parseParen(d);
+  if(x&&norm(x.marca)===norm(m)&&norm(x.linea)===norm(l))return full;   // le parentesi della descrizione dicono già marca e linea
+  if(norm(d).endsWith(norm(suf)))return full;
+  return `${d} ${suf}${del?" DELETED":""}`;
+}
+const nameOf=f=>{const n=dispName(f);return f.deleted&&!/ DELETED$/.test(f.desc)?n+" DELETED":n;};
 function chips(f){if(f.deleted)return `<span class="chip exp">eliminato dalla dispensa</span>`;if(f.src==="snap")return `<span class="chip soon">${f.orig==="dis"?"non più in dispensa":"non più in anagrafica"}</span>`;return f.src==="ana"?`<span class="chip ok">da anagrafica</span>`:f.int?`<span class="chip ok">integratore</span> ${expChip(f.scad)}`:`${expChip(f.scad)} ${tagChips(f)}`;}
 function tagChips(f){
   const uso=info.hasUso?(f.inUso?`<span class="chip use"><span class="sem red" aria-hidden="true"></span>in uso</span> `:`<span class="chip use"><span class="sem green" aria-hidden="true"></span>non in uso</span> `):"";
@@ -1261,7 +1273,7 @@ function labelPantry(out){
   out.sort((x,y)=>(x.scad||"9999").localeCompare(y.scad||"9999")||x.desc.localeCompare(y.desc,"it"));
   const seen=new Map();
   out.forEach(f=>{
-    let lab=f.desc+(f.scad?` (scad. ${showDate(f.scad)})`:"");
+    let lab=dispName(f)+(f.scad?` (scad. ${showDate(f.scad)})`:"");
     const c=(seen.get(lab)||0)+1; seen.set(lab,c);
     if(c>1)lab+=` [${c}]`;
     f.label=lab;
@@ -1269,7 +1281,7 @@ function labelPantry(out){
 }
 function labelCatalog(catItems){
   catItems.sort((x,y)=>x.desc.localeCompare(y.desc,"it"));
-  catItems.forEach(f=>{f.base=f.marca?`${f.desc} (${f.marca})`:f.desc;});
+  catItems.forEach(f=>{f.base=dispName(f);});
   const dc=new Map(); catItems.forEach(f=>dc.set(norm(f.base),(dc.get(norm(f.base))||0)+1));
   const nb=new Map();
   catItems.forEach(f=>{
@@ -1725,7 +1737,7 @@ function nutrCells(n,dec){
   return c.map(([l,v,x])=>`<td class="nv${x?" x":""}" data-l="${l}">${v}</td>`).join("");
 }
 const MCOLS=[
-  {k:"name",l:"Alimento",cls:"desc",v:it=>{const f=foodById(it.fid);return f?f.desc:"";}},
+  {k:"name",l:"Alimento",cls:"desc",v:it=>{const f=foodById(it.fid);return f?dispName(f):"";}},
   {k:"qty",l:"Quantità",v:it=>+it.qty||0,num:true},
   {k:"unit",l:"Unità",v:it=>{const f=foodById(it.fid);return it.mode==="u"&&f?(f.uCons||"unità"):"grammi";}},
   {k:"g",l:"g",t:"Grammi",num:true},{k:"kcal",l:"kcal",t:"Calorie",num:true},{k:"carb",l:"Carb.",t:"Carboidrati",num:true},
@@ -2223,7 +2235,7 @@ function setupAdder(){
       const meta=f.tr?[`${fmt(f.n.kcal,0)} kcal, C ${fmt(f.n.carb,0)} g, P ${fmt(f.n.prot,0)} g, G ${fmt(f.n.fat,0)} g`]:[scad,udc,f.src==="dis"?f.loc:"",f.src!=="dis"?f.tipo:""].filter(Boolean);
       return `<li role="option" id="opt-${i}" data-i="${i}" aria-selected="false">
         ${dis?`<span class="sem ${nUso?"red":"green"}" aria-hidden="true"></span>`:""}
-        <span class="s-txt"><span class="s-name">${esc(f.desc)}${f.src!=="dis"&&f.marca?` <span class="s-meta">${esc(f.marca)}</span>`:""}${f.src==="dis"?` <span class="s-cnt" title="Confezioni in dispensa con stessa scadenza e unità di consumo">${n} in dispensa</span>`:""}</span>${meta.length?`<span class="s-meta">${meta.map(x=>x.startsWith("<span")?x:esc(x)).join(", ")}</span>`:""}</span></li>`;
+        <span class="s-txt"><span class="s-name">${esc(dispName(f))}${f.src==="dis"?` <span class="s-cnt" title="Confezioni in dispensa con stessa scadenza e unità di consumo">${n} in dispensa</span>`:""}</span>${meta.length?`<span class="s-meta">${meta.map(x=>x.startsWith("<span")?x:esc(x)).join(", ")}</span>`:""}</span></li>`;
     }).join("")+(groups.length>MAX?`<li class="s-more" aria-hidden="true">Altri ${groups.length-MAX} risultati: scrivi per restringere</li>`:"")
     :`<li class="s-empty" aria-hidden="true">${available().length?"Nessun articolo corrisponde alla ricerca.":foods.length||catalog.length?"Nessun articolo con i filtri attivi.":"Apri il database o carica l’anagrafica alimenti da Dati."}</li>`;
     ul.hidden=false; inp.setAttribute("aria-expanded","true"); act=-1;
@@ -2289,8 +2301,8 @@ function setupAdder(){
     reset(); save(); renderMeal(m); renderDay();
     if(!matchMedia("(pointer:coarse)").matches){inp.focus();closeSugg();}
     const where=`${m.name} ${view==="tr"?"dell’allenamento":`della giornata ${cur+1}`}${collapsed[m.id]?" (pasto compresso)":""}`;
-    ai.innerHTML=daysLeft(f.scad)<0?`<span class="chip exp">${esc(f.desc)} aggiunto a ${esc(where)}, ma è scaduto il ${showDate(f.scad)}</span>`
-      :`${esc(f.desc)} aggiunto a ${esc(where)}.`;
+    ai.innerHTML=daysLeft(f.scad)<0?`<span class="chip exp">${esc(dispName(f))} aggiunto a ${esc(where)}, ma è scaduto il ${showDate(f.scad)}</span>`
+      :`${esc(dispName(f))} aggiunto a ${esc(where)}.`;
   };
   $("#addBtn").onclick=add;
   $("#addToggle").onclick=()=>{collapsed.__add=!collapsed.__add;save();syncAddBox();};
@@ -3154,7 +3166,7 @@ function renderCat(){
     ${list.length?`<div class="p-grid" role="region" aria-label="Anagrafica alimenti" tabindex="0"><table>
       <thead><tr><th scope="col">Alimento</th><th scope="col"><span class="sr">Aggiungi in dispensa</span></th><th scope="col"><span class="sr">Modifica</span></th><th scope="col"><span class="sr">Elimina</span></th><th scope="col">Codice a barre</th><th scope="col" class="r" title="Grammi (o ml) per unità di vendita">g per UdV</th><th scope="col" class="r" title="Grammi per unità di consumo">g per UdC</th><th scope="col">Tipo</th><th scope="col" class="r">kcal</th><th scope="col" class="r">CHO</th><th scope="col" class="r">PRO</th><th scope="col" class="r">FAT</th></tr></thead>
       <tbody>${list.slice(0,catLimit).map(a=>`<tr${catEdit===a.key?' class="cat-on"':""}>
-        <th scope="row">${esc(a.desc)}${a.marca?` <small>${esc(a.marca)}${a.linea?` · ${esc(a.linea)}`:""}</small>`:""}${a.manual?` <span class="chip">modificato</span>`:""}</th>
+        <th scope="row">${esc(dispName(a))}${a.manual?` <span class="chip">modificato</span>`:""}</th>
         <td><button class="btn small" type="button" data-cattopan="${esc(a.key)}"${a.bc?` aria-label="Aggiungi ${esc(a.desc)} alla dispensa"`:` disabled title="Senza codice a barre: aggiungi il codice con Modifica per caricarlo in dispensa"`}>+ Dispensa</button></td>
         <td><button class="btn small" type="button" data-catedit="${esc(a.key)}" aria-label="Modifica ${esc(a.desc)}">Modifica</button></td><td><button class="btn small danger" type="button" data-catdel="${esc(a.key)}" aria-label="Elimina ${esc(a.desc)} dall’anagrafica">Elimina</button></td>
         <td>${esc(a.bc||"–")}</td>
@@ -3274,7 +3286,7 @@ const bulkNew=()=>({bc:"",scad:"",n:"1",loc:""});
 function bulkForm(G){
   if(!bulkOpen[G.id])return "";
   const rows=bulkRows[G.id]||(bulkRows[G.id]=[bulkNew(),bulkNew(),bulkNew()]);
-  const name=r=>{const k=bcKey(r.bc);const a=k?catalog.find(x=>x.key===k):null;return !r.bc.trim()?"":a?`${a.desc}${a.marca?" · "+a.marca:""}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";};
+  const name=r=>{const k=bcKey(r.bc);const a=k?catalog.find(x=>x.key===k):null;return !r.bc.trim()?"":a?`${dispName(a)}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";};
   const M=bulkMsg[G.id];
   return `<form class="padd bulk" id="${G.px}Bulk" novalidate aria-label="Caricamento massivo: ${esc(G.title)}">
     <p class="pf-note">Una riga per alimento: codice a barre, data di scadenza (facoltativa), numero di unità di vendita e dispensa di appartenenza (facoltativa, dall’elenco delle Anagrafiche di Base). Puoi incollare più righe copiate da Excel nel primo campo, con le colonne nello stesso ordine; con un lettore di codici a barre, Invio dal codice passa alla scadenza e Invio dalla scadenza al codice della riga successiva (UdV e dispensa restano quelle della riga, modificabili).</p>
@@ -3308,7 +3320,7 @@ function wireBulk(G){
     const r=rows[+tr.dataset.brow]; r[t.dataset.bf]=t.value; delete r.err;
     if(t.dataset.bf==="bc"){   // nome dall'anagrafica mentre si scrive
       const k=bcKey(t.value), a=k?catalog.find(x=>x.key===k):null, td=tr.querySelector(".b-name");
-      td.textContent=!t.value.trim()?"":a?`${a.desc}${a.marca?" · "+a.marca:""}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";
+      td.textContent=!t.value.trim()?"":a?`${dispName(a)}${a.uVend?" · "+a.uVend:""}`:"non presente nell’anagrafica";
       if(t.value.trim()&&!a)td.insertAdjacentHTML("beforeend"," "+catNewBtn(`data-bnewcat="${tr.dataset.brow}"`,t.value));
       td.classList.toggle("bad",!!t.value.trim()&&!a); tr.classList.remove("b-err"); t.removeAttribute("aria-invalid");
     }
@@ -3394,7 +3406,7 @@ function wirePantryAdd(G){
     if(!a){prev.className="padd-prev msg-err";prev.innerHTML=`Codice a barre non presente nell’anagrafica alimenti. ${catNewBtn(`id="${G.px}AddNewCat"`,bc.value)}`;g.placeholder="dall’anagrafica";
       $("#"+G.px+"AddNewCat").onclick=()=>openCatNew(bc.value,{sel:"#"+G.px+"AddBc",keep:["AddBc","AddScad","AddN","AddG","AddLoc"].map(k=>["#"+G.px+k,($("#"+G.px+k)||{}).value||""])});return;}
     prev.className="padd-prev ok";
-    prev.innerHTML=`<strong>${esc(a.desc)}</strong>${a.marca?` · ${esc(a.marca)}`:""}${a.uVend?` · UdV ${esc(a.uVend)}`:""} · UdC ${esc(a.uCons||"grammi")}${a.gCons>0?` (${qtyStr(a.gCons)} g)`:""}`;
+    prev.innerHTML=`<strong>${esc(dispName(a))}</strong>${a.uVend?` · UdV ${esc(a.uVend)}`:""} · UdC ${esc(a.uCons||"grammi")}${a.gCons>0?` (${qtyStr(a.gCons)} g)`:""}`;
     g.placeholder=a.gCons>0?qtyStr(a.gCons):"–";
   };
   bc.addEventListener("input",show); nIn.addEventListener("input",projUpd);
@@ -3527,7 +3539,7 @@ function renderPG(G){
   renderPGList(G);
 }
 const PCOLS=[
-  {k:"name",l:"Alimento",cls:"nm",v:f=>f.desc},
+  {k:"name",l:"Alimento",cls:"nm",v:f=>dispName(f)},
   {k:"uso",l:"In uso",cls:"ctr",v:f=>f.inUso?1:0,num:true},
   {k:"scad",l:"Scadenza",v:f=>f.scad||"9999"},
   {k:"uvend",l:"UdV",t:"Unità di vendita",v:f=>f.uVend},
@@ -3573,7 +3585,7 @@ const pEdit={};   // riga aperta in modifica, per sezione: id della confezione d
 function pEditRow(G,g,cols){
   const f=g.find(x=>!x.inUso)||g[0], fu=fullQty(f), nUso=g.filter(x=>x.inUso).length, rq=fu?g.reduce((a,x)=>a+(remOf(x)??0),0):0, P=G.px+"E";
   return `<tr class="p-editrow"><td colspan="${cols}"><form class="padd p-edit" id="${G.px}Edit" novalidate aria-label="Modifica ${esc(f.desc)}">
-    <p class="p-edit-h"><strong>${esc(f.desc)}</strong>${f.marca?` · ${esc(f.marca)}`:""}${f.uVend?` · UdV ${esc(f.uVend)}`:""} <span class="muted">· ${g.length===1?"1 confezione":g.length+" confezioni"}; nome, marca e valori nutrizionali si modificano nell’Anagrafica alimenti</span></p>
+    <p class="p-edit-h"><strong>${esc(dispName(f))}</strong>${f.uVend?` · UdV ${esc(f.uVend)}`:""} <span class="muted">· ${g.length===1?"1 confezione":g.length+" confezioni"}; nome, marca e valori nutrizionali si modificano nell’Anagrafica alimenti</span></p>
     <div class="padd-grid">
       <label class="fld"><span>Data di scadenza</span><input type="text" class="d-in" autocomplete="off" id="${P}Scad" value="${esc(showDate(f.scad||""))}" placeholder="${DATE_PH}" title="gg/mm/aaaa o g/m/aa"></label>
       <label class="fld"><span class="req">Numero di UdV</span><input type="text" inputmode="numeric" autocomplete="off" id="${P}N" value="${g.length}"></label>
@@ -3690,7 +3702,7 @@ function renderTrash(){
     <div class="p-grid" role="region" aria-label="Alimenti eliminati" tabindex="0"><table><thead><tr>
       <th scope="col" class="nm">Alimento</th><th scope="col">Scadenza</th><th scope="col">UdV</th><th scope="col">Marca</th><th scope="col">Dispensa</th><th scope="col">Eliminato il</th><th scope="col"><span class="sr">Azioni</span></th>
     </tr></thead><tbody>${del.map(f=>`<tr>
-      <th scope="row" class="nm">${esc(f.desc)}</th>
+      <th scope="row" class="nm">${esc(dispName(f))}</th>
       <td>${expChip(f.scad)}</td>
       <td>${/^\s*\d+(?:[.,]\d+)?\s*$/.test(f.uVend||"")?`${esc(f.uVend.trim())} g`:esc(f.uVend)||`<span class="muted">–</span>`}</td>
       <td>${esc(f.marca)||`<span class="muted">–</span>`}</td>
@@ -3713,7 +3725,7 @@ function purgeDeleted(){
     const snapOf=new Map();
     refs.forEach(([it,f])=>{
       let sn=snapOf.get(f.id);
-      if(!sn){const d=nameOf(f);sn={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",desc:d,label:d,gone:true};delete sn.deleted;delete sn.delAt;snapOf.set(f.id,sn);snaps.push(sn);made.push(sn);}
+      if(!sn){const d=f.deleted&&!/ DELETED$/.test(f.desc)?f.desc+" DELETED":f.desc;sn={...f,id:"s_del_"+f.id+"_"+Date.now().toString(36),src:"snap",orig:"dis",desc:d,label:d,gone:true};delete sn.deleted;delete sn.delAt;snapOf.set(f.id,sn);snaps.push(sn);made.push(sn);}
       it.fid=sn.id;
     });
     foods=foods.filter(f=>!f.deleted);
@@ -3788,7 +3800,7 @@ function renderPGList(G){
       :G.counted&&G.n>1?`<td class="num${rq<=0?" muted":""}" title="Totale rimasto delle ${G.n} confezioni">${fmtRem(rq,fu.u)}</td>`
       :`<td class="num${rq<=0?" muted":""}" title="${f.rem!=null?`Rimasti ${fmtRem(rq,fu.u)} su ${fmtRem(fu.q,fu.u)}${rq<=0?": esaurito":""}`:"Confezione intera"}">${fmtRem(rq,fu.u)}</td>`;
     return `<tr class="${exp?"expired":""}" data-ids="${esc(G.items.map(x=>x.id).join(" "))}">
-      <th scope="row" class="nm">${info.hasUso?`<span class="sem ${anyUso?"red":"green"}" role="img" aria-label="${mixed?`in uso ${nUso} di ${G.n}`:anyUso?"in uso":"non in uso"}"></span>`:""}${esc(f.desc)}</th>
+      <th scope="row" class="nm">${info.hasUso?`<span class="sem ${anyUso?"red":"green"}" role="img" aria-label="${mixed?`in uso ${nUso} di ${G.n}`:anyUso?"in uso":"non in uso"}"></span>`:""}${esc(dispName(f))}</th>
       <td class="ctr p-uso" title="${nUso} confezion${nUso===1?"e":"i"} in uso su ${G.n}">${nUso?`${nUso}/${G.n}`:"No"}</td>
       <td class="acts"><button class="btn small" type="button" data-pick="${esc(f.id)}" aria-label="Aggiungi ${esc(f.desc)} a un pasto">Aggiungi</button>
         <button class="btn small ghost" type="button" data-pedit="${esc(f.id)}" aria-expanded="${pEdit[SEC.px]===f.id?"true":"false"}" aria-label="Modifica ${esc(f.desc)}">Modifica</button>
@@ -4860,7 +4872,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.1.5", APP_DATE="2026-12-27T18:25";
+const APP_VERSION="12.1.6", APP_DATE="2026-12-27T18:58";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"

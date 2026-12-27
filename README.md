@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **12.1.5** (27 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **12.1.6** (27 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -32,6 +32,7 @@ Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al datab
   - pulsante **Anagrafica** su ogni riga per aprire l’alimento nell’Anagrafica alimenti.
 - **Anagrafica alimenti**: box in Anagrafiche per consultare, aggiungere, modificare ed eliminare gli alimenti (valori per 100 g, unità di vendita e di consumo, marca e linea prodotto con relazione 1:N); le modifiche valgono anche per dispensa, integratori e pasti; pulsante **Togli testo tra parentesi** per ripulire le descrizioni.
 - **Dispensa Integratori**: sezione propria in Anagrafiche, con la stessa griglia, gli stessi filtri e le stesse azioni della dispensa, nella ricerca è una fonte a parte.
+- **Nome degli alimenti** mostrato come «Descrizione (Marca-Linea prodotto)», o «Descrizione (Marca)» senza linea, con la marca in Proper Case.
 - **Aggiungi alimenti ai pasti**: scelto un alimento, la **rimanenza** in dispensa compare in sola lettura subito sotto.
 - **Copia negli appunti** dell'intera giornata (testo per i messaggi e tabelle per Word, Excel, Outlook), con lo stesso flag "con Allenamento" del report.
 - **Report PDF** della giornata della scheda aperta: totale e obiettivi, ripartizione per pasto, pasti con gli alimenti e, con il flag "con Allenamento" (attivo di default), l'allenamento. La libreria jsPDF si carica da cdnjs solo quando crei il report.
