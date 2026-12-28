@@ -2,7 +2,7 @@
 
 Web app personale per comporre giornate alimentari di sei pasti con gli alimenti della propria dispensa, con il calcolo di calorie e nutrienti. È una sola pagina HTML: tutti i dati restano nel browser e in un file SQLite dell'utente, senza server e senza account.
 
-Versione corrente: **12.1.6** (27 dicembre 2026) · [Storico delle versioni](STORICO.md)
+Versione corrente: **12.1.7** (28 dicembre 2026) · [Storico delle versioni](STORICO.md)
 
 Numerazione MAGGIORE.MINORE.PATCH: patch per correzioni senza modifiche al database né nuovi box o sezioni; minore per nuovi box o sezioni senza modifiche al database; maggiore per modifiche al database o riorganizzazione dell'interfaccia.
 
@@ -72,7 +72,7 @@ Nella pagina **Dati**, box **File Excel Alimenti**:
 
 - **Esporta Excel** scarica tutta l'anagrafica alimenti in un `.xlsx` (foglio «Anagrafica»), con il codice a barre come testo e il filtro automatico.
 - Con l'opzione **con verifica Marca e Linea** il file ha anche «Marca estratta» dopo Marca, «Linea estratta» dopo Linea prodotto e, in fondo, «Corrisponde Marca» e «Corrisponde Linea» (VERO/FALSO). Il testo dell'ultima coppia di parentesi della descrizione è letto come MARCA-LINEA PRODOTTO (divisione sulla prima « - », altrimenti sul primo trattino) e confrontato con i campi, senza distinguere maiuscole, accenti e spazi; senza parentesi le celle restano vuote.
-- **Carica Excel** legge il foglio di anagrafica e riconosce le colonne dalle intestazioni (le colonne di verifica sono ignorate). Abbina gli alimenti per codice a barre (o per descrizione + marca se manca), aggiorna quelli presenti e aggiunge i nuovi, dopo un riepilogo da confermare; colonne assenti e alimenti non presenti nel file restano invariati. Le modifiche passano alle confezioni in dispensa; Annulla nella barra.
+- **Carica Excel** legge il foglio di anagrafica e riconosce le colonne dalle intestazioni (le colonne di verifica sono ignorate). **Azzera l’anagrafica alimenti** e la sostituisce con gli alimenti del file (colonne assenti = campi vuoti), dopo un riepilogo da confermare: nuovi, con dati diversi, uguali e alimenti che escono, con le confezioni e le voci dei pasti che li usano. Gli alimenti del file abbinati per codice a barre (o descrizione + marca) mantengono i collegamenti e passano i nuovi dati alle confezioni; per quelli che escono le confezioni restano con i dati attuali e le voci dei pasti diventano copie fisse. Annulla nella barra.
 
 | Colonna | Note |
 | --- | --- |

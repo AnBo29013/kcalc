@@ -738,11 +738,11 @@ body.booting .wrap>*:not(.dbbar){opacity:.45;pointer-events:none}
         <h2 id="xlsTitle">File Excel Alimenti</h2>
       </div>
       <div class="xls-ana" role="group" aria-labelledby="xlsTitle">
-        <p class="xls-ana-t">Esportazione in Excel dell’anagrafica alimenti e caricamento: aggiorna gli alimenti con lo stesso codice a barre e aggiunge i nuovi; le confezioni di dispensa e integratori non vengono caricate né cancellate.</p>
+        <p class="xls-ana-t">Esportazione in Excel dell’anagrafica alimenti e caricamento. <b>Carica Excel azzera l’anagrafica</b> e la sostituisce con gli alimenti del file (conferma prima e Annulla dopo); le confezioni di dispensa e integratori non vengono caricate né cancellate.</p>
         <div class="xls-ana-b">
           <button class="btn small" type="button" id="catXlsOut" title="Scarica tutta l’anagrafica alimenti in un file Excel, con le stesse colonne usate per il caricamento">Esporta Excel</button>
           <label class="chk" title="Aggiunge Marca estratta e Linea estratta dopo Marca e Linea prodotto e, in fondo, Corrisponde Marca e Corrisponde Linea (VERO/FALSO): il testo tra parentesi della descrizione è letto come MARCA-LINEA PRODOTTO e confrontato con i campi"><input type="checkbox" id="catXlsChk"> con verifica Marca e Linea</label>
-          <button class="btn small" type="button" id="catXlsBtn" title="Carica un file Excel di anagrafica: aggiorna gli alimenti con lo stesso codice a barre e aggiunge i nuovi">Carica Excel</button>
+          <button class="btn small" type="button" id="catXlsBtn" title="Carica un file Excel di anagrafica: azzera l’anagrafica alimenti attuale e la sostituisce con gli alimenti del file">Carica Excel</button>
           <input type="file" id="catXlsIn" accept=".xlsx,.xls" hidden>
         </div>
       </div>
@@ -2984,9 +2984,16 @@ function catXlsRead(file){
     if(A.desc<0){catMsg(`Nel foglio «${sh}» non trovo la colonna Descrizione: usa il file di Esporta Excel come modello.`,true);return;}
     const plan=catXlsPlan(si);
     const miss=ANA_FIELDS.filter(f=>A[f.key]<0).map(f=>f.label);
-    const txt=`Foglio «${sh}» di ${file.name}: ${plan.read} righe. Nuovi ${plan.add.length}, aggiornati ${plan.upd.length}, invariati ${plan.same}${plan.skip?`, scartati ${plan.skip} (senza descrizione)`:""}${plan.dup?`, ${plan.dup} codici ripetuti (vale l’ultima riga)`:""}.${miss.length?` Colonne non presenti, lasciate invariate: ${miss.join(", ")}.`:""} Gli alimenti che non sono nel file restano come sono.`;
-    if(!plan.add.length&&!plan.upd.length){catMsg(txt+" Nessuna modifica da caricare.",false);return;}
-    askConfirm(txt,"Carica",()=>catXlsApply(plan,file.name));
+    const head=`Foglio «${sh}» di ${file.name}: ${plan.read} righe${plan.skip?`, scartate ${plan.skip} senza descrizione`:""}${plan.dup?`, ${plan.dup} codici ripetuti (vale l’ultima riga)`:""}.`;
+    const tot=plan.add.length+plan.upd.length+plan.keep.length;
+    if(!tot){catMsg(`${head} Nessun alimento valido: l’anagrafica non è stata toccata.`,true);return;}
+    const pl=(n,a,b)=>n===1?a:`${n} ${b}`;
+    const txt=`${head} L’anagrafica alimenti attuale (${catalog.length}) viene azzerata e sostituita con gli alimenti del file (${tot}): ${plan.add.length===1?"1 nuovo":`${plan.add.length} nuovi`}, ${plan.upd.length} con dati diversi, ${plan.keep.length===1?"1 uguale":`${plan.keep.length} uguali`}.`
+      +(plan.gone.length?` Escono dall’anagrafica ${pl(plan.gone.length,"1 alimento","alimenti")} che non sono nel file`
+        +(plan.goneF||plan.goneM?`: ${[plan.goneF?`${pl(plan.goneF,"1 confezione","confezioni")} di dispensa o integratori`:"",plan.goneM?`${pl(plan.goneM,"1 voce","voci")} dei pasti`:""].filter(Boolean).join(" e ")} li usano e restano con i dati attuali.`:".")
+        :"")
+      +(miss.length?` Colonne non presenti nel file, che restano vuote: ${miss.join(", ")}.`:"");
+    askConfirm(txt,"Sostituisci anagrafica",()=>catXlsApply(plan,file.name));
   };
   rd.readAsArrayBuffer(file);
 }
@@ -3007,13 +3014,17 @@ function catXlsPlan(si){
     if(byKey.has(key))out.dup++;
     byKey.set(key,v);
   }
+  // azzeramento: l'anagrafica diventa esattamente il file (le colonne assenti restano vuote)
+  out.keep=[]; out.gone=[]; out.goneF=0; out.goneM=0;
   byKey.forEach((v,key)=>{
-    const a=catalog.find(x=>x.key===key);
-    if(!a){out.add.push({key,v});return;}
-    const nv=catXlsMerge(a,v);
-    const same=["desc","marca","linea","tipo","uVend","uCons","gCons"].every(k=>String(nv[k]??"")===String(a[k]??""))&&NUTR.every(x=>Math.abs((+nv.n[x.k]||0)-(+a.n[x.k]||0))<1e-6);
-    if(same)out.same++; else out.upd.push({a,nv});
+    const a=catalog.find(x=>x.key===key), nv=catXlsMerge(null,v);
+    if(!a){out.add.push({key,v,nv});return;}
+    // il tipo si confronta senza maiuscole: l'elenco Tipi alimento ne uniforma la scrittura
+    const same=["desc","marca","linea","uVend","uCons","gCons"].every(k=>String(nv[k]??"")===String(a[k]??""))&&norm(nv.tipo)===norm(a.tipo)&&NUTR.every(x=>Math.abs((+nv.n[x.k]||0)-(+a.n[x.k]||0))<1e-6);
+    (same?out.keep:out.upd).push({a,key,v,nv});
   });
+  catalog.forEach(a=>{if(!byKey.has(a.key)){out.gone.push(a);const u=catUse(a);out.goneF+=u.pan;out.goneM+=u.meals;}});
+  out.same=out.keep.length;
   return out;
 }
 // valori risultanti: le colonne assenti dal file lasciano il valore attuale
@@ -3025,20 +3036,34 @@ function catXlsMerge(a,v){
   return o;
 }
 function catXlsApply(plan,fname){
-  const prevCat=catalog.slice(), prevA=plan.upd.map(({a})=>[a,JSON.parse(JSON.stringify(a))]);
-  const keys=new Set(plan.upd.map(({a})=>a.key)), prevF=foods.filter(f=>keys.has(f.key)).map(f=>[f,JSON.parse(JSON.stringify(f))]);
-  plan.upd.forEach(({a,nv})=>{
-    Object.assign(a,nv,{nativeU:nv.uCons,nativeG:nv.gCons,manual:true});
-    foods.forEach(f=>{if(f.key===a.key)applyCat(f,a);});
+  const prevCat=catalog.slice(), prevSnaps=snaps.slice(), refs=[];
+  const prevA=new Map(prevCat.map(a=>[a,JSON.parse(JSON.stringify(a))]));
+  const inFile=new Set([...plan.add,...plan.upd,...plan.keep].map(x=>x.key));
+  const prevF=foods.filter(f=>inFile.has(f.key)).map(f=>[f,JSON.parse(JSON.stringify(f))]);
+  // voci dei pasti con alimenti che escono dall'anagrafica: copia fissa (come per gli articoli cancellati), valori invariati
+  const goneById=new Map(plan.gone.map(a=>[a.id,a])), snapOf=new Map(), ts=Date.now().toString(36);
+  allDayObjs().forEach(D=>mKeys(D).forEach(k=>D.meals[k].forEach(it=>{
+    const a=goneById.get(it.fid); if(!a)return;
+    let sn=snapOf.get(a.id);
+    if(!sn){sn={...JSON.parse(JSON.stringify(a)),id:`s_ana_${a.key}_${ts}`,src:"snap",orig:"ana",gone:true};snapOf.set(a.id,sn);snaps.push(sn);}
+    refs.push([it,it.fid]); it.fid=sn.id;
+  })));
+  // nuova anagrafica: gli alimenti già presenti tengono l'oggetto (stesso id per i pasti) con i valori del file
+  const next=[];
+  [...plan.upd,...plan.keep].forEach(({a,nv})=>{
+    Object.keys(a).forEach(k=>{if(!["id","src","key","bc"].includes(k))delete a[k];});
+    Object.assign(a,{bc:a.bc||"",...nv,scad:"",override:false,nativeU:nv.uCons,nativeG:nv.gCons,inUso:false,loc:"",manual:false});
+    next.push(a);
   });
-  plan.add.forEach(({key,v})=>{
-    const o=catXlsMerge(null,v);
-    catalog.push({id:"a_"+key,src:"ana",key,bc:v.bc||"",...o,scad:"",override:false,nativeU:o.uCons,nativeG:o.gCons,inUso:false,loc:"",manual:true});
-  });
+  plan.add.forEach(({key,v,nv})=>next.push({id:"a_"+key,src:"ana",key,bc:v.bc||"",...nv,scad:"",override:false,nativeU:nv.uCons,nativeG:nv.gCons,inUso:false,loc:"",manual:false}));
+  catalog=next;
+  foods.forEach(f=>{const a=catalog.find(x=>x.key===f.key);if(a)applyCat(f,a);});
+  catEdit=null;
   labelCatalog(catalog); labelPantry(foods); afterCatEdit(); renderCat();
-  showUndo(`Anagrafica caricata da ${fname}: ${plan.add.length} nuovi, ${plan.upd.length} aggiornati${prevF.length?` (anche ${prevF.length} confezioni in dispensa)`:""}.`,()=>{
-    catalog=prevCat;
-    prevA.forEach(([a,o])=>{Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,o);});
+  showUndo(`Anagrafica sostituita da ${fname}: ${catalog.length===1?"1 alimento":`${catalog.length} alimenti`} (${plan.add.length===1?"1 nuovo":`${plan.add.length} nuovi`}, ${plan.upd.length===1?"1 aggiornato":`${plan.upd.length} aggiornati`}, ${plan.gone.length===1?"1 uscito":`${plan.gone.length} usciti`}).`,()=>{
+    prevA.forEach((o,a)=>{Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,o);});
+    catalog=prevCat; snaps.length=0; prevSnaps.forEach(x=>snaps.push(x));
+    refs.forEach(([it,fid])=>{it.fid=fid;});
     prevF.forEach(([f,o])=>{Object.keys(f).forEach(k=>delete f[k]);Object.assign(f,o);});
     labelCatalog(catalog); labelPantry(foods); afterCatEdit(); renderCat();
   });
@@ -3180,6 +3205,17 @@ function renderCat(){
   const mo=$("#catMore"); if(mo)mo.onclick=()=>{catLimit+=60;renderCat();};
   const nb=$("#catNew"); if(nb)nb.onclick=()=>{catEdit="new";renderCat();$("#catBc").focus();};
   const np=$("#catNoParen"); if(np)np.onclick=catNoParen;
+  el.querySelectorAll("[data-catedit]").forEach(b=>b.onclick=()=>{catEdit=b.dataset.catedit;renderCat();const d=$("#catDesc");if(d){d.focus();d.scrollIntoView({block:"center"});}});
+  el.querySelectorAll("[data-catdel]").forEach(b=>b.onclick=()=>catDelete(b.dataset.catdel));
+  // dall'anagrafica alla dispensa: apre "Aggiungi alimento" con il codice già scritto e porta il fuoco nel box Dispensa
+  el.querySelectorAll("[data-cattopan]").forEach(b=>b.onclick=()=>{
+    const a=catalog.find(x=>x.key===b.dataset.cattopan); if(!a||!a.bc)return;
+    collapsed.__pantry=false; addPOpen[PGS.dis.id]=true; save(); renderPantry();
+    const bc=$("#pvAddBc"); if(!bc)return;
+    bc.value=a.bc; bc.dispatchEvent(new Event("input",{bubbles:true}));
+    const f=$("#pvAddScad")||bc; f.focus({preventScroll:true});
+    $("#pantry").scrollIntoView({block:"start",behavior:"smooth"});
+  });
   const F=$("#catForm"); if(F){
     attachSuggest($("#catMarca"),$("#catMarcaL"),()=>catMarche());
     attachSuggest($("#catLinea"),$("#catLineaL"),()=>catLinee($("#catMarca").value),()=>$("#catMarca").value.trim()?"Nessuna linea per questa marca: scrivine una nuova.":"Indica prima la marca.");
@@ -4872,7 +4908,7 @@ try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("d
 if(typeof XLSX==="undefined")setSource(`<span class="msg-err">La libreria di lettura Excel non si è caricata. Ricarica la pagina.</span>`);
 
 // versione dell'applicazione, in calce alla pagina: va aggiornata a ogni rilascio
-const APP_VERSION="12.1.6", APP_DATE="2026-12-27T18:58";
+const APP_VERSION="12.1.7", APP_DATE="2026-12-28T20:50";
 (()=>{
   const d=new Date(APP_DATE);
   const where=window.self!==window.top?"claude.ai"
